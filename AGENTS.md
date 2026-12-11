@@ -7,10 +7,10 @@
 
 ## Current repo state (verify before claiming anything works)
 
-- Only docs and Astryx packages exist: `AGENTS.md`, `DESIGN.md`, `README.md`, `GEMINI.md`, `astryx-themes.js`, `package.json`. There is no app scaffold (`src/`, `index.html`), no build, and no test suite yet.
-- `react`/`react-dom` are not direct dependencies and `vite`/`typescript` are not installed. `package.json` has a single script: `doctor`.
-- Backend is planned only: no `supabase/` config, migrations, SDK, auth, or sync code exists yet. Don't claim signup/login/permanent storage works until it is scaffolded and actually run.
-- Never claim the app renders, builds, or passes tests until those exist and you ran them. `npx astryx doctor` currently only warns that no app entry imports Astryx CSS or the theme module.
+- App scaffold exists: Vite + React 19 + TypeScript (`index.html`, `src/`), Astryx wired with the BrewLog theme (`src/theme/brewlog.*`), unit tests beside sources (`*.test.ts(x)`), e2e under `tests/e2e/`.
+- `package.json` scripts: `dev`, `build`, `preview`, `typecheck`, `lint`, `test`, `test:e2e`, `test:a11y`, `doctor`.
+- Supabase is partially set up: `supabase/config.jsonc`, a v1 migration with RLS (`supabase/migrations/`), the `@supabase/supabase-js` client and auth screens. Docker is not installed here, so the local stack, RLS tests and sync are unverified - say so instead of claiming they work.
+- Verify claims with the commands above before reporting them. As of 2026-12-11: typecheck and lint pass, 46 unit tests, 54 e2e tests, and `npx astryx doctor --built dist` passes (pass 26 / warn 0 / fail 0).
 - Docs: the root docs (`AGENTS.md`, `DESIGN.md`, `README.md`) plus `docs/plans/` for implementation plans, `docs/requirements.md` for functional/design/system requirements, `docs/data-model.md` for the database schema, and `docs/ui/` for HTML prototypes (`v1/` static wireframes through `v5/` current interactive design - open `docs/ui/v5/index.html`). Don't invent other `docs/` subfolders until content that belongs there exists (e.g. `docs/qa/` once real run evidence exists).
 
 ## Authority & docs

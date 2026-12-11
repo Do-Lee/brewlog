@@ -86,7 +86,7 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 - ✅ 에이전트 문서 완료: `npx @astryxdesign/cli init` 실행 → `AGENTS.md`에 Astryx 블록 생성, `GEMINI.md` 생성
 - ✅ 테마 연결 완료: `npx astryx theme add neutral` 실행 → 생성 모듈 `astryx-themes.js` (기본 테마 `neutral`) at repo root. `src/`가 생기면 `src/astryx-themes.ts`로 재생성됨
 - 🟡 Supabase 부분 진행: CLI(npm devDependency)·`@supabase/supabase-js`·`supabase/config.jsonc`·9개 테이블 마이그레이션(RLS 포함)·Auth 3화면(로그인/가입/재설정)이 준비됨. **Docker 미설치**로 로컬 스택 실행·RLS 검증·동기화는 아직 미완료입니다.
-- ⏳ 아직 없음: 앱 스캐폴드 자체. direct dependency로서의 `react`/`react-dom`(>=19), `vite`, `typescript`와 앱 진입점(`main.tsx`: reset/astryx CSS import → `<Theme>` → `AppShell`) 배선은 다음 단계에서 설치·구현합니다. 그 전까지 "앱이 렌더링된다"고 주장하지 않으며, `npx astryx doctor`는 stylesheets 미연결 경고를 낼 수 있습니다.
+- ✅ 앱 스캐폴드 완료: React 19 + Vite + TypeScript, `src/main.tsx`(reset → astryx CSS → `<Theme>`) → `AppShell`, React Router 25개 화면(일부는 Phase 5-7 스텁), Vitest·Playwright 테스트 구성.
 
 ## iOS → Web 번역표
 
@@ -129,23 +129,22 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 - 인증/동기화 QA는 일회용 로컬 Supabase 인스턴스와 테스트 계정으로만 수행하고, 실제 자격 증명·개인 데이터를 저장소에 커밋하지 않습니다.
 - 빌드 산출물은 배달 전에 `npx astryx doctor --built <dir>` 게이트를 통과해야 합니다.
 
-## 시작하기 (스캐폴드 이후 — 현재는 패키지 상태만 확인 가능)
+## 시작하기
 
 ```bash
-# 현재 확인 가능한 것: 설치된 Astryx 환경 점검
-npx astryx doctor
-npx astryx theme list
-
-# 스캐폴드 후 (AGENTS.md의 Commands 섹션 참조)
 npm install
-npm run dev        # Vite 개발 서버 — 실기기 테스트는 LAN IP로 접속
+npm run dev          # Vite 개발 서버 (실기기 테스트는 LAN IP로 접속)
 npm run build
+npm run typecheck
+npm run lint
+npm test             # Vitest
+npm run test:e2e     # Playwright
 npx astryx doctor --built dist
 
-# 백엔드 (계획 — 아직 없음)
-supabase start             # 로컬 Postgres + Auth + Studio + Inbucket
-supabase status            # 로컬 URL/키를 .env.local에 설정
-supabase db reset          # 마이그레이션 + 시드 적용
+# 백엔드 (Docker 필요 - 현재 환경에는 미설치)
+npx supabase start
+npx supabase status
+npx supabase db reset
 ```
 
 새 페이지를 만들 때는 손으로 짜지 않고 Astryx 워크플로를 따릅니다:
@@ -162,5 +161,6 @@ npx astryx component <Name>         # 사용 전 prop 확인
 - 제품 도메인(Beans/Recipes/Logs·Tasting/Timer/Stats/Equipment/Data Management)과 핵심 불변조건(레시피 의도값 vs 로그 결과값 provenance, quick log, interpretation-first stats, 향미 출처 분리)은 그대로 보존하고, 구현 방식만 웹으로 번역함
 - Astryx 0.7.22 패키지 4종 설치, `init`으로 에이전트 문서 생성(AGENTS.md 블록 + GEMINI.md), `theme add neutral`로 Neutral 테마 연결 완료
 - 계정 기반 영구 저장·동기화를 기획에 반영: 게스트 우선 사용 + 가입 시 로컬 데이터 마이그레이션(미리보기·확인), IndexedDB 로컬 우선 + Supabase Postgres 동기화, 충돌 표면화. Supabase 백엔드는 아직 미구현
-- 앱 스캐폴드(React/Vite/TS 설치, 진입점 배선, AppShell 템플릿)는 아직 미실행 — 다음 단계에서 템플릿 워크플로로 진행
+- 앱 스캐폴드·셸·라우터·i18n 구축 완료. Phase 4에서 Home·Beans·Logs·Quick Log·Timer·Recipes·Log 상세·Tasting·Stats·Comparison·Equipment·Water brands·Settings·Data Management 구현
+- 테스트: Vitest 46, Playwright 54 통과 (2026-12-11). Supabase 로컬 스택·RLS는 Docker 미설치로 미검증
 - 테마 커스터마이즈는 `:root` 오버라이드가 아닌 `defineTheme({extends: neutralTheme, ...})` 확장으로만 수행하기로 고정
