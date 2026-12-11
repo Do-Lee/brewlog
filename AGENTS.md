@@ -9,8 +9,8 @@
 
 - App scaffold exists: Vite + React 19 + TypeScript (`index.html`, `src/`), Astryx wired with the BrewLog theme (`src/theme/brewlog.*`), unit tests beside sources (`*.test.ts(x)`), e2e under `tests/e2e/`.
 - `package.json` scripts: `dev`, `build`, `preview`, `typecheck`, `lint`, `test`, `test:e2e`, `test:a11y`, `doctor`.
-- Supabase is partially set up: `supabase/config.jsonc`, a v1 migration with RLS (`supabase/migrations/`), the `@supabase/supabase-js` client and auth screens. Docker is not installed here, so the local stack, RLS tests and sync are unverified - say so instead of claiming they work.
-- Verify claims with the commands above before reporting them. As of 2026-12-11: typecheck and lint pass, 46 unit tests, 54 e2e tests, and `npx astryx doctor --built dist` passes (pass 26 / warn 0 / fail 0).
+- Supabase is partially set up: `supabase/config.jsonc`, a v1 migration with RLS (`supabase/migrations/`), the `@supabase/supabase-js` client and auth screens. **Develop without Docker (user decision, 2026-12-11): do not install Docker or plan work that needs it.** The local Supabase stack, RLS tests, Auth runtime and network sync stay unverified and out of scope until the user reverses this - say so instead of claiming they work. Verification scope meanwhile is local-only: IndexedDB behavior, unit/e2e tests, build and doctor gates.
+- Verify claims with the commands above before reporting them. As of 2026-12-11: typecheck and lint pass, 48 unit tests, 96 e2e tests, and `npx astryx doctor --built dist` passes (pass 26 / warn 0 / fail 0).
 - Docs: the root docs (`AGENTS.md`, `DESIGN.md`, `README.md`) plus `docs/plans/` for implementation plans, `docs/requirements.md` for functional/design/system requirements, `docs/data-model.md` for the database schema, and `docs/ui/` for HTML prototypes (`v1/` static wireframes through `v5/` current interactive design - open `docs/ui/v5/index.html`). Don't invent other `docs/` subfolders until content that belongs there exists (e.g. `docs/qa/` once real run evidence exists).
 
 ## Authority & docs
@@ -70,7 +70,7 @@ npx astryx doctor --built dist    # gate after a build exists
 # Planned but not in package.json yet - don't cite as existing:
 # npm run dev | build | preview | test | typecheck
 # Backend (planned, local Supabase):
-# supabase start                # local Postgres + Auth + Studio + Inbucket (Docker)
+# supabase start                # NOT installed by decision (2026-12-11) - do not run
 # supabase status               # local API URL / keys for .env.local
 # supabase db reset             # apply migrations + seed to a clean local DB
 # supabase migration new <name> # versioned schema/RLS migration

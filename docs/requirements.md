@@ -43,7 +43,7 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 
 ## 3. 시스템 요구 사항 (System Requirements)
 
-- **SR-1 스택:** 브라우저 SPA, React 19+, TypeScript, Vite. 디자인 시스템은 Astryx 0.7.22. 백엔드는 Supabase(Postgres + Auth), 로컬은 Supabase CLI + Docker.
+- **SR-1 스택:** 브라우저 SPA, React 19+, TypeScript, Vite. 디자인 시스템은 Astryx 0.7.22. 백엔드는 Supabase(Postgres + Auth), 로컬 개발은 Docker 없이 진행한다 (2026-12-11 결정). Supabase 로컬 스택·RLS·Auth 런타임 검증은 Docker 확보 전까지 보류하고, 검증 범위는 로컬 전용(IndexedDB)과 정적/브라우저 테스트다.
 - **SR-2 아키텍처 경계:** 화면/컴포넌트는 표시만 담당한다. 도메인 규칙은 services, 저장은 repositories, 동기화 큐·충돌은 sync engine이 소유하고 같은 상태를 두 곳이 소유하지 않는다. 컴포넌트는 Supabase 클라이언트를 직접 import하지 않는다.
 - **SR-3 데이터 모델:** 클라이언트 생성 ID(UUID), `user_id`, `version`(낙관적 동시성), `updated_at`, `deleted_at`(tombstone)을 기본으로 한다. Recipe는 의도값, Log는 결과값을 소유하며 planned → actual 조용한 승격은 금지한다.
 - **SR-4 권한(RLS):** 모든 사용자 데이터 테이블에 RLS를 켜고 default deny로 시작한다. `user_id` 기본값은 `auth.uid()`이며, 두 계정으로 A가 B의 행을 읽거나 수정하지 못하는지 검증한다.
@@ -56,7 +56,7 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 - **SR-11 성능:** 모바일 첫 화면의 빠른 상호작용, 유동 차트, 이미지 압축, 불필요한 번들 금지를 지킨다. 수치 목표는 측정 후 확정한다(추측하지 않는다).
 - **SR-12 테스트·게이트:** 서비스 단위 테스트(Vitest), 폭 매트릭스 e2e(Playwright: 360/390–430/768/1280 + 320px·200%), 실기기 QA를 단계별로 정의한다. 빌드 산출물은 `npx astryx doctor --built`를 통과해야 한다.
 - **SR-13 국제화:** 메시지 키 기반 KO/EN, `<html lang>` 동기화.
-- **SR-14 환경·운영:** 로컬 Supabase(CLI+Docker)로 개발한다. 스키마와 RLS 변경은 `supabase/migrations`로만 하고 `supabase db reset`으로 재현 가능해야 한다.
+- **SR-14 환경·운영:** 개발 환경은 Docker를 설치하지 않는다 (2026-12-11 결정). 스키마/RLS 변경은 `supabase/migrations`로만 커밋하되, `db reset` 재현과 RLS 검증은 Docker 확보 후로 이월한다.
 - **SR-15 문서·증거:** 루트 문서(`AGENTS.md`, `DESIGN.md`, `README.md`)와 `docs/plans/`를 유지하고, 실제 실행 증거는 `docs/qa/`에 남긴다.
 
 ## 4. 미결 사항 및 가정
@@ -102,4 +102,4 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 | FR-15 한국어/영어 | 부분 | ko/en 메시지·html lang. 전 문자열 i18n 미완 |
 | FR-16 테마/다크 모드 | 완료 | 올리브 테마, 시스템 모드, 다크 e2e |
 
-차단: Docker 미설치로 Supabase 로컬 스택·RLS·Auth·동기화 검증이 남아 있다.
+보류: Docker 없이 개발하기로 결정(2026-12-11)해 Supabase 로컬 스택·RLS·Auth·동기화 검증은 범위 밖이다. 코드·마이그레이션 작성까지를 현재 완료선으로 본다.

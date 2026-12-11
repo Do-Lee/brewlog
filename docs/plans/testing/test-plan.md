@@ -16,7 +16,7 @@ Status: Draft (2026-12-10)
 | 레벨 | 도구 | 대상 | 실행 시점 |
 |---|---|---|---|
 | 단위 | Vitest | 서비스·유틸·모델 규칙·snapshot diff | Phase 3부터 매 변경 |
-| 통합 | Vitest + 로컬 Supabase | RLS, 동기화, 마이그레이션, Auth | Phase 5부터 |
+| 통합 | Vitest + 로컬 Supabase | RLS, 동기화, 마이그레이션, Auth | Docker 확보 후 (현재는 Docker 없이 개발하기로 결정, 2026-12-11) |
 | e2e / 브라우저 | Playwright + axe | 라우팅, 핵심 여정, 폭 매트릭스, 접근성 | Phase 4부터 |
 | 수동 실기기 | iPhone Safari (확정) · Android Chrome (선택) | 터치·키보드·safe area·타이머·hover | Phase 8 |
 | 수동 디자인 리뷰 | 사람이 화면 확인 | DESIGN.md 불변조건, 1.5 viewport | Phase 4, 8 |

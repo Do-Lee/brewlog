@@ -26,6 +26,8 @@
 
 ## 차단 사항 (2026-12-11)
 
+- **개발 결정 (2026-12-11):** Docker를 설치하지 않고 개발한다. 이 계획의 실행 검증 항목(`start`/`db reset`/RLS/Auth)은 Docker 확보 전까지 보류이며, 코드·마이그레이션 작성까지만 진행한 것으로 본다. Docker 설치를 전제로 한 작업을 먼저 요구하지 않는다.
+
 - **Docker 미설치**: `supabase start`, `db reset`, 두 계정 RLS 테스트를 실행할 수 없다. Docker Desktop(또는 호환 런타임) 설치가 필요하며, 이는 사용자만 할 수 있는 조치다.
 - CLI 버전 차이: 3.6.0은 `supabase/config.toml` 대신 `config.jsonc`를 만든다. 문서의 TOML 언급은 JSONC로 읽는다.
 - Docker가 준비되면: `npx supabase start` → `npx supabase db reset`(마이그레이션 적용) → RLS 테스트(A/B 계정) → Auth 설정 → `.env.local` 키 설정.
