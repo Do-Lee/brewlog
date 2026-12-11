@@ -12,6 +12,21 @@ const NOT_CONFIGURED =
   "로컬 Supabase가 설정되지 않았어요. .env.local에 VITE_SUPABASE_URL과 VITE_SUPABASE_ANON_KEY를 넣어 주세요.";
 const GENERIC_SIGN_IN_ERROR = "이메일 또는 비밀번호가 맞지 않아요.";
 
+/** Auth error codes we can explain without revealing whether an account exists. */
+function signUpErrorText(code: string | undefined): string {
+  switch (code) {
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "요청이 너무 잦아요. 잠시 후 다시 시도해 주세요.";
+    case "weak_password":
+      return "비밀번호가 너무 약해요. 8자 이상으로 더 길고 복잡하게 입력해 주세요.";
+    case "email_address_invalid":
+      return "이메일 주소를 확인해 주세요.";
+    default:
+      return "가입을 완료하지 못했어요. 입력한 이메일을 확인하거나 로그인해 보세요.";
+  }
+}
+
 function SetupNotice() {
   return (
     <Text type="supporting" color="secondary">
@@ -26,6 +41,8 @@ export function SignInScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function submit() {
     if (!supabase) {
@@ -34,17 +51,36 @@ export function SignInScreen() {
     }
     setBusy(true);
     setError(null);
+    setNeedsConfirmation(false);
+    setNotice(null);
     const { error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     setBusy(false);
     if (authError) {
+      // Only reachable with the correct password, so it reveals nothing extra.
+      setNeedsConfirmation(authError.code === "email_not_confirmed");
       // Never reveal whether the account exists.
       setError(GENERIC_SIGN_IN_ERROR);
       return;
     }
     navigate("/");
+  }
+
+  async function resendConfirmation() {
+    if (!supabase) {
+      return;
+    }
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+    });
+    setNotice(
+      resendError
+        ? "메일을 다시 보내지 못했어요. 잠시 후 다시 시도해 주세요."
+        : "확인 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요.",
+    );
   }
 
   return (
@@ -72,6 +108,20 @@ export function SignInScreen() {
           {error}
         </Text>
       ) : null}
+      {needsConfirmation ? (
+        <>
+          <Text type="supporting" color="secondary">
+            메일 확인이 아직 안 됐어요. 받은 편지함의 확인 링크를 열어 주세요.
+          </Text>
+          <Button
+            label="확인 메일 다시 보내기"
+            variant="ghost"
+            isDisabled={!email}
+            onClick={resendConfirmation}
+          />
+        </>
+      ) : null}
+      {notice ? <Text type="supporting">{notice}</Text> : null}
       <Button
         label={busy ? "로그인 중…" : "로그인"}
         variant="primary"
@@ -109,15 +159,21 @@ export function SignUpScreen() {
     }
     setBusy(true);
     setError(null);
-    const { error: authError } = await supabase.auth.signUp({
+    const { data, error: authError } = await supabase.auth.signUp({
       email,
       password,
     });
     setBusy(false);
     if (authError) {
-      setError("가입을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setError(signUpErrorText(authError.code));
       return;
     }
+    if (data.session) {
+      // Email confirmation is off: the account is signed in right away.
+      navigate("/");
+      return;
+    }
+    // Confirmation is on (or the project asks for it): fall back to the email step.
     setSent(true);
   }
 

@@ -92,8 +92,8 @@ export const brewlogTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Figtree, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif",
-    "--font-family-heading": "Figtree, -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif",
+    "--font-family-body": "\"Figtree Variable\", -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif",
+    "--font-family-heading": "\"Figtree Variable\", -apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif",
     "--font-family-code": "\"JetBrains Mono\", \"SF Mono\", Monaco, Consolas, monospace",
     "--color-syntax-keyword": "light-dark(#635a70, #b0a5c0)",
     "--color-syntax-string": "light-dark(#40675c, #90ba8a)",
@@ -686,7 +686,7 @@ export const brewlogTheme = {
         "ratio": 1.2
       },
       "body": {
-        "family": "Figtree",
+        "family": "Figtree Variable",
         "fallbacks": "-apple-system, BlinkMacSystemFont, \"Apple SD Gothic Neo\", \"Noto Sans KR\", system-ui, sans-serif"
       },
       "heading": {

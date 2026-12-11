@@ -104,6 +104,15 @@ test("mobile chrome text meets AA contrast", async ({ page }, testInfo) => {
   }
 });
 
+test("self-hosted Figtree is registered", async ({ page }) => {
+  await page.goto("/");
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.fonts.check('16px "Figtree Variable"');
+  });
+  expect(loaded).toBe(true);
+});
+
 test("reduced motion collapses CSS animation and transition durations", async ({
   page,
 }) => {

@@ -1,5 +1,7 @@
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
+// Self-hosted variable font (no CDN): the theme names "Figtree Variable".
+import "@fontsource-variable/figtree";
 import "./global.css";
 
 import { StrictMode } from "react";

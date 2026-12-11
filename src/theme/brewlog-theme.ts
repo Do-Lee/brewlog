@@ -17,7 +17,7 @@ export const brewlogTheme = defineTheme({
   typography: {
     scale: { base: 17, ratio: 1.2 },
     body: {
-      family: "Figtree",
+      family: "Figtree Variable",
       fallbacks:
         '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif',
     },
