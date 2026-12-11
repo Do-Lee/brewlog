@@ -201,13 +201,18 @@ export function TimerScreen() {
         </text>
       </svg>
 
-      <Button
-        label={
-          isRunning ? "일시정지" : remaining === stepTotalMs ? "시작" : "재개"
-        }
-        variant="primary"
-        onClick={toggle}
-      />
+      {/* One primary action, stuck to the thumb zone so Start/Pause stays
+          reachable without scrolling while the ring is watched. */}
+      <div className="timer-action-bar">
+        <Button
+          label={
+            isRunning ? "일시정지" : remaining === stepTotalMs ? "시작" : "재개"
+          }
+          variant="primary"
+          width="100%"
+          onClick={toggle}
+        />
+      </div>
       <Button label="다음 단계" onClick={goNext} />
       <Button label="리셋" variant="ghost" onClick={reset} />
       <Button

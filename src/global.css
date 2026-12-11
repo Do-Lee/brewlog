@@ -228,6 +228,27 @@ details > summary {
 .timer-ring {
   display: block;
   margin-inline: auto;
+  width: min(240px, 80vw);
+  height: auto;
+}
+
+/* Start/Pause sticks to the thumb zone above the tab bar on mobile. */
+.timer-action-bar {
+  position: sticky;
+  bottom: var(--spacing-3, 0.75rem);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  width: min(320px, 100%);
+}
+
+@media (max-width: 767px) {
+  .timer-action-bar {
+    bottom: calc(
+      var(--brew-bottom-nav-height) + var(--spacing-3, 0.75rem) +
+        env(safe-area-inset-bottom, 0px)
+    );
+  }
 }
 
 .timer-ring__track {
