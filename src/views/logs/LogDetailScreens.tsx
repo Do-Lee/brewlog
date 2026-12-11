@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
@@ -14,7 +13,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import {
   FlavorPicker,
-  flavorHex,
   flavorLabel,
 } from "../../components/FlavorPicker";
 import {
@@ -211,11 +209,7 @@ export function LogDetailScreen() {
               <span
                 key={note.id}
                 className="flavor-chip flavor-chip--static"
-                style={
-                  { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
-                }
               >
-                <span className="flavor-chip__dot" aria-hidden="true" />
                 {flavorLabel(note.categoryKey, note.detailKey)}
               </span>
             ))}
@@ -232,11 +226,7 @@ export function LogDetailScreen() {
               <span
                 key={note.id}
                 className="flavor-chip flavor-chip--static"
-                style={
-                  { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
-                }
               >
-                <span className="flavor-chip__dot" aria-hidden="true" />
                 {flavorLabel(note.categoryKey, note.detailKey)}
               </span>
             ))}
@@ -355,11 +345,7 @@ export function TastingFormScreen() {
               <span
                 key={note.id}
                 className="flavor-chip flavor-chip--static"
-                style={
-                  { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
-                }
               >
-                <span className="flavor-chip__dot" aria-hidden="true" />
                 {flavorLabel(note.categoryKey, note.detailKey)}
               </span>
             ))}

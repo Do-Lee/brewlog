@@ -74,9 +74,10 @@ export function StatsScreen() {
             <Text>기록 {summary.count}개가 쌓였어요.</Text>
           )}
           <List hasDividers>
-            <Item as="li" label="평균 평점" endContent={summary.averageRating ?? "—"} />
+            <Item as="li" className="num" label="평균 평점" endContent={summary.averageRating ?? "—"} />
             <Item
               as="li"
+              className="num"
               label="평균 비율"
               endContent={
                 summary.averageRatio === null ? "—" : `1:${summary.averageRatio}`
@@ -84,6 +85,7 @@ export function StatsScreen() {
             />
             <Item
               as="li"
+              className="num"
               label="컵 정확도"
               endContent={
                 summary.cupAccuracyMl === null
@@ -91,7 +93,7 @@ export function StatsScreen() {
                   : `±${summary.cupAccuracyMl} ml`
               }
             />
-            <Item as="li" label="기록 수" endContent={summary.count} />
+            <Item as="li" className="num" label="기록 수" endContent={summary.count} />
           </List>
         </>
       )}

@@ -243,3 +243,17 @@ Contract(244행)의 대상이라 폴리싱이 아니라 계약 위반 복원이�
 - `npx astryx doctor --built dist` fail 0.
 - iPhone Safari 실기기 QA는 이 계획의 범위 밖이다. 실기기에서만 확인 가능한 항목
   (한 손 도달, 키보드 가림, safe-area)은 완료로 주장하지 않고 Phase 8로 넘긴다.
+
+## 완료 기록 (2026-12-11)
+
+- P0-0~P0-5, P1-1~P1-4, P2-1, P2-2 완료. P2-3 타이포 마감:
+  - 최종 폰트 실측 (390/1280 동일): 본문·label 17px, supporting 14px, h1 29px, h2 24px.
+    테마 base 17은 Astryx Text에 닿고 있어 테마 재빌드 불필요.
+  - 한국어 글리프는 Figtree에 없어 시스템 폴백이 실제 렌더 경로. 무거운 KO 웹폰트는
+    강제하지 않음(`DESIGN.md:119`). 실기기 확인은 Phase 8로 유지.
+  - 향미 휠 색은 피커 안에서만 사용하도록 제한: 기록 카드·원두 상세·테이스팅의
+    로스터 읽기 전용 칩에서 색 점과 틴트를 제거해 중립 칩으로 통일.
+  - 숫자(레시피 비율, 통계 행)에 tabular 정렬 적용.
+- 종료 조건 증거: 전체 e2e 74 passed, `astryx doctor --built dist` pass 26 / warn 0 / fail 0,
+  폭 매트릭스·스크롤 예산(스페이서 제외) OVER 없음, 화면별 스크린샷 `docs/qa/2026-12-11-*` 보관.
+- iPhone Safari 실기기 QA(한 손 도달, 키보드 가림, safe-area)는 Phase 8 범위이며 완료로 주장하지 않는다.

@@ -127,6 +127,7 @@ export function RecipesListScreen() {
                   ? undefined
                   : `1:${ratio(recipe.doseG, recipe.waterG)}`
               }
+              className="num"
               href={`/recipes/${recipe.id}`}
             />
           ))}

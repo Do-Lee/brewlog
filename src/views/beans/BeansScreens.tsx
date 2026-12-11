@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -20,7 +19,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import {
   FlavorPicker,
-  flavorHex,
   flavorLabel,
   type FlavorSelection,
 } from "../../components/FlavorPicker";
@@ -226,11 +224,7 @@ export function BeanDetailScreen() {
             <span
               key={note.id}
               className="flavor-chip flavor-chip--static"
-              style={
-                { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
-              }
             >
-              <span className="flavor-chip__dot" aria-hidden="true" />
               {flavorLabel(note.categoryKey, note.detailKey)}
             </span>
           ))}
