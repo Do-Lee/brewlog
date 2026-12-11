@@ -52,9 +52,14 @@ export function DeleteAccountScreen() {
       </Text>
       <Button
         label="먼저 JSON으로 내보내기"
+        variant="primary"
         onClick={() => navigate("/settings/data")}
       />
-      <Button label="취소" onClick={() => navigate("/settings")} />
+      <Button
+        label="취소"
+        variant="ghost"
+        onClick={() => navigate("/settings")}
+      />
       <Button
         label="계정 삭제"
         variant="destructive"

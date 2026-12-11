@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -68,7 +69,9 @@ export function SignInScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>로그인</Heading>
-      <Text type="supporting">기록을 영구 보관하고 여러 기기에서 이어 쓰세요.</Text>
+      <Card>
+        <VStack gap={3}>
+          <Text type="supporting">기록을 영구 보관하고 여러 기기에서 이어 쓰세요.</Text>
       {!supabase ? <SetupNotice /> : null}
       <TextInput
         label="이메일"
@@ -109,6 +112,8 @@ export function SignInScreen() {
         onClick={() => navigate("/auth/sign-up")}
       />
       <Button label="게스트로 계속" variant="ghost" onClick={() => navigate("/")} />
+        </VStack>
+      </Card>
     </VStack>
   );
 }
@@ -151,6 +156,8 @@ export function SignUpScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>계정 만들기</Heading>
+      <Card>
+        <VStack gap={3}>
       <Text type="supporting">
         가입하면 이 기기의 기록을 계정으로 옮길 수 있어요.
       </Text>
@@ -188,6 +195,8 @@ export function SignUpScreen() {
         variant="ghost"
         onClick={() => navigate("/auth/sign-in")}
       />
+        </VStack>
+      </Card>
     </VStack>
   );
 }
@@ -239,6 +248,8 @@ export function PasswordResetScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>비밀번호 재설정</Heading>
+      <Card>
+        <VStack gap={3}>
       {!supabase ? <SetupNotice /> : null}
 
       <Heading level={2}>1) 재설정 메일 요청</Heading>
@@ -287,6 +298,8 @@ export function PasswordResetScreen() {
 
       {message ? <Text type="supporting">{message}</Text> : null}
       <Button label="로그인으로" variant="ghost" onClick={() => navigate("/auth/sign-in")} />
+        </VStack>
+      </Card>
     </VStack>
   );
 }

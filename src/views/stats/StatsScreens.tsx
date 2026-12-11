@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
@@ -25,7 +24,16 @@ export function StatsScreen() {
   const navigate = useNavigate();
   const { status, data } = useAsyncData(() => logsRepo.list());
 
-  if (status === "loading") return <Text type="supporting">불러오는 중…</Text>;
+  if (status === "loading") {
+    return (
+      <VStack gap={2}>
+        <Heading level={1}>통계</Heading>
+        <Text type="supporting" color="secondary">
+          통계를 계산하고 있어요…
+        </Text>
+      </VStack>
+    );
+  }
   if (status === "error") {
     return (
       <VStack gap={2}>
@@ -49,13 +57,22 @@ export function StatsScreen() {
         </Text>
       ) : (
         <>
+          {/* One evidence-tied takeaway first; detail rows below. */}
           {summary.lowSample ? (
-            <Text type="supporting" color="secondary">
+            <Text>
               기록 {summary.count}개로는 경향으로 말하기 어려워요. 몇 번 더
               남겨 주세요.
             </Text>
-          ) : null}
-          <Grid columns={{ minWidth: 260, max: 2 }}>
+          ) : summary.averageRating !== null ? (
+            <Text>
+              기록 {summary.count}개 · 평균 평점 {summary.averageRating}
+              {summary.cupAccuracyMl !== null
+                ? ` · 컵 정확도 ±${summary.cupAccuracyMl} ml`
+                : ""}
+            </Text>
+          ) : (
+            <Text>기록 {summary.count}개가 쌓였어요.</Text>
+          )}
           <List hasDividers>
             <Item as="li" label="평균 평점" endContent={summary.averageRating ?? "—"} />
             <Item
@@ -76,7 +93,6 @@ export function StatsScreen() {
             />
             <Item as="li" label="기록 수" endContent={summary.count} />
           </List>
-          </Grid>
         </>
       )}
 
