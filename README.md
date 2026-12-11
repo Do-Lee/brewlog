@@ -71,6 +71,7 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 
 - **Platform**: Mobile-first responsive web (modern mobile browsers: iOS Safari, Chrome Android; tablet/desktop은 같은 라우트로 확장)
 - **UI**: React 19 + TypeScript (TSX)
+- **Liquid Glass**: `GlassActionButton`(Liquid Glass UI) - shadcn@4.24.1로 설치, Tailwind v4 유틸리티. `src/components/liquid-glass/` 파일은 수정 금지
 - **Design System**: Astryx 0.7.22 — `@astryxdesign/core` (178 components, prebuilt stylesheets), `@stylexjs/stylex` (peer; 자체 `stylex.create()`를 쓸 때만 bundler 플러그인 추가), `@astryxdesign/theme-neutral` (시작 테마), `@astryxdesign/cli` (템플릿/테마/doctor 도구)
 - **Persistence**: IndexedDB (로컬 우선 작업 저장소, 오프라인 쓰기 유지) + Supabase Postgres (계정 영구 저장·동기화 대상, RLS로 사용자별 접근 제어, 버전드 마이그레이션)
 - **Backend**: Supabase (Postgres + Auth + Studio + Inbucket). 로컬 개발은 Supabase CLI + Docker로 실행하고, 환경 변수만 바꾸면 호스팅 인스턴스로 전환 가능. 클라우드 배포는 별도 결정

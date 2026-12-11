@@ -16,7 +16,7 @@
 - [x] 브랜드 테마: Astryx Neutral 확장, 올리브 액센트(`#4a5a3a` 계열), 따뜻한 종이 표면
 - [x] 환경 변수 이름: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (`.env.local`, 커밋 금지)
 - [x] 실기기 접근성: iPhone Safari 실기기로 확정(2026-12-11). Android Chrome은 기기 확보 시 추가하고, 없으면 run note에 미수행으로 남긴다
-- [x] Liquid Glass 실제 도입 여부: MVP에서는 정적 목업만 유지한다. 실제 도입은 Tailwind v4 + shadcn + 고정 CLI 버전이 전제이며 별도 승인이 필요하다
+- [x] Liquid Glass 도입: shadcn@4.24.1 + Tailwind v4로 `GlassActionButton` 설치(Data Management의 내보내기 액션). `src/components/liquid-glass/` 수정 금지
 - [x] 결정 사항을 상위 계획서 §2와 이 파일에 기록
 
 ## 테스트

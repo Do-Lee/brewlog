@@ -59,7 +59,7 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 - **SR-13 국제화:** 메시지 키 기반 KO/EN, `<html lang>` 동기화.
 - **SR-14 환경·운영:** 로컬 Supabase(CLI+Docker)로 개발한다. 스키마와 RLS 변경은 `supabase/migrations`로만 하고 `supabase db reset`으로 재현 가능해야 한다.
 - **SR-15 문서·증거:** 루트 문서(`AGENTS.md`, `DESIGN.md`, `README.md`)와 `docs/plans/`를 유지하고, 실제 실행 증거는 `docs/qa/`에 남긴다.
-- **SR-16 Liquid Glass 의존성:** 도입 시 React 19 + Tailwind v4 + `@/` import alias가 전제다. shadcn CLI는 스킬에 명시된 고정 버전을 쓰고 `@latest`를 쓰지 않는다. 도입 전에는 정적 목업만 둔다.
+- **SR-16 Liquid Glass 의존성:** React 19 + Tailwind v4 + `@/` import alias를 전제로 2026-12-11 도입했다. shadcn CLI는 고정 버전(4.24.1)을 썼고 `@latest`를 쓰지 않는다. 설치된 `components/liquid-glass/` 파일은 수정하지 않는다.
 
 ## 4. 미결 사항 및 가정
 

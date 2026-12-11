@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Field } from "@astryxdesign/core/Field";
+import { GlassActionButton } from "../../components/liquid-glass/glass-action-button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
@@ -153,7 +154,14 @@ export function DataManagementScreen() {
       <Text type="supporting" color="secondary">
         버전드 JSON 파일로 내려받아요. 동기화 대기열과 커서는 포함하지 않아요.
       </Text>
-      <Button label="JSON으로 내보내기" onClick={handleExport} />
+      <GlassActionButton
+        className="bg-[var(--color-accent)] text-[var(--color-on-accent)]"
+        pendingLabel="내보내는 중"
+        successLabel="내보냈어요"
+        onAction={handleExport}
+      >
+        내보내기
+      </GlassActionButton>
       {message ? <Text type="supporting">{message}</Text> : null}
 
       <ImportPanel onImported={() => setRefreshKey((key) => key + 1)} />

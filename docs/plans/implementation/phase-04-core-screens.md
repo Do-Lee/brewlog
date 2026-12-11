@@ -47,3 +47,4 @@
 - **Phase 4 범위 완료:** Home next-brew 해석(`src/services/next-brew-service.ts`)과 Data Management 가져오기까지 반영. 남은 화면 스텁은 Phase 5-7 소유(Auth·계정 삭제·마이그레이션·동기화 충돌)뿐이다.
 - **1.5 viewport 실측 (390x844, `.astryx-layout-content` 기준):** 18개 라우트 중 Quick Log만 1.64x였고, 계획값 블록을 `<details>`로 접어 **1.44x**로 예산 안에 들어왔다. 나머지 라우트는 1.00-1.12x. 측정은 `tests/e2e/scroll-budget.spec.ts`가 표로 출력한다.
 - **증거:** `npm run test:e2e` → 21 passed (Beans CRUD, Quick Log 저장→목록→테이스팅, Timer, Recipes, 프로토타입 폭 매트릭스·axe; chromium+webkit), axe serious/critical 0, 360/390/768/1280px 가로 스크롤 없음. `npx astryx doctor --built dist` → pass 26, warn 0, fail 0.
+- **Liquid Glass:** `GlassActionButton`을 Data Management 내보내기에 연결(shadcn@4.24.1, Tailwind v4). 설치된 `src/components/liquid-glass/`는 수정하지 않았다. 다운로드 e2e 포함.

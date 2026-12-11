@@ -29,7 +29,7 @@
 - Theme changes use `defineTheme({extends: importedTheme, ...})`; never `:root` overrides, per-page gap/padding edits, or a `theme eject` fork unless the user explicitly asks.
 - Reflowing columns use `Grid columns={{minWidth, max}}`; numeric `columns={n}` never reflows and overflows phones.
 - In-app navigation uses `useLinkComponent()`/`LinkProvider`, not raw `<a>`.
-- No StyleX/Tailwind compiler in the plain path: don't use `xstyle`/utility classes unless the bundler plugin is set up (`npx astryx docs styling-overview`; Vite → `@stylexjs/unplugin`, pointed at app source only, never at Astryx packages).
+- Tailwind v4 is configured only for the installed Liquid Glass components (`src/components/liquid-glass/`): do not use Tailwind utility classes in app code. No StyleX compiler is set up: don't use `xstyle` unless the bundler plugin is added (`npx astryx docs styling-overview`; Vite → `@stylexjs/unplugin`, pointed at app source only, never at Astryx packages).
 - Planned scaffold (nothing exists yet): `src/{views,components,services,repositories,models,i18n}`, `supabase/{config.toml,migrations,seed.sql}`, `tests/`, `docs/qa/`; details in `README.md`.
 
 ## Domain invariants (easy to get wrong)
