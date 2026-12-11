@@ -59,6 +59,7 @@ interface StepForm {
 
 export function RecipesListScreen() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(async () => {
     await ensureOnboardingRecipes();
     return recipesRepo.list();
@@ -75,6 +76,14 @@ export function RecipesListScreen() {
         label="레시피 만들기"
         variant="primary"
         onClick={() => navigate("/recipes/new")}
+      />
+      <TextInput
+        label="레시피 검색"
+        isLabelHidden
+        hasClear
+        placeholder="레시피 검색"
+        value={query}
+        onChange={setQuery}
       />
       <Text type="supporting" color="secondary">
         온보딩 레시피 6종은 출처가 표기된 편집 가능한 사본이에요.
@@ -93,7 +102,11 @@ export function RecipesListScreen() {
       ) : null}
       {status === "ready" && data.length > 0 ? (
         <List hasDividers>
-          {data.map((recipe) => (
+          {data
+            .filter((recipe) =>
+              recipe.name.toLowerCase().includes(query.trim().toLowerCase()),
+            )
+            .map((recipe) => (
             <Item
               key={recipe.id}
               as="li"
