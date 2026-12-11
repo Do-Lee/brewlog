@@ -85,7 +85,7 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 - ✅ 설치 완료: `@astryxdesign/core`, `@stylexjs/stylex`, `@astryxdesign/theme-neutral`, `@astryxdesign/cli` (모두 0.7.22, `package-lock.json`에 고정)
 - ✅ 에이전트 문서 완료: `npx @astryxdesign/cli init` 실행 → `AGENTS.md`에 Astryx 블록 생성, `GEMINI.md` 생성
 - ✅ 테마 연결 완료: `npx astryx theme add neutral` 실행 → 생성 모듈 `astryx-themes.js` (기본 테마 `neutral`) at repo root. `src/`가 생기면 `src/astryx-themes.ts`로 재생성됨
-- ⏳ Supabase 미설치·미구현: `supabase/` 설정/마이그레이션/RLS, `@supabase/supabase-js`, 인증, 동기화 코드는 아직 없습니다. 로컬 Supabase CLI 구동과 클라이언트 배선은 다음 단계 계획입니다.
+- 🟡 Supabase 부분 진행: CLI(npm devDependency)·`@supabase/supabase-js`·`supabase/config.jsonc`·9개 테이블 마이그레이션(RLS 포함)·Auth 3화면(로그인/가입/재설정)이 준비됨. **Docker 미설치**로 로컬 스택 실행·RLS 검증·동기화는 아직 미완료입니다.
 - ⏳ 아직 없음: 앱 스캐폴드 자체. direct dependency로서의 `react`/`react-dom`(>=19), `vite`, `typescript`와 앱 진입점(`main.tsx`: reset/astryx CSS import → `<Theme>` → `AppShell`) 배선은 다음 단계에서 설치·구현합니다. 그 전까지 "앱이 렌더링된다"고 주장하지 않으며, `npx astryx doctor`는 stylesheets 미연결 경고를 낼 수 있습니다.
 
 ## iOS → Web 번역표

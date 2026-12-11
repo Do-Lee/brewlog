@@ -8,19 +8,27 @@
 
 ## 체크리스트
 
-- [ ] Supabase CLI 설치(`brew install supabase/tap/supabase` 또는 npm) 후 Docker 실행 확인 (`supabase --version`, Docker daemon)
-- [ ] `supabase init` → `supabase start` (로컬 Postgres·Auth·Studio·Inbucket)
-- [ ] `supabase/config.toml`: 비밀번호 최소 길이, 이메일 확인, 로그인 rate limit 등 Auth 설정 커밋
-- [ ] `supabase/migrations/`: 9개 테이블(`beans`, `equipment`, `water_brands`, `recipes`, `recipe_steps`, `brew_logs`, `brew_log_events`, `tastings`, `flavor_notes`) + 감사 컬럼
-- [ ] `touch_row()` 트리거(모든 테이블)로 `updated_at`/`version` 서버 관리
-- [ ] 모든 테이블 RLS 활성화 + `user_id = auth.uid()` 정책(select/insert/update/delete), `user_id` 기본값 `auth.uid()`
-- [ ] 인덱스: 동기화용 `(user_id, updated_at)`, 주요 조회, `pg_trgm` GIN, 부분 유니크
-- [ ] `delete_own_account()` security definer RPC (authenticated만 실행)
-- [ ] `@supabase/supabase-js` 공유 클라이언트: `src/services/supabase/client.ts` (env만 사용)
-- [ ] `.env.local`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (커밋 금지)
-- [ ] Auth UI 연결: 가입·로그인·로그아웃·비밀번호 재설정, 이메일 확인 재전송
+- [x] Supabase CLI 설치(npm devDependency, v3.6.0)
+- [ ] Docker 실행 확인 - **미설치로 차단됨**
+- [x] `supabase init` → `supabase/config.jsonc` 생성 (CLI 3.x는 TOML이 아니라 JSONC를 쓴다)
+- [ ] `supabase start` (로컬 Postgres·Auth·Studio·Inbucket) - Docker 필요
+- [ ] `supabase/config.jsonc`: 비밀번호 최소 길이, 이메일 확인, 로그인 rate limit 등 Auth 설정 커밋
+- [x] `supabase/migrations/20261211022936_init.sql`: 9개 테이블 + 감사 컬럼 (작성 완료, DB 적용은 미검증)
+- [x] `touch_row()` 트리거(모든 테이블)로 `updated_at`/`version` 서버 관리
+- [x] 모든 테이블 RLS 활성화 + `user_id = auth.uid()` 정책(select/insert/update/delete), `user_id` 기본값 `auth.uid()`
+- [x] 인덱스: 동기화용 `(user_id, updated_at)`, 주요 조회, `pg_trgm` GIN, 부분 유니크
+- [x] `delete_own_account()` security definer RPC (authenticated만 실행)
+- [x] `@supabase/supabase-js` 공유 클라이언트: `src/services/supabase/client.ts` (env만 사용)
+- [x] `.env.example` 추가. `.env.local`은 커밋 금지
+- [x] Auth UI: 로그인·가입·비밀번호 재설정 화면 연결 (로그아웃·이메일 재전송은 미구현)
 - [ ] 세션은 supabase-js 관리. 브라우저 저장 예외와 완화책(CSP, XSS 방지)을 문서에 명시
-- [ ] `service_role`은 코드·번들에 없다
+- [x] `service_role`은 코드·번들에 없다
+
+## 차단 사항 (2026-12-11)
+
+- **Docker 미설치**: `supabase start`, `db reset`, 두 계정 RLS 테스트를 실행할 수 없다. Docker Desktop(또는 호환 런타임) 설치가 필요하며, 이는 사용자만 할 수 있는 조치다.
+- CLI 버전 차이: 3.6.0은 `supabase/config.toml` 대신 `config.jsonc`를 만든다. 문서의 TOML 언급은 JSONC로 읽는다.
+- Docker가 준비되면: `npx supabase start` → `npx supabase db reset`(마이그레이션 적용) → RLS 테스트(A/B 계정) → Auth 설정 → `.env.local` 키 설정.
 - [ ] CSP(meta 또는 정적 호스팅 헤더) 적용, `dangerouslySetInnerHTML` 미사용
 
 ## 테스트

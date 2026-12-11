@@ -45,9 +45,11 @@ export {
   SettingsScreen,
 } from "./settings/SettingsScreens";
 export const DeleteAccountScreen = stub("계정 삭제", "되돌릴 수 없는 삭제를 확인한다.", "7");
-export const SignInScreen = stub("로그인", "계정으로 들어온다.", "5");
-export const SignUpScreen = stub("가입", "계정을 만든다.", "5");
-export const PasswordResetScreen = stub("비밀번호 재설정", "비밀번호를 안전하게 되찾는다.", "5");
+export {
+  PasswordResetScreen,
+  SignInScreen,
+  SignUpScreen,
+} from "./account/AccountScreens";
 export const GuestMigrationScreen = stub("데이터 옮기기", "이 기기의 기록을 계정으로 옮긴다.", "6");
 export const SyncConflictScreen = stub("동기화 충돌", "어떤 기록을 남길지 고른다.", "6");
 export { WaterBrandsScreen } from "./settings/SettingsScreens";
