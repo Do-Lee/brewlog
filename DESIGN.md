@@ -123,7 +123,6 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 
 - **Surface:** 컨테이너 계층은 Astryx 문법을 따른다. `Section`은 기본 단위이며 보더 없이 여백으로 구분한다. `Card`는 자기완결형 위젯·개별 항목·하드 바운디가 필요할 때만 쓴다. dense한 데이터(원두/장비/로그 목록)는 각 항목을 Card로 감싸지 않고 행(`Table`, `List`/`Item`)으로 edge-to-edge + divider로 렌더링한다. 설정 그룹은 `Section`을 쓴다.
 - **Elevation:** 그림자와 blur는 위계가 꼭 필요할 때만 사용하며, elevation은 테마 토큰으로 표현한다.
-- **Liquid Glass (예외 재료):** Liquid Glass UI의 컴포넌트(예: `GlassActionButton`)는 실제 React 앱에서만, shadcn CLI로 설치한 파일 그대로 쓴다(`components/liquid-glass/` 수정 금지). 글래스는 배경이 있는 표면 위에만 두고 한 화면에 `GlassActionButton`은 하나만 쓴다. 비동기 상태(Deploying… → Deployed ✓)는 실제 작업의 promise로 구동하고 타이머로 흉내내지 않는다. 정적 HTML 프로토타입의 글래스는 시각 목업일 뿐 실제 컴포넌트로 표기하지 않는다.
 - **Motion:** 모든 모션은 목적을 가져야 한다: 상태 이해, 진행 확인, 성공 확신, 안전한 전환. duration/easing은 테마 모션 토큰을 쓰고, `prefers-reduced-motion`에서는 동일 정보가 텍스트/상태로 전달되어야 하며, 자주 누르는 컨트롤에는 장식적 모션을 넣지 않는다. 버튼 피드백은 터치 입력 시점(`:active`/`pointerdown`)에 반응해야 하고, hover 피드백은 `@media (hover: hover) and (pointer: fine)` 뒤에 가둔다. 카드 뒤집기 같은 상태 전환은 200ms 내외로 짧게, `prefers-reduced-motion`에서는 즉시 교체한다.
 - **Raw markup 금지:** 앱 코드에서 `<div>`/`<span>`으로 레이아웃을 짜지 않는다. AppShell/Layout/VStack/HStack/Grid 같은 Astryx 컴포넌트가 레이아웃과 간격을 소유하고, 컨테이너가 padding을 소유하며 자식은 margin을 0으로 둔다.
 

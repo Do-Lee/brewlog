@@ -8,8 +8,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import {
   beansRepo,
   flavorNotesRepo,
@@ -211,7 +213,7 @@ export function LogDetailScreen() {
         onClick={() => navigate(`/logs/${log.id}/tasting`)}
       />
 
-      <Button label="삭제" variant="destructive" onClick={handleDelete} />
+      <ConfirmDeleteButton onConfirm={handleDelete} />
     </VStack>
   );
 }
@@ -219,6 +221,7 @@ export function LogDetailScreen() {
 export function TastingFormScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const showToast = useToast();
   const [ratings, setRatings] = useState<Record<RatingKey, string>>({
     acidity: "3",
     sweetness: "3",
@@ -285,6 +288,7 @@ export function TastingFormScreen() {
     }
 
     setIsSaving(false);
+    showToast({ body: "테이스팅을 저장했어요" });
     navigate(`/logs/${id}`);
   }
 

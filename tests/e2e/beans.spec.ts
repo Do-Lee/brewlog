@@ -15,5 +15,6 @@ test("creates a bean, opens its detail and deletes it", async ({ page }) => {
   await expect(page.getByText("테스트 로스터").first()).toBeVisible();
 
   await page.getByRole("button", { name: "삭제" }).click();
+  await page.getByRole("button", { name: "정말 삭제" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("원두");
 });

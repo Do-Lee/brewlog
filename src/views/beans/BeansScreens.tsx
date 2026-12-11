@@ -8,8 +8,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { beansRepo } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { useDraft } from "../../hooks/use-draft";
@@ -144,7 +146,7 @@ export function BeanDetailScreen() {
         label="편집"
         onClick={() => navigate(`/beans/${bean.id}/edit`)}
       />
-      <Button label="삭제" variant="destructive" onClick={handleDelete} />
+      <ConfirmDeleteButton onConfirm={handleDelete} />
     </VStack>
   );
 }
@@ -165,6 +167,7 @@ const EMPTY_BEAN_FORM = {
 export function BeanFormScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const showToast = useToast();
   const isNew = id === undefined;
   const [editForm, setEditForm] = useState(EMPTY_BEAN_FORM);
   const [draft, setDraft, clearDraft] = useDraft("bean-form:new", EMPTY_BEAN_FORM);
@@ -222,6 +225,7 @@ export function BeanFormScreen() {
     };
     const saved = await beansRepo.save(bean);
     if (isNew) clearDraft();
+    showToast({ body: "원두를 저장했어요" });
     navigate(`/beans/${saved.id}`);
   }
 

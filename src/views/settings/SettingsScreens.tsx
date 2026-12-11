@@ -2,8 +2,8 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Field } from "@astryxdesign/core/Field";
-import { GlassActionButton } from "../../components/liquid-glass/glass-action-button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Layout } from "@astryxdesign/core/Layout";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -23,6 +23,7 @@ import {
   waterBrandsRepo,
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { newSyncFields } from "../../models/entity";
 import {
   applyImport,
@@ -35,34 +36,39 @@ import {
 
 export function SettingsScreen() {
   return (
-    <VStack gap={3}>
-      <Heading level={1}>설정</Heading>
+    <Layout
+      contentWidth={640}
+      padding={2}
+      header={<Heading level={1}>설정</Heading>}
+      content={
+        <VStack gap={3}>
+          <Heading level={2}>계정</Heading>
+          <List hasDividers>
+            <Item
+              as="li"
+              label="로그인"
+              description="Supabase Auth는 Phase 5에서 연결돼요"
+              href="/auth/sign-in"
+            />
+            <Item as="li" label="계정 삭제" href="/settings/account/delete" />
+          </List>
 
-      <Heading level={2}>계정</Heading>
-      <List hasDividers>
-        <Item
-          as="li"
-          label="로그인"
-          description="Supabase Auth는 Phase 5에서 연결돼요"
-          href="/auth/sign-in"
-        />
-        <Item as="li" label="계정 삭제" href="/settings/account/delete" />
-      </List>
+          <Heading level={2}>관리</Heading>
+          <List hasDividers>
+            <Item as="li" label="물 브랜드" endContent="관리" href="/settings/water-brands" />
+            <Item as="li" label="데이터 관리" endContent="내보내기" href="/settings/data" />
+            <Item as="li" label="동기화 충돌" endContent="Phase 6" href="/sync/conflict" />
+          </List>
 
-      <Heading level={2}>관리</Heading>
-      <List hasDividers>
-        <Item as="li" label="물 브랜드" endContent="관리" href="/settings/water-brands" />
-        <Item as="li" label="데이터 관리" endContent="내보내기" href="/settings/data" />
-        <Item as="li" label="동기화 충돌" endContent="Phase 6" href="/sync/conflict" />
-      </List>
-
-      <Heading level={2}>환경</Heading>
-      <List hasDividers>
-        <Item as="li" label="언어" endContent="한국어 (자동)" />
-        <Item as="li" label="테마" endContent="시스템" />
-        <Item as="li" label="버전" endContent="0.1.0" />
-      </List>
-    </VStack>
+          <Heading level={2}>환경</Heading>
+          <List hasDividers>
+            <Item as="li" label="언어" endContent="한국어 (자동)" />
+            <Item as="li" label="테마" endContent="시스템" />
+            <Item as="li" label="버전" endContent="0.1.0" />
+          </List>
+        </VStack>
+      }
+    />
   );
 }
 
@@ -154,14 +160,7 @@ export function DataManagementScreen() {
       <Text type="supporting" color="secondary">
         버전드 JSON 파일로 내려받아요. 동기화 대기열과 커서는 포함하지 않아요.
       </Text>
-      <GlassActionButton
-        className="bg-[var(--color-accent)] text-[var(--color-on-accent)]"
-        pendingLabel="내보내는 중"
-        successLabel="내보냈어요"
-        onAction={handleExport}
-      >
-        내보내기
-      </GlassActionButton>
+      <Button label="JSON으로 내보내기" onClick={handleExport} />
       {message ? <Text type="supporting">{message}</Text> : null}
 
       <ImportPanel onImported={() => setRefreshKey((key) => key + 1)} />
@@ -374,11 +373,9 @@ export function WaterBrandsScreen() {
                       });
                     }}
                   />
-                  <Button
+                  <ConfirmDeleteButton
                     label="삭제"
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDelete(brand.id)}
+                    onConfirm={() => handleDelete(brand.id)}
                   />
                 </>
               }

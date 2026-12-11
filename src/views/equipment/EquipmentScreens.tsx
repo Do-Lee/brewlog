@@ -10,6 +10,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate, useParams } from "react-router-dom";
 
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { equipmentRepo } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { newSyncFields } from "../../models/entity";
@@ -189,9 +190,7 @@ export function EquipmentFormScreen() {
         onClick={handleSave}
       />
       <Button label="취소" variant="ghost" onClick={() => navigate("/equipment")} />
-      {id ? (
-        <Button label="삭제" variant="destructive" onClick={handleDelete} />
-      ) : null}
+      {id ? <ConfirmDeleteButton onConfirm={handleDelete} /> : null}
     </VStack>
   );
 }

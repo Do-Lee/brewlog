@@ -8,6 +8,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
+import { useToast } from "@astryxdesign/core/Toast";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -97,6 +98,7 @@ export function LogsListScreen() {
 
 export function QuickLogScreen() {
   const navigate = useNavigate();
+  const showToast = useToast();
   const { status, data } = useAsyncData(async () => {
     await ensureOnboardingRecipes();
     const [beans, recipes, logs] = await Promise.all([
@@ -198,6 +200,7 @@ export function QuickLogScreen() {
 
     await logsRepo.save(log);
     setIsSaving(false);
+    showToast({ body: "브루를 저장했어요" });
     navigate("/logs");
   }
 

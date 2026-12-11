@@ -40,7 +40,6 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 - **DR-11 향미 선택·출처:** 색상 카테고리 카드는 이름과 선택 상태를 함께 표시한다(색상만으로 의미 전달 금지). 선택 결과는 "내 평가" 칩으로만 저장되고 로스터 표기 향미는 읽기 전용 별도 그룹으로 표시된다. 칩 개별 제거·전체 해제와 키보드 도달이 가능하다.
 - **DR-12 변수 1개 기록:** 반복 브루는 부모 레시피/로그를 상속한 스냅샷에 바꾼 변수 1개만 덧씌운다. 상속값은 저장 시점에 고정되어 부모 수정이 과거 로그를 소급 변경하지 않는다. "변경 없음"도 명시적 선택이다.
 - **DR-13 초심자 온보딩:** V60 레시피 6종(핫 3·아이스 3)을 출처가 표기된 편집 가능한 사본으로 제안하되 강요하지 않는다. 장비 구매 유도보다 "지금 있는 장비로 반복" 톤을 유지한다.
-- **DR-14 Liquid Glass 액션 버튼:** 실제 앱에서는 shadcn CLI로 설치한 `GlassActionButton`을 쓴다(`components/liquid-glass/` 파일 수정 금지, 문서화된 prop·`className`·`--glass-tint`만). 글래스는 배경이 있는 곳에만 두고 한 화면에 하나만. 비동기 상태(Deploying… → Deployed ✓)는 실제 promise로 구동하며 타이머로 흉내내지 않는다. 정적 프로토타입에서는 목업만 허용하고 실제 컴포넌트로 표기하지 않는다.
 
 ## 3. 시스템 요구 사항 (System Requirements)
 
@@ -59,7 +58,6 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 - **SR-13 국제화:** 메시지 키 기반 KO/EN, `<html lang>` 동기화.
 - **SR-14 환경·운영:** 로컬 Supabase(CLI+Docker)로 개발한다. 스키마와 RLS 변경은 `supabase/migrations`로만 하고 `supabase db reset`으로 재현 가능해야 한다.
 - **SR-15 문서·증거:** 루트 문서(`AGENTS.md`, `DESIGN.md`, `README.md`)와 `docs/plans/`를 유지하고, 실제 실행 증거는 `docs/qa/`에 남긴다.
-- **SR-16 Liquid Glass 의존성:** React 19 + Tailwind v4 + `@/` import alias를 전제로 2026-12-11 도입했다. shadcn CLI는 고정 버전(4.24.1)을 썼고 `@latest`를 쓰지 않는다. 설치된 `components/liquid-glass/` 파일은 수정하지 않는다.
 
 ## 4. 미결 사항 및 가정
 

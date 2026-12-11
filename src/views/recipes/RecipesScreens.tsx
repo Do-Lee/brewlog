@@ -14,6 +14,7 @@ import {
   recipesRepo,
   recipeStepsRepo,
 } from "../../data/repositories";
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { newSyncFields } from "../../models/entity";
 import type {
@@ -202,7 +203,7 @@ export function RecipeDetailScreen() {
         variant="ghost"
         onClick={() => navigate(`/recipes/${recipe.id}/edit`)}
       />
-      <Button label="삭제" variant="destructive" onClick={handleDelete} />
+      <ConfirmDeleteButton onConfirm={handleDelete} />
     </VStack>
   );
 }
