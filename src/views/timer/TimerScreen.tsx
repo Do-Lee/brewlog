@@ -157,6 +157,7 @@ export function TimerScreen() {
         onChange={(value) => setRecipeId(value)}
       />
 
+        <Heading level={2}>{currentStep.title}</Heading>
       <svg
         className="timer-ring"
         viewBox="0 0 120 120"
