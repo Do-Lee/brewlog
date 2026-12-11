@@ -147,6 +147,10 @@ export function TimerScreen() {
       <Heading level={1}>브루 타이머</Heading>
 
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="레시피"
         options={(recipes ?? []).map((recipe) => ({
           value: recipe.id,
@@ -216,8 +220,7 @@ export function TimerScreen() {
         {announce}
       </Text>
       <Text type="supporting" color="secondary">
-        남은 시간은 마감 시각에서 현재 시각을 뺀 값이에요. 탭을 전환했다 돌아와도
-        실제 경과가 반영돼요.
+        다른 앱을 보고 돌아와도 경과 시간이 그대로 반영돼요.
       </Text>
     </VStack>
   );

@@ -26,6 +26,16 @@ test.describe("navigation shell by width", () => {
     ).toBeVisible();
   });
 
+  test("no internal copy leaks into settings or timer", async ({ page }) => {
+    await page.goto("/settings");
+    await expect(page.getByText("Phase 6")).toHaveCount(0);
+    await expect(page.getByText("언어")).toHaveCount(0);
+
+    await page.goto("/timer");
+    await expect(page.getByText("Select...")).toHaveCount(0);
+    await expect(page.getByText(/마감 시각에서 현재 시각을 뺀/)).toHaveCount(0);
+  });
+
   test("1280px shows side nav and no bottom tabs", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");

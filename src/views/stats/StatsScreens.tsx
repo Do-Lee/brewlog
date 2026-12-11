@@ -147,6 +147,10 @@ export function ComparisonScreen() {
       ) : null}
 
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="기준 기록"
         options={options}
         value={firstId}
@@ -154,6 +158,10 @@ export function ComparisonScreen() {
         onChange={setFirstId}
       />
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="비교 기록"
         options={options}
         value={secondId}

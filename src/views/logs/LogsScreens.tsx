@@ -258,6 +258,10 @@ export function QuickLogScreen() {
       ) : null}
 
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="원두"
         options={beans.map((bean) => ({ value: bean.id, label: bean.name }))}
         value={beanId || null}
@@ -265,6 +269,10 @@ export function QuickLogScreen() {
         onChange={(value) => setBeanId(value ?? "")}
       />
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="레시피"
         options={recipes.map((entry) => ({
           value: entry.id,
@@ -283,6 +291,10 @@ export function QuickLogScreen() {
 
       <Heading level={2}>이전 기록에서 반복 (변수 1개)</Heading>
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="기준 기록"
         options={logs.map((log) => ({
           value: log.id,
@@ -310,6 +322,10 @@ export function QuickLogScreen() {
         </Text>
       )}
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="이번에 바꾼 변수"
         options={CHANGED_VARIABLES.map((variable) => ({
           value: variable,

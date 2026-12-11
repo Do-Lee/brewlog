@@ -83,13 +83,10 @@ export function SettingsScreen() {
             <Item as="li" label="장비" endContent="관리" href="/equipment" />
             <Item as="li" label="물 브랜드" endContent="관리" href="/settings/water-brands" />
             <Item as="li" label="데이터 관리" endContent="내보내기" href="/settings/data" />
-            <Item as="li" label="동기화 충돌" endContent="Phase 6" href="/sync/conflict" />
           </List>
 
           <Heading level={2}>환경</Heading>
           <List hasDividers>
-            <Item as="li" label="언어" endContent="한국어 (자동)" />
-            <Item as="li" label="테마" endContent="시스템" />
             <Item
               as="li"
               label="고급 파라미터 표시"

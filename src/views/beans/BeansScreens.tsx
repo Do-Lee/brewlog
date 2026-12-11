@@ -290,6 +290,10 @@ export function BeanFormScreen() {
         onChange={(value) => update("process", value)}
       />
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="로스팅 레벨"
         options={ROAST_LEVELS.map((level) => ({
           value: level,
@@ -320,6 +324,10 @@ export function BeanFormScreen() {
         inputMode="decimal"
       />
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="상태"
         options={BEAN_STATUSES.map((status) => ({
           value: status,

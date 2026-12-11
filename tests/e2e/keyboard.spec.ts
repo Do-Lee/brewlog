@@ -25,7 +25,7 @@ test("skip link is the first tab stop and targets main", async ({
 
 test("keyboard activates navigation", async ({ page }) => {
   await page.goto("/");
-  const beans = page.getByRole("link", { name: "Beans" }).first();
+  const beans = page.getByRole("link", { name: "원두" }).first();
   await beans.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("원두");

@@ -361,6 +361,10 @@ export function RecipeFormScreen() {
         isRequired
       />
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="브루 방식"
         options={BREW_METHODS.map((method) => ({
           value: method,

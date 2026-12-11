@@ -31,7 +31,11 @@ const messages = {
 
 export type MessageKey = keyof (typeof messages)["ko"];
 
-let locale: Locale = navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en";
+// Korean is the product language (DESIGN.md D3 in phase-04b): the UI copy is
+// Korean-first, so the prestigious default is ko regardless of browser locale.
+// English arrives only when a wired language setting exists (D2).
+let locale: Locale = "ko";
+document.documentElement.lang = locale;
 
 export function getLocale(): Locale {
   return locale;

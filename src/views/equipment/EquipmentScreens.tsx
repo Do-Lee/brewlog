@@ -163,6 +163,10 @@ export function EquipmentFormScreen() {
       <Heading level={1}>{id ? "장비 편집" : "장비 추가"}</Heading>
 
       <Selector
+        placeholder="선택하세요"
+        searchPlaceholder="검색"
+        emptyText="옵션이 없어요"
+        emptySearchText="검색 결과가 없어요"
         label="유형"
         options={EQUIPMENT_TYPES.map((type) => ({
           value: type,
