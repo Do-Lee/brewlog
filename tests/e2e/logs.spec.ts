@@ -90,7 +90,10 @@ test("timer starts, pauses and moves to the next step", async ({ page, browserNa
   );
 
   await page.getByRole("button", { name: "시작" }).click();
-  await expect(page.getByRole("button", { name: "일시정지" })).toBeVisible();
+  // WebKit under parallel load can take >5s to flip the label after click.
+  await expect(page.getByRole("button", { name: "일시정지" })).toBeVisible({
+    timeout: 15_000,
+  });
 
   // The circular ring must actually move while the timer runs.
   const readTimer = () =>
