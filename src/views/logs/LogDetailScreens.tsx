@@ -362,6 +362,7 @@ export function TastingFormScreen() {
       <Button
         label={isSaving ? "저장 중…" : "저장"}
         variant="primary"
+        width="100%"
         isLoading={isSaving}
         onClick={handleSave}
       />
