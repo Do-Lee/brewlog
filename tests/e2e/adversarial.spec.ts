@@ -437,3 +437,36 @@ test("recipe step assault: text and negative step values never render", async ({
   // Invalid duration falls back to the 45s default step.
   await expect(page.locator(".timer-ring__value")).toContainText("00:45");
 });
+
+test("invalid roast date never renders NaN age", async ({ page }) => {
+  await page.goto("/beans");
+  await page.getByRole("button", { name: "원두 추가" }).click();
+  await page.getByLabel("이름").fill("날짜 공격 원두");
+  await page.getByLabel("로스팅일").fill("abc");
+  await page.getByLabel("개봉일").fill("9999-99-99");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("날짜 공격 원두");
+  expect(await page.locator("body").innerText()).not.toContain("NaN");
+  await page.goto("/beans");
+  expect(await page.locator("body").innerText()).not.toContain("NaN");
+});
+
+test("heading order has no level jumps on key routes", async ({ page }) => {
+  for (const route of ["/", "/logs", "/beans", "/settings", "/timer", "/stats"]) {
+    await page.goto(route);
+    await page.waitForTimeout(400);
+    const jumps = await page.evaluate(() => {
+      const levels = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(
+        (h) => Number(h.tagName[1]),
+      );
+      const bad: string[] = [];
+      for (let i = 1; i < levels.length; i++) {
+        if (levels[i] > levels[i - 1] + 1) {
+          bad.push(`${levels[i - 1]}->${levels[i]}`);
+        }
+      }
+      return bad;
+    });
+    expect(jumps, `${route}: ${jumps.join(",")}`).toEqual([]);
+  }
+});
