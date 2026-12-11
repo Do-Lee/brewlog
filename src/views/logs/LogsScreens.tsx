@@ -47,6 +47,7 @@ function formatDate(iso: string): string {
 
 export function LogsListScreen() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(async () => {
     const logs = await logsRepo.list();
     return [...logs].sort((a, b) => b.brewedAt.localeCompare(a.brewedAt));
@@ -64,6 +65,14 @@ export function LogsListScreen() {
         variant="primary"
         onClick={() => navigate("/logs/new")}
       />
+      <TextInput
+        label="기록 검색"
+        isLabelHidden
+        hasClear
+        placeholder="기록 검색"
+        value={query}
+        onChange={setQuery}
+      />
 
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
       {status === "error" ? (
@@ -78,7 +87,11 @@ export function LogsListScreen() {
       ) : null}
       {status === "ready" && data.length > 0 ? (
         <List hasDividers>
-          {data.map((log) => (
+          {data.filter((log) =>
+            (log.plannedSnapshot?.name ?? "")
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()),
+          ).map((log) => (
             <Item
               key={log.id}
               as="li"
