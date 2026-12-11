@@ -194,11 +194,14 @@ export function DataManagementScreen() {
     <VStack gap={3}>
       <Heading level={1}>데이터 관리</Heading>
 
+      <details open>
+        <summary>데이터 현황</summary>
       <List hasDividers>
         {counts.map(([label, count]) => (
           <Item key={label} as="li" label={label} endContent={count} />
         ))}
       </List>
+      </details>
 
       <Heading level={2}>내보내기</Heading>
       <Text type="supporting" color="secondary">
@@ -372,6 +375,7 @@ export function WaterBrandsScreen() {
       <Button
         label={editingId ? "수정 저장" : "브랜드 추가"}
         variant="primary"
+        width="100%"
         isDisabled={!form.name.trim()}
         onClick={handleSave}
       />
