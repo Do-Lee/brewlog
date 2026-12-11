@@ -333,6 +333,7 @@ export function BeanFormScreen() {
       <Button
         label={isSaving ? "저장 중…" : "저장"}
         variant="primary"
+        width="100%"
         isLoading={isSaving}
         isDisabled={!form.name.trim()}
         onClick={handleSave}
