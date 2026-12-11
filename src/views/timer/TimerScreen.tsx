@@ -89,6 +89,13 @@ export function TimerScreen() {
   const stepRef = useRef(currentStep);
   stepRef.current = currentStep;
 
+  const ringCircumference = 2 * Math.PI * 52;
+  const stepTotalMs = currentStep.durationS * 1000;
+  const ringOffset =
+    stepTotalMs > 0
+      ? ringCircumference * (1 - Math.min(1, remaining / stepTotalMs))
+      : 0;
+
   useEffect(() => {
     if (!running || deadline === null) return;
     const id = window.setInterval(() => {
@@ -152,11 +159,36 @@ export function TimerScreen() {
         <Text type="label">
           {stepIndex + 1} / {steps.length} · {currentStep.title}
         </Text>
-        <Text size="4xl" weight="bold" as="p">
-          {formatDuration(remaining)}
-        </Text>
+        <svg
+          className="timer-ring"
+          viewBox="0 0 120 120"
+          width="220"
+          height="220"
+          role="img"
+          aria-label={`${currentStep.title} 남은 시간 ${formatDuration(remaining)}`}
+        >
+          <circle className="timer-ring__track" cx="60" cy="60" r="52" fill="none" strokeWidth="6" />
+          <circle
+            className="timer-ring__progress"
+            cx="60"
+            cy="60"
+            r="52"
+            fill="none"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={ringCircumference}
+            strokeDashoffset={ringOffset}
+            transform="rotate(-90 60 60)"
+          />
+          <text className="timer-ring__value" x="60" y="62" textAnchor="middle">
+            {formatDuration(remaining)}
+          </text>
+          <text className="timer-ring__unit" x="60" y="80" textAnchor="middle">
+            목표 {currentStep.targetWaterG ?? "—"} g
+          </text>
+        </svg>
         <Text type="supporting" color="secondary">
-          목표 {currentStep.targetWaterG ?? "—"} g · 마감 시각 기준
+          마감 시각 기준
         </Text>
       </VStack>
 

@@ -204,3 +204,29 @@ details > summary {
     scroll-behavior: auto !important;
   }
 }
+
+.timer-ring {
+  display: block;
+  margin-inline: auto;
+}
+
+.timer-ring__track {
+  stroke: var(--color-border);
+}
+
+.timer-ring__progress {
+  stroke: var(--color-accent);
+  transition: stroke-dashoffset 200ms linear;
+}
+
+.timer-ring__value {
+  fill: var(--color-text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-ring__unit {
+  fill: var(--color-text-secondary);
+  font-size: 10px;
+}
