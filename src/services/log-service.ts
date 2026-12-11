@@ -25,6 +25,12 @@ export interface ActualBrew {
   iceG?: number | null;
 }
 
+
+/** Brew measurements are positive finite numbers or absent — never NaN/negative. */
+function positiveOrNull(value: number | null | undefined): number | null {
+  return value != null && Number.isFinite(value) && value > 0 ? value : null;
+}
+
 /** Captures the recipe as an immutable planned snapshot and stores actual results. */
 export function createLogFromRecipe(input: {
   recipe: Recipe;
@@ -45,9 +51,9 @@ export function createLogFromRecipe(input: {
     id = uuidv7(),
   } = input;
 
-  const doseG = actual.doseG ?? recipe.doseG;
-  const cup = actual.actualCupMl ?? null;
-  const tds = actual.tds ?? null;
+  const doseG = positiveOrNull(actual.doseG) ?? positiveOrNull(recipe.doseG);
+  const cup = positiveOrNull(actual.actualCupMl);
+  const tds = positiveOrNull(actual.tds);
 
   return {
     ...newSyncFields(id, ownerId, now),
@@ -56,17 +62,17 @@ export function createLogFromRecipe(input: {
     brewedAt: actual.brewedAt ?? now,
     brewMethod: recipe.brewMethod,
     doseG,
-    waterG: actual.waterG ?? recipe.waterG,
+    waterG: positiveOrNull(actual.waterG) ?? positiveOrNull(recipe.waterG),
     actualCupMl: cup,
-    waterTempC: actual.waterTempC ?? recipe.waterTempC,
+    waterTempC: positiveOrNull(actual.waterTempC) ?? positiveOrNull(recipe.waterTempC),
     grinderId: actual.grinderId ?? recipe.grinderId,
     grindSetting: actual.grindSetting ?? recipe.grindSetting,
     grindUnit: recipe.grindUnit,
     waterBrandId: actual.waterBrandId ?? recipe.waterBrandId,
-    brewTimeS: actual.brewTimeS ?? null,
+    brewTimeS: positiveOrNull(actual.brewTimeS),
     tds,
     extractionYield: extractionYield({ tds, beverageG: cup, doseG }),
-    rating: actual.rating ?? null,
+    rating: positiveOrNull(actual.rating),
     notes: actual.notes ?? null,
     plannedSnapshot: buildPlannedSnapshot(recipe, steps),
     snapshotVersion: 1,
@@ -75,7 +81,7 @@ export function createLogFromRecipe(input: {
     changedValue: null,
     changeNote: null,
     isIced: actual.isIced ?? recipe.isIced,
-    iceG: actual.iceG ?? recipe.iceG,
+    iceG: positiveOrNull(actual.iceG) ?? positiveOrNull(recipe.iceG),
     plannedTargetCupMl: recipe.targetCupMl,
     inheritSnapshot: null,
   };
@@ -150,12 +156,19 @@ export function repeatFromParent(input: {
     inheritSnapshot: inherited,
   };
 
+  // Inherited values pass the same numeric gate (a corrupted parent must
+  // not propagate NaN/negative measurements into the new log).
+  next.doseG = positiveOrNull(next.doseG);
+  next.waterG = positiveOrNull(next.waterG);
+  next.waterTempC = positiveOrNull(next.waterTempC);
+  next.iceG = positiveOrNull(next.iceG);
+
   if (changedValue !== null && changedVariable !== "none") {
     if (changedVariable === "grind") next.grindSetting = changedValue;
-    else if (changedVariable === "dose") next.doseG = Number(changedValue);
+    else if (changedVariable === "dose") next.doseG = positiveOrNull(Number(changedValue));
     else if (changedVariable === "temperature")
-      next.waterTempC = Number(changedValue);
-    else if (changedVariable === "time") next.brewTimeS = Number(changedValue);
+      next.waterTempC = positiveOrNull(Number(changedValue));
+    else if (changedVariable === "time") next.brewTimeS = positiveOrNull(Number(changedValue));
   }
 
   return next;

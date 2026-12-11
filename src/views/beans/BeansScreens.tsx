@@ -334,7 +334,12 @@ export function BeanFormScreen() {
       roastLevel: toRoastLevel(form.roastLevel),
       roastDate: form.roastDate || null,
       openedAt: form.openedAt || null,
-      bagSizeG: form.bagSizeG ? Number(form.bagSizeG) : null,
+      bagSizeG: (() => {
+        const parsed = Number(form.bagSizeG);
+        return form.bagSizeG && Number.isFinite(parsed) && parsed > 0
+          ? parsed
+          : null;
+      })(),
       status: toBeanStatus(form.status),
       isPrimary: existing?.isPrimary ?? false,
       notes: form.notes || null,
