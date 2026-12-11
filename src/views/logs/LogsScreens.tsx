@@ -75,6 +75,7 @@ export function LogsListScreen() {
       <HStack gap={2}>
         <TextInput
           label="기록 검색"
+          width="100%"
           isLabelHidden
           hasClear
           placeholder="기록 검색"
@@ -383,7 +384,7 @@ export function QuickLogScreen() {
         <Button
           label={isSaving ? "저장 중…" : "저장"}
           variant="primary"
-          width="100%"
+          width="min(100%, 360px)"
           isLoading={isSaving}
           isDisabled={!beanId || !recipe}
           onClick={handleSave}

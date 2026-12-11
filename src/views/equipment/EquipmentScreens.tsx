@@ -51,6 +51,7 @@ export function EquipmentListScreen() {
       <HStack gap={2}>
         <TextInput
           label="장비 검색"
+          width="100%"
           isLabelHidden
           hasClear
           placeholder="장비 검색"
@@ -211,7 +212,7 @@ export function EquipmentFormScreen() {
         <Button
           label="저장"
           variant="primary"
-          width="100%"
+          width="min(100%, 360px)"
           isDisabled={!form.name.trim()}
           onClick={handleSave}
         />

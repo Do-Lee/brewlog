@@ -90,6 +90,7 @@ export function BeansListScreen() {
       <HStack gap={2}>
         <TextInput
           label="원두 검색"
+          width="100%"
           isLabelHidden
           hasClear
           placeholder="원두 검색"
@@ -104,7 +105,6 @@ export function BeansListScreen() {
       </HStack>
       <SegmentedControl
         label="원두 상태 필터"
-        layout="fill"
         value={statusFilter}
         onChange={setStatusFilter}
       >
@@ -470,7 +470,7 @@ export function BeanFormScreen() {
         <Button
           label={isSaving ? "저장 중…" : "저장"}
           variant="primary"
-          width="100%"
+          width="min(100%, 360px)"
           isLoading={isSaving}
           isDisabled={!form.name.trim()}
           onClick={handleSave}

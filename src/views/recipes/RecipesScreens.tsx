@@ -76,6 +76,7 @@ export function RecipesListScreen() {
       <HStack gap={2}>
         <TextInput
           label="레시피 검색"
+          width="100%"
           isLabelHidden
           hasClear
           placeholder="레시피 검색"
@@ -218,7 +219,7 @@ export function RecipeDetailScreen() {
       <Button
         label="타이머 시작"
         variant="primary"
-        width="100%"
+        width="min(100%, 360px)"
         onClick={() => navigate(`/timer?recipe=${recipe.id}`)}
       />
       <Button label="이 레시피로 기록" onClick={() => navigate("/logs/new")} />
@@ -444,7 +445,7 @@ export function RecipeFormScreen() {
         <Button
           label={isSaving ? "저장 중…" : "저장"}
           variant="primary"
-          width="100%"
+          width="min(100%, 360px)"
           isLoading={isSaving}
           isDisabled={!form.name.trim()}
           onClick={handleSave}

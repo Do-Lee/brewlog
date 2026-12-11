@@ -96,7 +96,7 @@ export function SignInScreen() {
       <Button
         label={busy ? "로그인 중…" : "로그인"}
         variant="primary"
-        width="100%"
+        width="min(100%, 360px)"
         isLoading={busy}
         isDisabled={!email || !password}
         onClick={submit}
@@ -185,7 +185,7 @@ export function SignUpScreen() {
       <Button
         label={busy ? "가입 중…" : "가입하기"}
         variant="primary"
-        width="100%"
+        width="min(100%, 360px)"
         isLoading={busy}
         isDisabled={!email || password.length < 8}
         onClick={submit}
@@ -291,7 +291,7 @@ export function PasswordResetScreen() {
       <Button
         label="비밀번호 변경"
         variant="primary"
-        width="100%"
+        width="min(100%, 360px)"
         isDisabled={password.length < 8 || !confirm}
         onClick={update}
       />

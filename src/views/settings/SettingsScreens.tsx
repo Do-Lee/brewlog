@@ -396,7 +396,7 @@ export function WaterBrandsScreen() {
       <Button
         label={editingId ? "수정 저장" : "브랜드 추가"}
         variant="primary"
-        width="100%"
+        width="min(100%, 360px)"
         isDisabled={!form.name.trim()}
         onClick={handleSave}
       />
