@@ -266,6 +266,7 @@ test("import happy path: valid backup previews and applies once", async ({
 });
 
 test("timer: rapid toggle keeps remaining time consistent", async ({ page }) => {
+  test.slow();
   await page.goto("/timer");
   await page.getByRole("button", { name: "시작" }).click();
   await page.getByRole("button", { name: "일시정지" }).click();

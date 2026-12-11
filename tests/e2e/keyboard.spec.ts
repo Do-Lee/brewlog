@@ -10,7 +10,7 @@ test("skip link is the first tab stop and targets main", async ({
     text: document.activeElement?.textContent?.trim(),
     href: document.activeElement?.getAttribute("href"),
   }));
-  expect(first.text).toContain("Skip to content");
+  expect(first.text).toContain("본문으로 건너뛰기");
   if (browserName !== "webkit") {
     expect(first.href).toBe("#astryx-app-shell-main");
   }
