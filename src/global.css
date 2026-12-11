@@ -59,7 +59,9 @@ details > summary {
 
 .flavor-card__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  row-gap: 2px;
   gap: var(--spacing-2, 0.5rem);
   width: 100%;
   min-height: 52px;

@@ -334,3 +334,32 @@ test("timer: 20-step recipe clamps at the last step", async ({ page }) => {
   await expect(page.getByText("20 / 20")).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain("NaN");
 });
+
+test("200% text: flavor picker and settings keep layout intact", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/beans/new");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  await page.getByText(/향미 고르기/).click();
+  await page.getByRole("button", { name: /과일/ }).first().click();
+  await expect(page.getByLabel("레몬")).toBeVisible();
+  await page.screenshot({ path: "docs/qa/2026-12-11-adv/flavor-zoom200.png" });
+  let overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.goto("/settings");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "docs/qa/2026-12-11-adv/settings-zoom200.png" });
+  overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
