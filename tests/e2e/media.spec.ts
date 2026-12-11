@@ -107,6 +107,7 @@ test("mobile chrome text meets AA contrast", async ({ page }, testInfo) => {
 test("self-hosted Figtree is registered", async ({ page }) => {
   await page.goto("/");
   const loaded = await page.evaluate(async () => {
+    await document.fonts.load('16px "Figtree Variable"');
     await document.fonts.ready;
     return document.fonts.check('16px "Figtree Variable"');
   });
