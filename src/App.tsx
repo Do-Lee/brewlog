@@ -1,31 +1,60 @@
-import { useState } from "react";
 import { AppShell } from "@astryxdesign/core/AppShell";
-import { Button } from "@astryxdesign/core/Button";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
+import { LinkProvider } from "@astryxdesign/core/Link";
+import {
+  SideNav,
+  SideNavHeading,
+  SideNavItem,
+  SideNavSection,
+} from "@astryxdesign/core/SideNav";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 
-export default function App() {
-  const [hasDraft, setHasDraft] = useState(false);
+import { AppLink } from "./components/AppLink";
+import { RouteFocus } from "./components/RouteFocus";
+import { t } from "./i18n";
+import { appRoutes, navSections } from "./routes";
+
+function AppNav() {
+  const { pathname } = useLocation();
 
   return (
-    <AppShell contentPadding={4}>
-      <VStack gap={3}>
-        <Heading level={1}>BrewLog</Heading>
-        <Text type="supporting">
-          브루 기록, 레시피, 통계를 한 곳에서. 이 화면은 Phase 1 스캐폴드 확인용입니다.
-        </Text>
-        <Button
-          label={hasDraft ? "초안 저장됨" : "초안 저장"}
-          variant={hasDraft ? "secondary" : "primary"}
-          onClick={() => setHasDraft(true)}
-        />
-        {hasDraft ? (
-          <Text type="supporting" color="secondary">
-            저장 상태가 화면에 반영되었습니다.
-          </Text>
-        ) : null}
-      </VStack>
-    </AppShell>
+    <SideNav header={<SideNavHeading heading="BrewLog" headingHref="/" />}>
+      {navSections.map((section) => (
+        <SideNavSection key={section.title} title={t(section.title)}>
+          {section.items.map((item) => (
+            <SideNavItem
+              key={item.path}
+              href={item.path}
+              label={t(item.label)}
+              isSelected={
+                item.path === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.path)
+              }
+            />
+          ))}
+        </SideNavSection>
+      ))}
+    </SideNav>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <LinkProvider component={AppLink}>
+        <AppShell sideNav={<AppNav />}>
+          <RouteFocus />
+          <Routes>
+            {appRoutes.map((route) => (
+              <Route
+                key={route.path}
+                path={route.path}
+                element={route.element}
+              />
+            ))}
+          </Routes>
+        </AppShell>
+      </LinkProvider>
+    </BrowserRouter>
   );
 }
