@@ -5,6 +5,8 @@ import { Field } from "@astryxdesign/core/Field";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
+import { Section } from "@astryxdesign/core/Section";
+import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -43,6 +45,8 @@ import { supabase } from "../../services/supabase/client";
 export function SettingsScreen() {
   const session = useAuthSession();
   const showToast = useToast();
+  const navigate = useNavigate();
+  const [showAdvanced, setShowAdvanced] = useState(getShowAdvancedParameters);
 
   async function signOut() {
     await supabase?.auth.signOut();
@@ -52,6 +56,9 @@ export function SettingsScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>설정</Heading>
+
+      <Section>
+        <VStack gap={2}>
           <Heading level={2}>계정</Heading>
           {session ? (
             <List hasDividers>
@@ -63,7 +70,6 @@ export function SettingsScreen() {
                   <Button label="로그아웃" size="sm" onClick={signOut} />
                 }
               />
-              <Item as="li" label="계정 삭제" href="/settings/account/delete" />
             </List>
           ) : (
             <List hasDividers>
@@ -74,35 +80,59 @@ export function SettingsScreen() {
                 href="/auth/sign-in"
               />
               <Item as="li" label="계정 만들기" href="/auth/sign-up" />
-              <Item as="li" label="계정 삭제" href="/settings/account/delete" />
             </List>
           )}
+        </VStack>
+      </Section>
 
+      <Section>
+        <VStack gap={2}>
           <Heading level={2}>관리</Heading>
           <List hasDividers>
             <Item as="li" label="장비" endContent="관리" href="/equipment" />
             <Item as="li" label="물 브랜드" endContent="관리" href="/settings/water-brands" />
             <Item as="li" label="데이터 관리" endContent="내보내기" href="/settings/data" />
           </List>
+        </VStack>
+      </Section>
 
+      <Section>
+        <VStack gap={2}>
           <Heading level={2}>환경</Heading>
           <List hasDividers>
             <Item
               as="li"
               label="고급 파라미터 표시"
               endContent={
-                <input
-                  type="checkbox"
-                  aria-label="고급 파라미터 표시"
-                  defaultChecked={getShowAdvancedParameters()}
-                  onChange={(event) =>
-                    setShowAdvancedParameters(event.target.checked)
-                  }
+                <Switch
+                  label="고급 파라미터 표시"
+                  isLabelHidden
+                  value={showAdvanced}
+                  onChange={(checked) => {
+                    setShowAdvanced(checked);
+                    setShowAdvancedParameters(checked);
+                  }}
                 />
               }
             />
             <Item as="li" label="버전" endContent="0.1.0" />
           </List>
+        </VStack>
+      </Section>
+
+      <Section>
+        <VStack gap={2}>
+          <Heading level={2}>위험 구역</Heading>
+          <Text type="supporting" color="secondary">
+            계정을 삭제하면 되돌릴 수 없어요.
+          </Text>
+          <Button
+            label="계정 삭제"
+            variant="destructive"
+            onClick={() => navigate("/settings/account/delete")}
+          />
+        </VStack>
+      </Section>
     </VStack>
   );
 }
