@@ -23,6 +23,7 @@ Status: Draft (2026-12-10)
 | 3 | 도메인 모델·로컬 저장소 | 모델 9종, IndexedDB, repositories, services, 향미 카탈로그, 시드 6종 | [phase-03-domain-local-storage.md](phase-03-domain-local-storage.md) |
 | 4 | 핵심 화면 | 로컬 우선 화면(타이머·기록·레시피·원두·통계·장비·물 브랜드·설정)을 Astryx 템플릿으로 구현. Supabase 의존 화면은 5-7 | [phase-04-core-screens.md](phase-04-core-screens.md) |
 | 4B | UI/UX 개선 | 렌더링 리뷰 기반 재설계: 모바일 하단 탭 복원, Layout 단일화, 홈/목록/타이머/설정 문법 통일 | [phase-04b-ui-ux-remediation.md](phase-04b-ui-ux-remediation.md) |
+| 4C | 디자인 리뉴얼 | 개정 DESIGN.md 이행: 모션 교정(reduced-motion·프레스 피드백), 상태 표현 4종 적용, 계약 정합성 마감 | [phase-04c-design-renewal.md](phase-04c-design-renewal.md) |
 | 5 | Supabase 기반 | 로컬 Supabase, 마이그레이션·RLS, Auth UI | [phase-05-supabase.md](phase-05-supabase.md) |
 | 6 | 동기화·마이그레이션 | outbox, 충돌, tombstone, 게스트 데이터 이전 | [phase-06-sync-migration.md](phase-06-sync-migration.md) |
 | 7 | 데이터 관리·계정 | 내보내기/가져오기, 세션 만료, 계정 삭제 | [phase-07-data-lifecycle.md](phase-07-data-lifecycle.md) |
