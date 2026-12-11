@@ -65,6 +65,11 @@ export function RecipesListScreen() {
     return recipesRepo.list();
   });
 
+  const filteredRecipes =
+    data?.filter((recipe) =>
+      recipe.name.toLowerCase().includes(query.trim().toLowerCase()),
+    ) ?? [];
+
   return (
     <Layout
       contentWidth={640}
@@ -100,13 +105,14 @@ export function RecipesListScreen() {
           아직 레시피가 없어요. 만들어 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.length > 0 ? (
+      {status === "ready" && data.length > 0 && filteredRecipes.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          검색 결과가 없어요.
+        </Text>
+      ) : null}
+      {status === "ready" && filteredRecipes.length > 0 ? (
         <List hasDividers>
-          {data
-            .filter((recipe) =>
-              recipe.name.toLowerCase().includes(query.trim().toLowerCase()),
-            )
-            .map((recipe) => (
+          {filteredRecipes.map((recipe) => (
             <Item
               key={recipe.id}
               as="li"

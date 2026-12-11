@@ -38,6 +38,11 @@ export function EquipmentListScreen() {
   const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(() => equipmentRepo.list());
 
+  const filteredEquipment =
+    data?.filter((equipment) =>
+      equipment.name.toLowerCase().includes(query.trim().toLowerCase()),
+    ) ?? [];
+
   return (
     <VStack gap={3}>
       <Heading level={1}>장비</Heading>
@@ -66,13 +71,14 @@ export function EquipmentListScreen() {
           아직 장비가 없어요. 그라인더부터 등록해 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.length > 0 ? (
+      {status === "ready" && data.length > 0 && filteredEquipment.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          검색 결과가 없어요.
+        </Text>
+      ) : null}
+      {status === "ready" && filteredEquipment.length > 0 ? (
         <List hasDividers>
-          {data
-            .filter((equipment) =>
-              equipment.name.toLowerCase().includes(query.trim().toLowerCase()),
-            )
-            .map((equipment) => (
+          {filteredEquipment.map((equipment) => (
             <Item
               key={equipment.id}
               as="li"

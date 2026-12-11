@@ -60,6 +60,11 @@ export function BeansListScreen() {
   const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(() => beansRepo.list());
 
+  const filteredBeans =
+    data?.filter((bean) =>
+      bean.name.toLowerCase().includes(query.trim().toLowerCase()),
+    ) ?? [];
+
   return (
     <VStack gap={3}>
       <Heading level={1}>원두</Heading>
@@ -88,13 +93,14 @@ export function BeansListScreen() {
           아직 원두가 없어요. 첫 원두를 등록해 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.length > 0 ? (
+      {status === "ready" && data.length > 0 && filteredBeans.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          검색 결과가 없어요.
+        </Text>
+      ) : null}
+      {status === "ready" && filteredBeans.length > 0 ? (
         <List hasDividers>
-          {data
-            .filter((bean) =>
-              bean.name.toLowerCase().includes(query.trim().toLowerCase()),
-            )
-            .map((bean) => (
+          {filteredBeans.map((bean) => (
             <Item
               key={bean.id}
               as="li"
