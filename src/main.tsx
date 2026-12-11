@@ -7,6 +7,8 @@ import "./global.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Theme } from "@astryxdesign/core/theme";
+import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import koKR from "@astryxdesign/core/locales/ko-KR.generated.js";
 
 // Base theme stylesheet and fonts from the generated module.
 // The active look comes from the built BrewLog theme (Neutral extended, olive accent).
@@ -26,7 +28,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <Theme theme={brewlogTheme} mode="system">
-      <App />
+      <InternationalizationProvider locale="ko-KR" messages={{ "ko-KR": koKR }}>
+        <App />
+      </InternationalizationProvider>
     </Theme>
   </StrictMode>,
 );

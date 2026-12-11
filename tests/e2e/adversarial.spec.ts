@@ -363,3 +363,46 @@ test("200% text: flavor picker and settings keep layout intact", async ({
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("search assault: regex chars, emoji and clear-button keyboard access", async ({
+  page,
+}) => {
+  await createBean(page, "검색 (특수문자) ☕ 원두");
+  await page.goto("/beans");
+
+  const search = page.getByPlaceholder("원두 검색");
+  await search.fill("(특수문자)");
+  await expect(page.getByText(/검색 \(특수문자\)/)).toBeVisible();
+  await expect(page.getByText("검색 결과가 없어요.")).toHaveCount(0);
+
+  await search.fill("☕");
+  await expect(page.getByText(/검색 \(특수문자\)/)).toBeVisible();
+
+  await search.fill(".*");
+  await expect(page.getByText("검색 결과가 없어요.")).toBeVisible();
+
+  // Clear button: has an accessible name and is keyboard-focusable.
+  await search.fill("원두");
+  const buttons = await page.evaluate(() =>
+    [...document.querySelectorAll("button")].map((b) => ({
+      label: b.getAttribute("aria-label"),
+      text: b.textContent?.trim().slice(0, 20),
+    })),
+  );
+  const clearName = buttons.find(
+    (b) => b.label && /clear|지우|삭제|취소/i.test(b.label),
+  )?.label;
+  const clear = clearName
+    ? page.getByRole("button", { name: clearName })
+    : page.locator("button").last();
+  const clearInfo = await clear.evaluate((el) => ({
+    label: el.getAttribute("aria-label"),
+    text: el.textContent?.trim(),
+    tabIndex: (el as HTMLElement).tabIndex,
+  }));
+  expect(clearInfo.label || clearInfo.text).toBeTruthy();
+  expect(clearInfo.tabIndex).toBeGreaterThanOrEqual(0);
+  await clear.focus();
+  await page.keyboard.press("Enter");
+  await expect(search).toHaveValue("");
+});
