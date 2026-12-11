@@ -143,6 +143,7 @@ export function SettingsScreen() {
 export function DataManagementScreen() {
   const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const { status, data } = useAsyncData(async () => {
     const [beans, recipes, recipeSteps, logs, events, tastings, flavors, equipment, water] =
@@ -233,8 +234,8 @@ export function DataManagementScreen() {
 
       <ImportPanel
         onImported={() => setRefreshKey((key) => key + 1)}
-        message={message}
-        setMessage={setMessage}
+        message={importMessage}
+        setMessage={setImportMessage}
       />
 
       <Heading level={2}>위험 구역</Heading>
