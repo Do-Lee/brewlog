@@ -1,7 +1,9 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Grid } from "@astryxdesign/core/Grid";
+import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
+import { Link } from "@astryxdesign/core/Link";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -12,6 +14,7 @@ import {
   ensureOnboardingRecipes,
   logsRepo,
   recipesRepo,
+  waterBrandsRepo,
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { suggestNextBrew } from "../../services/next-brew-service";
@@ -28,12 +31,13 @@ export function HomeScreen() {
   const navigate = useNavigate();
   const { status, data } = useAsyncData(async () => {
     await ensureOnboardingRecipes();
-    const [logs, recipes, beans] = await Promise.all([
+    const [logs, recipes, beans, waterBrands] = await Promise.all([
       logsRepo.list(),
       recipesRepo.list(),
       beansRepo.list(),
+      waterBrandsRepo.list(),
     ]);
-    return { logs, recipes, beans };
+    return { logs, recipes, beans, waterBrands };
   });
 
   const suggestion = data ? suggestNextBrew(data) : null;
@@ -44,83 +48,108 @@ export function HomeScreen() {
   const bean =
     data?.beans.find((entry) => entry.isPrimary) ?? data?.beans[0];
   const brewRatio = recipe ? ratio(recipe.doseG, recipe.waterG) : null;
+  const recentLogs = data
+    ? [...data.logs]
+        .sort((a, b) => b.brewedAt.localeCompare(a.brewedAt))
+        .slice(0, 3)
+    : [];
 
   return (
     <VStack gap={3}>
       <Heading level={1}>홈</Heading>
-      <Text type="supporting">다음 브루를 더 좋게 만드는 기록.</Text>
 
-      <Grid columns={{ minWidth: 260, max: 2 }}>
-        {suggestion ? (
-          <VStack gap={1}>
-            <Text type="label" color="secondary">
-              다음 브루
-            </Text>
-            <Text size="4xl" weight="bold" as="p" className="num">
-              {brewRatio === null ? "첫 잔" : `1:${brewRatio}`}
-            </Text>
-            <Text type="supporting" color="secondary">
-              {recipe
-                ? `${recipe.doseG ?? "—"} g → ${recipe.waterG ?? "—"} g${recipe.isIced ? " (아이스)" : ""}`
-                : "기본 레시피로 시작해 보세요"}
-            </Text>
-            {bean ? (
-              <Text type="supporting" color="secondary">
-                {bean.name}
-              </Text>
-            ) : null}
-            <Heading level={2}>{suggestion.title}</Heading>
-            <Text type="supporting">{suggestion.reason}</Text>
-          </VStack>
-        ) : (
-          <Text type="supporting" color="secondary">
-            불러오는 중…
-          </Text>
-        )}
-
+      {/* The one card on this screen: a single takeaway with its action,
+          kept intact while loading (no split columns). */}
+      <Card>
         <VStack gap={2}>
-          <Button
-            label="브루 기록"
-            variant="primary"
-            onClick={() => navigate("/logs/new")}
-          />
-          <Button
-            label="레시피 보기"
-            variant="ghost"
-            onClick={() => navigate("/recipes")}
-          />
+          <Text type="label" color="secondary">
+            다음 브루
+          </Text>
+          {suggestion ? (
+            <>
+              <Heading level={2}>{suggestion.title}</Heading>
+              <Text>{suggestion.reason}</Text>
+              {brewRatio !== null ? (
+                <Text size="3xl" weight="bold" as="p" className="num">
+                  1:{brewRatio}
+                </Text>
+              ) : null}
+              <Text type="supporting" color="secondary">
+                {[
+                  recipe
+                    ? `${recipe.doseG ?? "—"} g → ${recipe.waterG ?? "—"} g${recipe.isIced ? " (아이스)" : ""}`
+                    : "기본 레시피로 시작해 보세요",
+                  bean?.name,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Text>
+            </>
+          ) : (
+            <Text type="supporting" color="secondary">
+              다음 브루를 준비하고 있어요…
+            </Text>
+          )}
+          <HStack gap={2}>
+            <Button
+              label="브루 기록"
+              variant="primary"
+              onClick={() => navigate("/logs/new")}
+            />
+            <Button
+              label="레시피 고르기"
+              onClick={() => navigate("/recipes")}
+            />
+          </HStack>
         </VStack>
-      </Grid>
+      </Card>
 
       <Heading level={2}>최근 기록</Heading>
-      {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
+      {status === "loading" ? (
+        <Text type="supporting" color="secondary">
+          기록을 불러오고 있어요…
+        </Text>
+      ) : null}
       {status === "error" ? (
         <Text type="supporting" color="secondary">
           기록을 불러오지 못했어요.
         </Text>
       ) : null}
-      {status === "ready" && data.logs.length === 0 ? (
+      {status === "ready" && recentLogs.length === 0 ? (
         <Text type="supporting" color="secondary">
           아직 기록이 없어요. 첫 브루를 남겨 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.logs.length > 0 ? (
+      {status === "ready" && recentLogs.length > 0 ? (
         <List hasDividers>
-          {data.logs.slice(0, 3).map((log) => (
-            <Item
-              key={log.id}
-              as="li"
-              label={log.plannedSnapshot?.name ?? "브루 기록"}
-              description={`${formatDate(log.brewedAt)}${
-                log.rating === null ? "" : ` · 평점 ${log.rating}`
-              }`}
-              href={`/logs/${log.id}`}
-            />
-          ))}
+          {recentLogs.map((log) => {
+            const logBean = data.beans.find((entry) => entry.id === log.beanId);
+            const waterBrand = data.waterBrands.find(
+              (entry) => entry.id === log.waterBrandId,
+            );
+            return (
+              <Item
+                key={log.id}
+                as="li"
+                label={log.plannedSnapshot?.name ?? "브루 기록"}
+                description={[
+                  logBean?.name,
+                  waterBrand?.name,
+                  formatDate(log.brewedAt),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                endContent={
+                  log.rating === null ? undefined : `평점 ${log.rating}`
+                }
+                href={`/logs/${log.id}`}
+              />
+            );
+          })}
         </List>
       ) : null}
 
-          <Button label="전체 통계" variant="ghost" onClick={() => navigate("/stats")} />
+      <Link href="/stats">전체 통계 보기</Link>
     </VStack>
   );
 }
