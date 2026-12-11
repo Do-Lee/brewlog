@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -408,14 +409,11 @@ export function RecipeFormScreen() {
         value={form.brewMethod}
         onChange={(value) => update("brewMethod", toBrewMethod(value))}
       />
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={form.isIced}
-          onChange={(event) => update("isIced", event.target.checked)}
-        />
-        아이스로 내리기
-      </label>
+      <CheckboxInput
+        label="아이스로 내리기"
+        value={form.isIced}
+        onChange={(checked) => update("isIced", checked)}
+      />
 
       <TextInput label="원두 (g)" value={form.doseG} onChange={(value) => update("doseG", value)} inputMode="decimal" />
       <TextInput label="총 물 (g)" value={form.waterG} onChange={(value) => update("waterG", value)} inputMode="decimal" />

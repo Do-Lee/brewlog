@@ -407,3 +407,33 @@ test("search assault: regex chars, emoji and clear-button keyboard access", asyn
   await page.keyboard.press("Enter");
   await expect(search).toHaveValue("");
 });
+
+test("recipe step assault: text and negative step values never render", async ({
+  page,
+}) => {
+  await page.goto("/recipes/new");
+  await expect(
+    page.getByRole("heading", { level: 1 }),
+  ).toHaveText("레시피 만들기");
+  await page.getByLabel(/^이름/).fill("공격 레시피");
+  await page.getByLabel("원두 (g)").fill("abc");
+  await page.getByLabel("총 물 (g)").fill("-100");
+  await page.getByRole("button", { name: "+ 단계 추가" }).click();
+  await page.getByLabel("1단계 제목").fill("공격 단계");
+  await page.getByLabel("누적 물량 (g)").fill("-10");
+  await page.getByLabel("시간 (초)").fill("xyz");
+  await page.getByRole("button", { name: "저장" }).click();
+
+  await expect(page.getByText("공격 단계")).toBeVisible();
+  let text = await page.locator("body").innerText();
+  expect(text).not.toContain("NaN");
+
+  const detailUrl = page.url();
+  const recipeId = detailUrl.split("/recipes/")[1];
+  await page.goto(`/timer?recipe=${recipeId}`);
+  await expect(page.getByRole("heading", { name: "공격 단계" })).toBeVisible();
+  text = await page.locator("body").innerText();
+  expect(text).not.toContain("NaN");
+  // Invalid duration falls back to the 45s default step.
+  await expect(page.locator(".timer-ring__value")).toContainText("00:45");
+});
