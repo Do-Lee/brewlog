@@ -1,0 +1,36 @@
+import { expect, test } from "@playwright/test";
+
+test("saves a quick log and lists it", async ({ page }) => {
+  // A log needs a bean, so create one first.
+  await page.goto("/beans");
+  await page.getByRole("button", { name: "원두 추가" }).click();
+  await page.getByLabel("이름").fill("테스트 원두");
+  await page.getByRole("button", { name: "저장" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "테스트 원두",
+  );
+
+  await page.goto("/logs/new");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("빠른 기록");
+  await page.getByLabel("실제 컵 (ml)").fill("420");
+  await page.getByRole("button", { name: "저장" }).click();
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("기록");
+  await expect(
+    page.getByText("아직 기록이 없어요. 첫 브루를 남겨 보세요."),
+  ).toHaveCount(0);
+});
+
+test("timer starts, pauses and moves to the next step", async ({ page }) => {
+  await page.goto("/timer");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "브루 타이머",
+  );
+
+  await page.getByRole("button", { name: "시작" }).click();
+  await expect(page.getByRole("button", { name: "일시정지" })).toBeVisible();
+  await page.getByRole("button", { name: "일시정지" }).click();
+
+  await page.getByRole("button", { name: "다음 단계" }).click();
+  await expect(page.getByText(/단계로 이동했어요/)).toBeVisible();
+});
