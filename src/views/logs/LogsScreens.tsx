@@ -53,6 +53,13 @@ export function LogsListScreen() {
     return [...logs].sort((a, b) => b.brewedAt.localeCompare(a.brewedAt));
   });
 
+  const filteredLogs =
+    data?.filter((log) =>
+      (log.plannedSnapshot?.name ?? "")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    ) ?? [];
+
   return (
     <Layout
       contentWidth={640}
@@ -85,13 +92,14 @@ export function LogsListScreen() {
           아직 기록이 없어요. 첫 브루를 남겨 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.length > 0 ? (
+      {status === "ready" && data.length > 0 && filteredLogs.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          검색 결과가 없어요.
+        </Text>
+      ) : null}
+      {status === "ready" && filteredLogs.length > 0 ? (
         <List hasDividers>
-          {data.filter((log) =>
-            (log.plannedSnapshot?.name ?? "")
-              .toLowerCase()
-              .includes(query.trim().toLowerCase()),
-          ).map((log) => (
+          {filteredLogs.map((log) => (
             <Item
               key={log.id}
               as="li"
