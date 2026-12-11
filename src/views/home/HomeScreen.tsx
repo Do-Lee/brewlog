@@ -1,5 +1,6 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Layout } from "@astryxdesign/core/Layout";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -45,8 +46,12 @@ export function HomeScreen() {
   const brewRatio = recipe ? ratio(recipe.doseG, recipe.waterG) : null;
 
   return (
-    <VStack gap={3}>
-      <Heading level={1}>홈</Heading>
+    <Layout
+      contentWidth={640}
+      padding={2}
+      header={<Heading level={1}>홈</Heading>}
+      content={
+        <VStack gap={3}>
       <Text type="supporting">다음 브루를 더 좋게 만드는 기록.</Text>
 
       {suggestion ? (
@@ -111,7 +116,9 @@ export function HomeScreen() {
         </List>
       ) : null}
 
-      <Button label="전체 통계" variant="ghost" onClick={() => navigate("/stats")} />
-    </VStack>
+          <Button label="전체 통계" variant="ghost" onClick={() => navigate("/stats")} />
+        </VStack>
+      }
+    />
   );
 }

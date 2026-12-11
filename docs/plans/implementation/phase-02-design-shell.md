@@ -35,3 +35,4 @@
 
 - **리뉴얼:** 모바일(<768px)에서 SideNav 대신 자체 하단 탭 5개(`src/components/BottomNav.tsx`)와 모바일 헤더를 렌더한다(`useMediaQuery`). 데스크톱은 SideNav 유지. Astryx `MobileNav` 드로어는 채택하지 않는다(DESIGN.md §4에 근거 기록).
 - Home을 숫자 중심 허브로 갱신: 다음 브루의 비율·물량·원두를 큰 tabular 숫자로 먼저 보여준다.
+- **템플릿 프레임 적용(2026-12-11):** Astryx `settings` 템플릿 프레임을 Settings에, `Layout`(contentWidth 640) 프레임을 Home·Logs 목록·Quick Log에 적용. 템플릿은 임시 파일로 읽고 무거운 데모 의존성은 가져오지 않았다.

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
+import { Layout } from "@astryxdesign/core/Layout";
 import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
@@ -52,8 +53,12 @@ export function LogsListScreen() {
   });
 
   return (
-    <VStack gap={3}>
-      <Heading level={1}>기록</Heading>
+    <Layout
+      contentWidth={640}
+      padding={2}
+      header={<Heading level={1}>기록</Heading>}
+      content={
+        <VStack gap={3}>
       <Button
         label="새 기록"
         variant="primary"
@@ -92,7 +97,9 @@ export function LogsListScreen() {
           ))}
         </List>
       ) : null}
-    </VStack>
+        </VStack>
+      }
+    />
   );
 }
 
@@ -219,8 +226,12 @@ export function QuickLogScreen() {
   }
 
   return (
-    <VStack gap={3}>
-      <Heading level={1}>빠른 기록</Heading>
+    <Layout
+      contentWidth={640}
+      padding={2}
+      header={<Heading level={1}>빠른 기록</Heading>}
+      content={
+        <VStack gap={3}>
       {beans.length === 0 ? (
         <VStack gap={2}>
           <Text type="supporting" color="secondary">
@@ -327,6 +338,8 @@ export function QuickLogScreen() {
         onClick={handleSave}
       />
       <Button label="취소" variant="ghost" onClick={() => navigate("/logs")} />
-    </VStack>
+        </VStack>
+      }
+    />
   );
 }
