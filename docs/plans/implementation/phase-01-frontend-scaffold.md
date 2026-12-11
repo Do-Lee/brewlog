@@ -15,7 +15,7 @@ Vite + React 19 + TS SPA를 세우고 Astryx CSS와 테마를 배선해 `astryx 
 - [x] `index.html`: `lang="ko"`, DESIGN §5의 viewport 문자열 전체(`viewport-fit=cover`, `interactive-widget=resizes-content`; zoom 비활성화 속성 없음), 스킴별 `theme-color`, `#app` 마운트
 - [x] `src/main.tsx`: `@astryxdesign/core/reset.css` → `astryx.css` → `<Theme theme={themes[defaultThemeSlug]}>` 순서로 배선
 - [x] 테스트·품질 도구: `vitest`(+DOM 환경), `@playwright/test`, `@axe-core/playwright`, ESLint + 설정, Lighthouse 실행 방법
-- [ ] `npx playwright install`(chromium, webkit) 완료
+- [x] `npx playwright install`(chromium, webkit) 완료
 - [x] `vitest.config.ts`, `playwright.config.ts`(프로젝트: chromium, webkit)
 - [x] `package.json` 스크립트: `dev`, `build`, `preview`, `typecheck`, `lint`, `test`, `test:e2e`, `test:a11y`
 - [x] `git init` + 첫 커밋
@@ -28,7 +28,7 @@ Vite + React 19 + TS SPA를 세우고 Astryx CSS와 테마를 배선해 `astryx 
 - [x] `npm run build` 성공
 - [x] `npx astryx doctor --built dist` 실패 0 (pass 26 / warn 0 / fail 0)
 - [x] `npm run typecheck`, `npm run lint`, `npm test` 통과
-- [ ] 360px 폭에서 가로 스크롤이 없다 (수동 브라우저 확인 필요)
+- [x] 360px 폭에서 가로 스크롤이 없다 (Playwright 360px 뷰포트 자동 검사 통과)
 - [ ] `http://<LAN IP>:5173`로 실제 폰에서 열린다(같은 네트워크) - iPhone Safari 실기기 확인
 
 ## 종료 조건
