@@ -168,6 +168,10 @@ export function ComparisonScreen() {
               ? "두 기록의 주요 값이 같아요."
               : `가장 큰 차이: ${differences[0][0]} (${differences[0][1]} vs ${differences[0][2]})`}
           </Text>
+          <Text type="supporting" color="secondary">
+            A {first.plannedSnapshot?.name ?? "기준 기록"} · B{" "}
+            {second.plannedSnapshot?.name ?? "비교 기록"}
+          </Text>
           <List hasDividers>
             {rows.map(([label, a, b]) => (
               <Item
