@@ -215,6 +215,7 @@ export function RecipeDetailScreen() {
       <Button
         label="타이머 시작"
         variant="primary"
+        width="100%"
         onClick={() => navigate(`/timer?recipe=${recipe.id}`)}
       />
       <Button label="이 레시피로 기록" onClick={() => navigate("/logs/new")} />
