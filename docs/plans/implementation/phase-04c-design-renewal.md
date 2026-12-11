@@ -1,6 +1,6 @@
 # Phase 4C — 디자인 리뉴얼 (개정 DESIGN.md 지침 이행)
 
-Status: Draft (2026-12-11)
+Status: 완료 (2026-12-11, R-1/R-2/R-3 커밋 및 전체 게이트 통과 — `docs/qa/runs/2026-12-11-phase4c/run-note.md` 참조)
 상위: `phase-04b-ui-ux-remediation.md` (완료) · 개정 `DESIGN.md` (Astryx 철학 반영, 2026-12-11)
 증거: `docs/qa/2026-12-11-*` (베이스라인, 증분별 스크린샷, 길이 실측)
 
