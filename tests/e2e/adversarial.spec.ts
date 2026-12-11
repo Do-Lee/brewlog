@@ -264,3 +264,73 @@ test("import happy path: valid backup previews and applies once", async ({
   await page.goto("/beans");
   await expect(page.getByText("가져오기 왕복 원두")).toBeVisible();
 });
+
+test("timer: rapid toggle keeps remaining time consistent", async ({ page }) => {
+  await page.goto("/timer");
+  await page.getByRole("button", { name: "시작" }).click();
+  await page.getByRole("button", { name: "일시정지" }).click();
+  await page.getByRole("button", { name: "재개" }).click();
+  await page.getByRole("button", { name: "일시정지" }).click();
+  const readValue = () =>
+    page
+      .locator(".timer-ring__value")
+      .evaluate((el) => el.textContent ?? "");
+  const first = await readValue();
+  await page.waitForTimeout(700);
+  const second = await readValue();
+  expect(second).toBe(first);
+  expect(first).toMatch(/^\d{2}:\d{2}$/);
+});
+
+test("timer: 20-step recipe clamps at the last step", async ({ page }) => {
+  await page.goto("/");
+  const recipeId = await page.evaluate(async () => {
+    // @ts-expect-error dev-server module URL (runtime import in page)
+    const repos = await import("/src/data/repositories.ts");
+    // @ts-expect-error dev-server module URL (runtime import in page)
+    const entity = await import("/src/models/entity.ts");
+    const now = new Date().toISOString();
+    const recipe = await repos.recipesRepo.save({
+      ...entity.newSyncFields(undefined, "guest", now),
+      name: "20단계 테스트 레시피",
+      brewMethod: "v60",
+      doseG: 20,
+      waterG: 300,
+      iceG: null,
+      waterTempC: 94,
+      targetCupMl: 250,
+      bypassG: null,
+      seedKey: null,
+      parentRecipeId: null,
+      grindSetting: null,
+      grindUnit: null,
+      grinderId: null,
+      waterBrandId: null,
+      isIced: false,
+      attribution: null,
+      sourceUrl: null,
+      notes: null,
+    });
+    for (let i = 0; i < 20; i++) {
+      await repos.recipeStepsRepo.save({
+        ...entity.newSyncFields(undefined, "guest", now),
+        recipeId: recipe.id,
+        stepOrder: i,
+        title: `단계 ${i + 1}`,
+        instruction: null,
+        temperatureC: null,
+        targetWaterG: 50 + i * 10,
+        durationS: 30,
+      });
+    }
+    return recipe.id;
+  });
+
+  await page.goto(`/timer?recipe=${recipeId}`);
+  await expect(page.getByText("1 / 20")).toBeVisible();
+  for (let i = 0; i < 25; i++) {
+    await page.getByRole("button", { name: "다음 단계" }).click();
+  }
+  await expect(page.getByText("20 / 20")).toBeVisible();
+  expect(await page.locator("body").innerText()).not.toContain("NaN");
+});
