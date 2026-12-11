@@ -71,7 +71,7 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 
 - **Platform**: Mobile-first responsive web (modern mobile browsers: iOS Safari, Chrome Android; tablet/desktop은 같은 라우트로 확장)
 - **UI**: React 19 + TypeScript (TSX)
-- **Design System**: Astryx 0.7.22 — `@astryxdesign/core` (178 components, prebuilt stylesheets), `@stylexjs/stylex` (peer; 자체 `stylex.create()`를 쓸 때만 bundler 플러그인 추가), `@astryxdesign/theme-neutral` (시작 테마), `@astryxdesign/cli` (템플릿/테마/doctor 도구)
+- **Design System**: Astryx 0.7.22 — `@astryxdesign/core` (178 components, prebuilt stylesheets), `@stylexjs/stylex` (peer; 자체 `stylex.create()`를 쓸 때만 bundler 플러그인 추가), `@astryxdesign/theme-stone` (시작 테마), `@astryxdesign/cli` (템플릿/테마/doctor 도구)
 - **Persistence**: IndexedDB (로컬 우선 작업 저장소, 오프라인 쓰기 유지) + Supabase Postgres (계정 영구 저장·동기화 대상, RLS로 사용자별 접근 제어, 버전드 마이그레이션)
 - **Backend**: Supabase (Postgres + Auth + Studio + Inbucket). 로컬 개발은 Supabase CLI + Docker로 실행하고, 환경 변수만 바꾸면 호스팅 인스턴스로 전환 가능. 클라우드 배포는 별도 결정
 - **Auth**: Supabase Auth 이메일 + 비밀번호. 비밀번호 재설정/인증 메일은 로컬 Inbucket으로 검증
@@ -82,9 +82,9 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 
 ### 현재 설치 상태 (정직한 현황)
 
-- ✅ 설치 완료: `@astryxdesign/core`, `@stylexjs/stylex`, `@astryxdesign/theme-neutral`, `@astryxdesign/cli` (모두 0.7.22, `package-lock.json`에 고정)
+- ✅ 설치 완료: `@astryxdesign/core`, `@stylexjs/stylex`, `@astryxdesign/theme-stone`, `@astryxdesign/cli` (모두 0.7.22, `package-lock.json`에 고정)
 - ✅ 에이전트 문서 완료: `npx @astryxdesign/cli init` 실행 → `AGENTS.md`에 Astryx 블록 생성, `GEMINI.md` 생성
-- ✅ 테마 연결 완료: `npx astryx theme add neutral` 실행 → 생성 모듈 `astryx-themes.js` (기본 테마 `neutral`) at repo root. `src/`가 생기면 `src/astryx-themes.ts`로 재생성됨
+- ✅ 테마 연결 완료: `npx astryx theme add stone` → 생성 모듈 `src/astryx-themes.js` (기본 테마 `stone`, 2026-12-11 Neutral에서 전환). BrewLog 커스텀 테마(`src/theme/brewlog-theme.ts`)는 Stone을 확장하고 `theme build`로 빌드됨
 - 🟡 Supabase 부분 진행: CLI(npm devDependency)·`@supabase/supabase-js`·`supabase/config.jsonc`·9개 테이블 마이그레이션(RLS 포함)·Auth 3화면(로그인/가입/재설정)이 준비됨. **Docker 미설치**로 로컬 스택 실행·RLS 검증·동기화는 아직 미완료입니다.
 - ✅ 앱 스캐폴드 완료: React 19 + Vite + TypeScript, `src/main.tsx`(reset → astryx CSS → `<Theme>`) → `AppShell`, React Router 25개 화면(일부는 Phase 5-7 스텁), Vitest·Playwright 테스트 구성.
 
@@ -159,8 +159,8 @@ npx astryx component <Name>         # 사용 전 prop 확인
 
 - 플랫폼을 iOS에서 모바일 우선 반응형 웹(React + Astryx)으로 전환했고, 지침(`AGENTS.md`)·디자인 기준(`DESIGN.md`)·이 문서(`README.md`)를 그에 맞게 개정함
 - 제품 도메인(Beans/Recipes/Logs·Tasting/Timer/Stats/Equipment/Data Management)과 핵심 불변조건(레시피 의도값 vs 로그 결과값 provenance, quick log, interpretation-first stats, 향미 출처 분리)은 그대로 보존하고, 구현 방식만 웹으로 번역함
-- Astryx 0.7.22 패키지 4종 설치, `init`으로 에이전트 문서 생성(AGENTS.md 블록 + GEMINI.md), `theme add neutral`로 Neutral 테마 연결 완료
+- Astryx 0.7.22 패키지 4종 설치, `init`으로 에이전트 문서 생성(AGENTS.md 블록 + GEMINI.md), 테마는 Neutral에서 Stone으로 전환 완료(2026-12-11)
 - 계정 기반 영구 저장·동기화를 기획에 반영: 게스트 우선 사용 + 가입 시 로컬 데이터 마이그레이션(미리보기·확인), IndexedDB 로컬 우선 + Supabase Postgres 동기화, 충돌 표면화. Supabase 백엔드는 아직 미구현
 - 앱 스캐폴드·셸·라우터·i18n 구축 완료. Phase 4에서 Home·Beans·Logs·Quick Log·Timer·Recipes·Log 상세·Tasting·Stats·Comparison·Equipment·Water brands·Settings·Data Management 구현
 - 테스트: Vitest 46, Playwright 54 통과 (2026-12-11). Supabase 로컬 스택·RLS는 Docker 미설치로 미검증
-- 테마 커스터마이즈는 `:root` 오버라이드가 아닌 `defineTheme({extends: neutralTheme, ...})` 확장으로만 수행하기로 고정
+- 테마 커스터마이즈는 `:root` 오버라이드가 아닌 `defineTheme({extends: stoneTheme, ...})` 확장으로만 수행하기로 고정

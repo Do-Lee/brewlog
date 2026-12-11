@@ -23,7 +23,7 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 | FR-13 | 데이터 내보내기/가져오기 | P0 | 버전드 JSON으로 내보내고, 가져오기 전에 미리보기와 확인을 받는다. |
 | FR-14 | 계정 삭제 | P0 | 내보내기 제안과 명시적 확인 후 서버·로컬 데이터를 삭제한다. |
 | FR-15 | 한국어/영어 | P1 | 모든 사용자 문자열이 i18n 키를 거치고 `<html lang>`이 로케일을 따른다. |
-| FR-16 | 테마/다크 모드 | P1 | Neutral에서 파생한 BrewLog 테마를 쓰고 시스템 색상 모드를 따른다. |
+| FR-16 | 테마/다크 모드 | P1 | Stone에서 파생한 BrewLog 테마를 쓰고 시스템 색상 모드를 따른다. |
 
 ## 2. 설계 요구 사항 (Design Requirements)
 
