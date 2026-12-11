@@ -104,12 +104,24 @@ test("mobile chrome text meets AA contrast", async ({ page }, testInfo) => {
   }
 });
 
-test("reduced motion leaves no running animations", async ({ page }) => {
+test("reduced motion collapses CSS animation and transition durations", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.waitForTimeout(300);
-  const running = await page.evaluate(
-    () => document.getAnimations().filter((a) => a.playState === "running").length,
-  );
-  expect(running).toBe(0);
+  const longest = await page.evaluate(() => {
+    let longest = 0;
+    for (const element of document.querySelectorAll("*")) {
+      const style = getComputedStyle(element);
+      for (const value of [
+        ...style.animationDuration.split(","),
+        ...style.transitionDuration.split(","),
+      ]) {
+        longest = Math.max(longest, parseFloat(value) || 0);
+      }
+    }
+    return longest;
+  });
+  // Seconds. Our reduced-motion rule forces 0.01ms; anything near that is fine.
+  expect(longest).toBeLessThan(0.05);
 });

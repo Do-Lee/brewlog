@@ -1,4 +1,5 @@
 import { AppShell } from "@astryxdesign/core/AppShell";
+import { Layout } from "@astryxdesign/core/Layout";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import {
   SideNav,
@@ -68,15 +69,17 @@ export default function App() {
         <AppShell sideNav={isMobile ? undefined : <AppNav />}>
           {isMobile ? <MobileHeader /> : null}
           <RouteFocus />
-          <Routes>
-            {appRoutes.map((route) => (
-              <Route
-                key={route.path}
-                path={route.path}
-                element={route.element}
-              />
-            ))}
-          </Routes>
+          <Layout contentWidth={640}>
+            <Routes>
+              {appRoutes.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={route.element}
+                />
+              ))}
+            </Routes>
+          </Layout>
           {isMobile ? <BottomNav /> : null}
         </AppShell>
       </LinkProvider>
