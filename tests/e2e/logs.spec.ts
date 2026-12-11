@@ -36,6 +36,8 @@ test("saves a quick log and lists it", async ({ page }) => {
 });
 
 test("timer starts, pauses and moves to the next step", async ({ page }) => {
+  // Correct but can be slow when the width matrix runs in parallel.
+  test.slow();
   await page.goto("/timer");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "브루 타이머",

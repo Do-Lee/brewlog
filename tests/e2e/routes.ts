@@ -1,0 +1,21 @@
+/** Parameterless routes reachable without setup data. Shared by e2e specs. */
+export const APP_ROUTES = [
+  "/",
+  "/beans",
+  "/beans/new",
+  "/recipes",
+  "/recipes/new",
+  "/logs",
+  "/logs/new",
+  "/timer",
+  "/stats",
+  "/compare",
+  "/equipment",
+  "/equipment/new",
+  "/settings",
+  "/settings/data",
+  "/settings/water-brands",
+  "/auth/sign-in",
+  "/auth/sign-up",
+  "/auth/reset",
+] as const;

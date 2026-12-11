@@ -1,25 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = [
-  "/",
-  "/beans",
-  "/beans/new",
-  "/recipes",
-  "/recipes/new",
-  "/logs",
-  "/logs/new",
-  "/timer",
-  "/stats",
-  "/compare",
-  "/equipment",
-  "/equipment/new",
-  "/settings",
-  "/settings/data",
-  "/settings/water-brands",
-  "/auth/sign-in",
-  "/auth/sign-up",
-  "/auth/reset",
-];
+import { APP_ROUTES as ROUTES } from "./routes";
 
 /**
  * Reports the content height against DESIGN.md's 1.5 viewport scroll budget.
