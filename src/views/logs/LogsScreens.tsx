@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -17,6 +18,7 @@ import {
   logsRepo,
   recipesRepo,
   recipeStepsRepo,
+  waterBrandsRepo,
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import type { BrewLog, ChangedVariable, RecipeStep } from "../../models/types";
@@ -48,12 +50,20 @@ export function LogsListScreen() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(async () => {
-    const logs = await logsRepo.list();
-    return [...logs].sort((a, b) => b.brewedAt.localeCompare(a.brewedAt));
+    const [logs, beans, waterBrands] = await Promise.all([
+      logsRepo.list(),
+      beansRepo.list(),
+      waterBrandsRepo.list(),
+    ]);
+    return {
+      logs: [...logs].sort((a, b) => b.brewedAt.localeCompare(a.brewedAt)),
+      beans,
+      waterBrands,
+    };
   });
 
   const filteredLogs =
-    data?.filter((log) =>
+    data?.logs.filter((log) =>
       (log.plannedSnapshot?.name ?? "")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -62,19 +72,21 @@ export function LogsListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>기록</Heading>
-      <Button
-        label="새 기록"
-        variant="primary"
-        onClick={() => navigate("/logs/new")}
-      />
-      <TextInput
-        label="기록 검색"
-        isLabelHidden
-        hasClear
-        placeholder="기록 검색"
-        value={query}
-        onChange={setQuery}
-      />
+      <HStack gap={2}>
+        <TextInput
+          label="기록 검색"
+          isLabelHidden
+          hasClear
+          placeholder="기록 검색"
+          value={query}
+          onChange={setQuery}
+        />
+        <Button
+          label="새 기록"
+          variant="primary"
+          onClick={() => navigate("/logs/new")}
+        />
+      </HStack>
 
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
       {status === "error" ? (
@@ -82,35 +94,45 @@ export function LogsListScreen() {
           기록을 불러오지 못했어요.
         </Text>
       ) : null}
-      {status === "ready" && data.length === 0 ? (
+      {status === "ready" && data.logs.length === 0 ? (
         <Text type="supporting" color="secondary">
           아직 기록이 없어요. 첫 브루를 남겨 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.length > 0 && filteredLogs.length === 0 ? (
+      {status === "ready" && data.logs.length > 0 && filteredLogs.length === 0 ? (
         <Text type="supporting" color="secondary">
           검색 결과가 없어요.
         </Text>
       ) : null}
       {status === "ready" && filteredLogs.length > 0 ? (
         <List hasDividers>
-          {filteredLogs.map((log) => (
-            <Item
-              key={log.id}
-              as="li"
-              label={log.plannedSnapshot?.name ?? "브루 기록"}
-              description={[
-                formatDate(log.brewedAt),
-                log.rating === null ? null : `평점 ${log.rating}`,
-                log.changedVariable
-                  ? CHANGED_LABELS[log.changedVariable]
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              href={`/logs/${log.id}`}
-            />
-          ))}
+          {filteredLogs.map((log) => {
+            const bean = data.beans.find((entry) => entry.id === log.beanId);
+            const waterBrand = data.waterBrands.find(
+              (entry) => entry.id === log.waterBrandId,
+            );
+            return (
+              <Item
+                key={log.id}
+                as="li"
+                label={log.plannedSnapshot?.name ?? "브루 기록"}
+                description={[
+                  bean?.name,
+                  waterBrand?.name,
+                  formatDate(log.brewedAt),
+                  log.changedVariable && log.changedVariable !== "none"
+                    ? CHANGED_LABELS[log.changedVariable]
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                endContent={
+                  log.rating === null ? undefined : `평점 ${log.rating}`
+                }
+                href={`/logs/${log.id}`}
+              />
+            );
+          })}
         </List>
       ) : null}
     </VStack>

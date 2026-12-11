@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -46,19 +47,21 @@ export function EquipmentListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>장비</Heading>
-      <Button
-        label="장비 추가"
-        variant="primary"
-        onClick={() => navigate("/equipment/new")}
-      />
-      <TextInput
-        label="장비 검색"
-        isLabelHidden
-        hasClear
-        placeholder="장비 검색"
-        value={query}
-        onChange={setQuery}
-      />
+      <HStack gap={2}>
+        <TextInput
+          label="장비 검색"
+          isLabelHidden
+          hasClear
+          placeholder="장비 검색"
+          value={query}
+          onChange={setQuery}
+        />
+        <Button
+          label="추가"
+          variant="primary"
+          onClick={() => navigate("/equipment/new")}
+        />
+      </HStack>
 
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
       {status === "error" ? (

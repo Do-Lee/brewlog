@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
@@ -71,29 +76,45 @@ function toBeanStatus(value: string): BeanStatus {
 export function BeansListScreen() {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const { status, data } = useAsyncData(() => beansRepo.list());
 
   const filteredBeans =
-    data?.filter((bean) =>
-      bean.name.toLowerCase().includes(query.trim().toLowerCase()),
+    data?.filter(
+      (bean) =>
+        bean.name.toLowerCase().includes(query.trim().toLowerCase()) &&
+        (statusFilter === "all" || bean.status === statusFilter),
     ) ?? [];
 
   return (
     <VStack gap={3}>
       <Heading level={1}>원두</Heading>
-      <Button
-        label="원두 추가"
-        variant="primary"
-        onClick={() => navigate("/beans/new")}
-      />
-      <TextInput
-        label="원두 검색"
-        isLabelHidden
-        hasClear
-        placeholder="원두 검색"
-        value={query}
-        onChange={setQuery}
-      />
+      <HStack gap={2}>
+        <TextInput
+          label="원두 검색"
+          isLabelHidden
+          hasClear
+          placeholder="원두 검색"
+          value={query}
+          onChange={setQuery}
+        />
+        <Button
+          label="원두 추가"
+          variant="primary"
+          onClick={() => navigate("/beans/new")}
+        />
+      </HStack>
+      <SegmentedControl
+        label="원두 상태 필터"
+        layout="fill"
+        value={statusFilter}
+        onChange={setStatusFilter}
+      >
+        <SegmentedControlItem value="all" label="전체" />
+        <SegmentedControlItem value="active" label={STATUS_LABELS.active} />
+        <SegmentedControlItem value="finished" label={STATUS_LABELS.finished} />
+        <SegmentedControlItem value="archived" label={STATUS_LABELS.archived} />
+      </SegmentedControl>
 
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
       {status === "error" ? (

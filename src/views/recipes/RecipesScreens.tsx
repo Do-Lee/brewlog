@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
@@ -72,19 +73,21 @@ export function RecipesListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>레시피</Heading>
-      <Button
-        label="레시피 만들기"
-        variant="primary"
-        onClick={() => navigate("/recipes/new")}
-      />
-      <TextInput
-        label="레시피 검색"
-        isLabelHidden
-        hasClear
-        placeholder="레시피 검색"
-        value={query}
-        onChange={setQuery}
-      />
+      <HStack gap={2}>
+        <TextInput
+          label="레시피 검색"
+          isLabelHidden
+          hasClear
+          placeholder="레시피 검색"
+          value={query}
+          onChange={setQuery}
+        />
+        <Button
+          label="추가"
+          variant="primary"
+          onClick={() => navigate("/recipes/new")}
+        />
+      </HStack>
       <Text type="supporting" color="secondary">
         온보딩 레시피 6종은 출처가 표기된 편집 가능한 사본이에요.
       </Text>
