@@ -43,7 +43,7 @@
 
 ## 진행 기록 (2026-12-11)
 
-- **완료:** Beans 목록·상세·폼(생성/편집/삭제), Home(최근 기록·주요 CTA·Stats 경로), Logs 목록, Quick Log(레시피 기록·이전 기록 반복·변수 1개), Timer(마감 시각 기반, 시작/일시정지/다음/리셋, aria-live), Recipes 목록·상세·폼(단계 편집 포함), Log 상세(계획 vs 실제 diff·테이스팅·향미 출처 분리), Tasting(감각 점수·향미 피커), 데이터 계층(`src/data/repositories.ts`, `src/hooks/use-async-data.ts`, 온보딩 시드 6종 자동 삽입).
-- **미완료:** Home의 next-brew 해석, Stats·Comparison, Equipment 2화면, Water brands, Settings·Data Management.
-- **증거:** `npm run test:e2e` → 20 passed (Beans CRUD, Quick Log 저장→목록→테이스팅, Timer, Recipes 목록→상세; chromium+webkit), axe serious/critical 0, 360/390/768/1280px 가로 스크롤 없음. `npx astryx doctor --built dist` → pass 26, warn 0, fail 0.
-- **미수행:** 1.5 viewport 실측 표, 나머지 화면의 axe/e2e.
+- **완료:** Beans 목록·상세·폼(생성/편집/삭제), Home(최근 기록·주요 CTA·Stats 경로), Logs 목록, Quick Log(레시피 기록·이전 기록 반복·변수 1개·계획값 접기), Timer(마감 시각 기반, 시작/일시정지/다음/리셋, aria-live, `?recipe=` 딥링크), Recipes 목록·상세·폼(단계 편집 포함), Log 상세(계획 vs 실제 diff·테이스팅·향미 출처 분리), Tasting(감각 점수·향미 피커), Stats(요약·low-sample), Comparison(기록 2개), Equipment 목록·폼, Water brands(등록·편집·삭제·TDS), Settings, Data Management(카운트·JSON 내보내기), 데이터 계층(`src/data/repositories.ts`, `src/hooks/use-async-data.ts`, 온보딩 시드 6종 자동 삽입).
+- **미완료:** Home의 next-brew 해석 (현재는 기록·CTA 중심). Data Management의 가져오기는 Phase 7.
+- **1.5 viewport 실측 (390x844, `.astryx-layout-content` 기준):** 18개 라우트 중 Quick Log만 1.64x였고, 계획값 블록을 `<details>`로 접어 **1.44x**로 예산 안에 들어왔다. 나머지 라우트는 1.00-1.12x. 측정은 `tests/e2e/scroll-budget.spec.ts`가 표로 출력한다.
+- **증거:** `npm run test:e2e` → 21 passed (Beans CRUD, Quick Log 저장→목록→테이스팅, Timer, Recipes, 프로토타입 폭 매트릭스·axe; chromium+webkit), axe serious/critical 0, 360/390/768/1280px 가로 스크롤 없음. `npx astryx doctor --built dist` → pass 26, warn 0, fail 0.

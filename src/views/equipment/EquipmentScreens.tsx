@@ -1,0 +1,197 @@
+import { useEffect, useState } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Item } from "@astryxdesign/core/Item";
+import { List } from "@astryxdesign/core/List";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Text } from "@astryxdesign/core/Text";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { equipmentRepo } from "../../data/repositories";
+import { useAsyncData } from "../../hooks/use-async-data";
+import { newSyncFields } from "../../models/entity";
+import type { Equipment, EquipmentType } from "../../models/types";
+import { EQUIPMENT_TYPES } from "../../models/types";
+
+const TYPE_LABELS: Record<EquipmentType, string> = {
+  grinder: "그라인더",
+  dripper: "드리퍼",
+  filter: "필터",
+  scale: "스케일",
+  kettle: "케틀",
+  server: "서버",
+  other: "기타",
+};
+
+function toEquipmentType(value: string | null): EquipmentType {
+  return EQUIPMENT_TYPES.includes(value as EquipmentType)
+    ? (value as EquipmentType)
+    : "other";
+}
+
+export function EquipmentListScreen() {
+  const navigate = useNavigate();
+  const { status, data } = useAsyncData(() => equipmentRepo.list());
+
+  return (
+    <VStack gap={3}>
+      <Heading level={1}>장비</Heading>
+      <Button
+        label="장비 추가"
+        variant="primary"
+        onClick={() => navigate("/equipment/new")}
+      />
+
+      {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
+      {status === "error" ? (
+        <Text type="supporting" color="secondary">
+          장비를 불러오지 못했어요.
+        </Text>
+      ) : null}
+      {status === "ready" && data.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          아직 장비가 없어요. 그라인더부터 등록해 보세요.
+        </Text>
+      ) : null}
+      {status === "ready" && data.length > 0 ? (
+        <List hasDividers>
+          {data.map((equipment) => (
+            <Item
+              key={equipment.id}
+              as="li"
+              label={equipment.name}
+              description={[TYPE_LABELS[equipment.type], equipment.brand]
+                .filter(Boolean)
+                .join(" · ")}
+              endContent={equipment.isPrimary ? "대표" : undefined}
+              href={`/equipment/${equipment.id}/edit`}
+            />
+          ))}
+        </List>
+      ) : null}
+    </VStack>
+  );
+}
+
+export function EquipmentFormScreen() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({
+    type: "grinder" as EquipmentType,
+    name: "",
+    brand: "",
+    model: "",
+    notes: "",
+    isPrimary: false,
+  });
+  const [ready, setReady] = useState(id === undefined);
+
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    equipmentRepo.get(id).then((equipment) => {
+      if (!equipment || cancelled) return;
+      setForm({
+        type: equipment.type,
+        name: equipment.name,
+        brand: equipment.brand ?? "",
+        model: equipment.model ?? "",
+        notes: equipment.notes ?? "",
+        isPrimary: equipment.isPrimary,
+      });
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm((previous) => ({ ...previous, [key]: value }));
+  }
+
+  async function handleSave() {
+    if (!form.name.trim()) return;
+    const existing = id ? await equipmentRepo.get(id) : undefined;
+    const now = new Date().toISOString();
+    const equipment: Equipment = {
+      ...(existing ?? newSyncFields(undefined, "guest", now)),
+      type: form.type,
+      name: form.name.trim(),
+      brand: form.brand || null,
+      model: form.model || null,
+      notes: form.notes || null,
+      isPrimary: form.isPrimary,
+    };
+    await equipmentRepo.save(equipment);
+    navigate("/equipment");
+  }
+
+  async function handleDelete() {
+    if (!id) return;
+    await equipmentRepo.remove(id);
+    navigate("/equipment");
+  }
+
+  if (!ready) return <Text type="supporting">불러오는 중…</Text>;
+
+  return (
+    <VStack gap={3}>
+      <Heading level={1}>{id ? "장비 편집" : "장비 추가"}</Heading>
+
+      <Selector
+        label="유형"
+        options={EQUIPMENT_TYPES.map((type) => ({
+          value: type,
+          label: TYPE_LABELS[type],
+        }))}
+        value={form.type}
+        onChange={(value) => update("type", toEquipmentType(value))}
+      />
+      <TextInput
+        label="이름"
+        value={form.name}
+        onChange={(value) => update("name", value)}
+        isRequired
+      />
+      <TextInput
+        label="브랜드"
+        value={form.brand}
+        onChange={(value) => update("brand", value)}
+      />
+      <TextInput
+        label="모델"
+        value={form.model}
+        onChange={(value) => update("model", value)}
+      />
+      <TextArea
+        label="메모"
+        value={form.notes}
+        onChange={(value) => update("notes", value)}
+        rows={2}
+      />
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={form.isPrimary}
+          onChange={(event) => update("isPrimary", event.target.checked)}
+        />
+        이 유형의 대표 장비로 지정
+      </label>
+
+      <Button
+        label="저장"
+        variant="primary"
+        isDisabled={!form.name.trim()}
+        onClick={handleSave}
+      />
+      <Button label="취소" variant="ghost" onClick={() => navigate("/equipment")} />
+      {id ? (
+        <Button label="삭제" variant="destructive" onClick={handleDelete} />
+      ) : null}
+    </VStack>
+  );
+}

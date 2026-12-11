@@ -303,15 +303,15 @@ export function QuickLogScreen() {
       <TextInput label="변경 메모" value={changeNote} onChange={setChangeNote} />
 
       {recipe ? (
-        <>
-          <Heading level={2}>계획값</Heading>
+        <details>
+          <summary>계획값 보기</summary>
           <List hasDividers>
             <Item as="li" label="원두" endContent={`${recipe.doseG ?? "—"} g`} />
             <Item as="li" label="물" endContent={`${recipe.waterG ?? "—"} g`} />
             <Item as="li" label="비율" endContent={ratio(recipe.doseG, recipe.waterG) ?? "—"} />
             <Item as="li" label="수온" endContent={`${recipe.waterTempC ?? "—"}°C`} />
           </List>
-        </>
+        </details>
       ) : null}
 
       <TextArea label="메모" value={notes} onChange={setNotes} rows={2} />

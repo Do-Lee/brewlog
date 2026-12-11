@@ -36,6 +36,12 @@ a,
   outline-offset: var(--focus-outline-offset, 2px);
 }
 
+details > summary {
+  cursor: pointer;
+  padding-block: var(--spacing-2, 0.5rem);
+  font-weight: 600;
+}
+
 .flavor-section {
   padding: var(--spacing-3, 0.75rem) var(--spacing-4, 1rem);
   border: 1px solid
