@@ -1,4 +1,5 @@
 import { Button } from "@astryxdesign/core/Button";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Layout } from "@astryxdesign/core/Layout";
 import { Item } from "@astryxdesign/core/Item";
@@ -54,39 +55,47 @@ export function HomeScreen() {
         <VStack gap={3}>
       <Text type="supporting">다음 브루를 더 좋게 만드는 기록.</Text>
 
-      {suggestion ? (
-        <VStack gap={1}>
-          <Text type="label" color="secondary">
-            다음 브루
-          </Text>
-          <Text size="4xl" weight="bold" as="p" className="num">
-            {brewRatio === null ? "첫 잔" : `1:${brewRatio}`}
-          </Text>
-          <Text type="supporting" color="secondary">
-            {recipe
-              ? `${recipe.doseG ?? "—"} g → ${recipe.waterG ?? "—"} g${recipe.isIced ? " (아이스)" : ""}`
-              : "기본 레시피로 시작해 보세요"}
-          </Text>
-          {bean ? (
-            <Text type="supporting" color="secondary">
-              {bean.name}
+      <Grid columns={{ minWidth: 260, max: 2 }}>
+        {suggestion ? (
+          <VStack gap={1}>
+            <Text type="label" color="secondary">
+              다음 브루
             </Text>
-          ) : null}
-          <Heading level={2}>{suggestion.title}</Heading>
-          <Text type="supporting">{suggestion.reason}</Text>
-        </VStack>
-      ) : null}
+            <Text size="4xl" weight="bold" as="p" className="num">
+              {brewRatio === null ? "첫 잔" : `1:${brewRatio}`}
+            </Text>
+            <Text type="supporting" color="secondary">
+              {recipe
+                ? `${recipe.doseG ?? "—"} g → ${recipe.waterG ?? "—"} g${recipe.isIced ? " (아이스)" : ""}`
+                : "기본 레시피로 시작해 보세요"}
+            </Text>
+            {bean ? (
+              <Text type="supporting" color="secondary">
+                {bean.name}
+              </Text>
+            ) : null}
+            <Heading level={2}>{suggestion.title}</Heading>
+            <Text type="supporting">{suggestion.reason}</Text>
+          </VStack>
+        ) : (
+          <Text type="supporting" color="secondary">
+            불러오는 중…
+          </Text>
+        )}
 
-      <Button
-        label="브루 기록"
-        variant="primary"
-        onClick={() => navigate("/logs/new")}
-      />
-      <Button
-        label="레시피 보기"
-        variant="ghost"
-        onClick={() => navigate("/recipes")}
-      />
+        <VStack gap={2}>
+          <Button
+            label="브루 기록"
+            variant="primary"
+            onClick={() => navigate("/logs/new")}
+          />
+          <Button
+            label="레시피 보기"
+            variant="ghost"
+            onClick={() => navigate("/recipes")}
+          />
+        </VStack>
+      </Grid>
 
       <Heading level={2}>최근 기록</Heading>
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
