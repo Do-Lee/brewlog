@@ -407,3 +407,8 @@ details > summary {
     display: none;
   }
 }
+
+/* Search row: the input flexes, the action button never shrinks. */
+.list-search-row > button {
+  flex: none;
+}

@@ -105,7 +105,7 @@ BrewLog는 외부 레퍼런스와 Astryx 템플릿을 권위가 아니라 번역
 
 목표는 따뜻한 미니멀리즘(warm minimalism), 정돈된 화이트스페이스, 네이티브가 주는 안정감이다. 차가운 기업용 관리자 패널이나 현란한 SaaS 스타일을 지양한다.
 
-**밀도 원칙 (2026-12-10 확정):** 절제된 저밀도. 한 화면에 주요 행동 하나, 폼은 640 contentWidth 컬럼, 넓은 화면에서도 960 캡을 넘겨 밀도를 올리지 않는다.
+**밀도 원칙 (2026-12-10 확정, 2026-12-11 개정):** 절제된 저밀도. 한 화면에 주요 행동 하나, 폼은 560 contentWidth 컬럼(내부 약 536px — 프로토타입 v5의 480 앱 전제와 대조해 데스크톱에서 행·버튼이 필요 이상 길어지지 않도록 640에서 축소), 넓은 화면에서도 960 캡을 넘겨 밀도를 올리지 않는다.
 
 **AI-스러운 디자인의 명시적 배제:** 보라색·네온 그라데이션과 글로우, 스파클·로봇·이모지 장식, 챗봇 말풍선·타이핑 모션은 금지한다. 화려함이 아니라 위계와 숫자로 개성을 만든다.
 
@@ -134,7 +134,7 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 
 | 너비 | 영역 구성 | 내비게이션 메커니즘 |
 |---|---|---|
-| > 1024px | SideNav + content + (필요 시) end panel 380px. 텍스트/폼은 contentWidth ~640, 혼합 콘텐츠는 ~960으로 캡 | `AppShell` + `SideNav` |
+| > 1024px | SideNav + content + (필요 시) end panel 380px. 텍스트/폼은 contentWidth ~560, 혼합 콘텐츠는 ~960으로 캡 | `AppShell` + `SideNav` |
 | 768–1024px | 2영역. end panel(레시피 요약, 통계 탐색 등)은 Dialog로 이동 | `useMediaQuery('(max-width: 1024px)')`로 panel ↔ Dialog 전환 |
 | < 768px (mobile) | 1영역. 모든 화면이 단일 컬럼, 하단 고정 탭 5개(홈·기록·타이머·레시피·원두) | `useMediaQuery('(max-width: 767px)')`로 SideNav ↔ BottomNav 전환 |
 
@@ -142,8 +142,8 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 - 모바일에서는 AppShell의 SideNav를 렌더하지 않고 자체 하단 탭(`BottomNav`)을 쓴다. Astryx `MobileNav`(드로어)는 채택하지 않는다: 한 손 엄지 도달과 앱 같은 전환이 우선이다.
 - 다시 흐르는(reflow) 컬럼은 `Grid columns={{minWidth, max}}`를 쓴다(예: `{minWidth: 240, max: 4}` — 넓으면 최대 4열, 좁으면 1열). 숫자형 `columns={4}`는 모든 너비에서 4열이라 폰에서 깨지므로, 고정 행(예: 요일 행)처럼 의도적으로 고정된 경우에만 쓴다.
 - 향미 카테고리 그리드는 `Grid columns={{minWidth: 150, max: 4}}`로 reflow한다. 뒤집힌 카드의 세부 칩은 카드 안에서 줄바꿈되고 페이지 가로 스크롤을 만들지 않는다.
-- contentWidth 캡은 넓은 화면에서도 유지한다. 짧은 폼은 넓은 템플릿 프레임이나 멀티컬럼 그리드 안에서도 자기 640 컬럼을 지킨다. 넓어졌다는 이유로 정보 밀도를 자동으로 올리지 않는다(wide-screen dashboard creep 방지).
-- Account/Auth 화면은 단일 목적 폼이다: 640 contentWidth 컬럼을 지키고, 소프트 키보드가 열려도 제출 버튼과 오류 문구가 도달 가능해야 한다.
+- contentWidth 캡은 넓은 화면에서도 유지한다. 짧은 폼은 넓은 템플릿 프레임이나 멀티컬럼 그리드 안에서도 자기 560 컬럼을 지킨다. 넓어졌다는 이유로 정보 밀도를 자동으로 올리지 않는다(wide-screen dashboard creep 방지).
+- Account/Auth 화면은 단일 목적 폼이다: 560 contentWidth 컬럼을 지키고, 소프트 키보드가 열려도 제출 버튼과 오류 문구가 도달 가능해야 한다.
 - 기준 검증 너비: 360px, 390–430px, 768px, 1280px. 추가로 320 CSS px / 200% 텍스트 확대 reflow를 통과해야 한다.
 
 ### 5. Viewport / Touch 베이스라인 (Mobile Web Baseline)
@@ -230,7 +230,7 @@ Forbidden tone:
 ### 3. Recipes
 - **Dominant Job:** 레시피 의도와 추출 순서를 명확히 설계한다.
 - **First Meaningful Viewport:** brew method, 핵심 파라미터, 저장/편집 의도가 먼저 읽힌다.
-- **State Invariant:** 단계는 순서와 의미가 안정적으로 읽혀야 한다. 폼은 ~640 contentWidth 컬럼을 지키고, 넓은 화면의 요약 패널은 Dialog로 접힐 수 있다.
+- **State Invariant:** 단계는 순서와 의미가 안정적으로 읽혀야 한다. 폼은 ~560 contentWidth 컬럼을 지키고, 넓은 화면의 요약 패널은 Dialog로 접힐 수 있다.
 - **Iteration Invariant:** 반복 브루는 이전 레시피/로그에서 상속한 스냅샷에 바꾼 변수 1개만 덧씌운다. 저장 시점에 값이 고정되어 부모를 나중에 수정해도 과거 로그는 바뀌지 않는다.
 - **Onboarding Invariant:** V60 온보딩 레시피 6종(핫 3·아이스 3, 실제 바리스타 레시피 기반)을 편집 가능한 사본으로 제안하되 강요하지 않는다. 각 시드는 출처(바리스타/로스터리)를 표기하고, 장비 구매 유도보다 '지금 장비로 반복' 톤을 유지한다.
 - **Special Risk:** recipe detail utility creep, 보조 액션이 파라미터 이해를 방해하는 것, 키보드가 저장 CTA를 가리는 것.

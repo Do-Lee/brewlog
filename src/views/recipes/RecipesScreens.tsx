@@ -73,7 +73,7 @@ export function RecipesListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>레시피</Heading>
-      <HStack gap={2}>
+      <HStack gap={2} className="list-search-row">
         <TextInput
           label="레시피 검색"
           width="100%"

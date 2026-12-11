@@ -87,7 +87,7 @@ export function BeansListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>원두</Heading>
-      <HStack gap={2}>
+      <HStack gap={2} className="list-search-row">
         <TextInput
           label="원두 검색"
           width="100%"

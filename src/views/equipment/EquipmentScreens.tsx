@@ -48,7 +48,7 @@ export function EquipmentListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>장비</Heading>
-      <HStack gap={2}>
+      <HStack gap={2} className="list-search-row">
         <TextInput
           label="장비 검색"
           width="100%"

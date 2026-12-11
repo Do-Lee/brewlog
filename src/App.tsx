@@ -93,7 +93,7 @@ export default function App() {
           mobileNav={false}
         >
           <RouteFocus />
-          <Layout contentWidth={640}>
+          <Layout contentWidth={560}>
             <Routes>
               {appRoutes.map((route) => (
                 <Route

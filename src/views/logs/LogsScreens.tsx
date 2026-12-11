@@ -72,7 +72,7 @@ export function LogsListScreen() {
   return (
     <VStack gap={3}>
       <Heading level={1}>기록</Heading>
-      <HStack gap={2}>
+      <HStack gap={2} className="list-search-row">
         <TextInput
           label="기록 검색"
           width="100%"
