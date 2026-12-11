@@ -80,6 +80,22 @@ test("timer starts, pauses and moves to the next step", async ({ page }) => {
 
   await page.getByRole("button", { name: "시작" }).click();
   await expect(page.getByRole("button", { name: "일시정지" })).toBeVisible();
+
+  // The circular ring must actually move while the timer runs.
+  const readTimer = () =>
+    page.evaluate(() => ({
+      ring: document
+        .querySelector(".timer-ring__progress")
+        ?.getAttribute("stroke-dashoffset"),
+      time: document.querySelector(".timer-ring__value")?.textContent,
+    }));
+  const before = await readTimer();
+  await page.waitForTimeout(900);
+  const after = await readTimer();
+  expect(Number(after.ring), JSON.stringify({ before, after })).toBeGreaterThan(
+    Number(before.ring),
+  );
+
   await page.getByRole("button", { name: "일시정지" }).click();
 
   await page.getByRole("button", { name: "다음 단계" }).click();

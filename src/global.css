@@ -230,3 +230,10 @@ details > summary {
   fill: var(--color-text-secondary);
   font-size: 10px;
 }
+
+.timer-ring__step {
+  fill: var(--color-text-secondary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}

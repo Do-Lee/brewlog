@@ -8,6 +8,7 @@ import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useToast } from "@astryxdesign/core/Toast";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate } from "react-router-dom";
 
@@ -23,6 +24,7 @@ import {
   waterBrandsRepo,
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { useAuthSession } from "../../hooks/use-auth-session";
 import {
   getShowAdvancedParameters,
   setShowAdvancedParameters,
@@ -37,8 +39,17 @@ import {
   type BackupPayload,
   type ImportCounts,
 } from "../../services/backup-service";
+import { supabase } from "../../services/supabase/client";
 
 export function SettingsScreen() {
+  const session = useAuthSession();
+  const showToast = useToast();
+
+  async function signOut() {
+    await supabase?.auth.signOut();
+    showToast({ body: "로그아웃했어요." });
+  }
+
   return (
     <Layout
       contentWidth={640}
@@ -47,15 +58,30 @@ export function SettingsScreen() {
       content={
         <VStack gap={3}>
           <Heading level={2}>계정</Heading>
-          <List hasDividers>
-            <Item
-              as="li"
-              label="로그인"
-              description="Supabase Auth는 Phase 5에서 연결돼요"
-              href="/auth/sign-in"
-            />
-            <Item as="li" label="계정 삭제" href="/settings/account/delete" />
-          </List>
+          {session ? (
+            <List hasDividers>
+              <Item
+                as="li"
+                label={session.user.email ?? "로그인됨"}
+                description="로그인됨"
+                endContent={
+                  <Button label="로그아웃" size="sm" onClick={signOut} />
+                }
+              />
+              <Item as="li" label="계정 삭제" href="/settings/account/delete" />
+            </List>
+          ) : (
+            <List hasDividers>
+              <Item
+                as="li"
+                label="로그인"
+                description="기록을 계정에 보관하고 여러 기기에서 이어 쓰기"
+                href="/auth/sign-in"
+              />
+              <Item as="li" label="계정 만들기" href="/auth/sign-up" />
+              <Item as="li" label="계정 삭제" href="/settings/account/delete" />
+            </List>
+          )}
 
           <Heading level={2}>관리</Heading>
           <List hasDividers>

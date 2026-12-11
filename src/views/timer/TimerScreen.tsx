@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Item } from "@astryxdesign/core/Item";
-import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -35,14 +33,18 @@ const DEFAULT_STEPS: TimerStep[] = [
   { id: "default-5", title: "드로다운", targetWaterG: 500, durationS: 45 },
 ];
 
+const RING_RADIUS = 52;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
 export function TimerScreen() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   const { data: recipes } = useAsyncData(async () => {
     await ensureOnboardingRecipes();
     return recipesRepo.list();
   });
   const [recipeId, setRecipeId] = useState<string | null>(null);
-  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     if (recipeId !== null || !recipes || recipes.length === 0) return;
@@ -72,70 +74,70 @@ export function TimerScreen() {
       : DEFAULT_STEPS;
 
   const [stepIndex, setStepIndex] = useState(0);
-  const [remaining, setRemaining] = useState(steps[0].durationS * 1000);
+  const [pausedRemaining, setPausedRemaining] = useState(
+    DEFAULT_STEPS[0].durationS * 1000,
+  );
   const [deadline, setDeadline] = useState<number | null>(null);
-  const [running, setRunning] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [announce, setAnnounce] = useState("");
 
+  const isRunning = deadline !== null;
+  const currentStep = steps[Math.min(stepIndex, steps.length - 1)];
+  const remaining = isRunning ? remainingMs(deadline, nowMs) : pausedRemaining;
+  const stepTotalMs = currentStep.durationS * 1000;
+  const progress =
+    stepTotalMs > 0
+      ? Math.min(1, Math.max(0, 1 - remaining / stepTotalMs))
+      : 0;
+
+  // A new recipe starts a fresh timer.
   useEffect(() => {
     setStepIndex(0);
-    setRemaining(DEFAULT_STEPS[0].durationS * 1000);
-    setRunning(false);
     setDeadline(null);
     setAnnounce("");
   }, [recipeId]);
 
-  const currentStep = steps[Math.min(stepIndex, steps.length - 1)];
-  const stepRef = useRef(currentStep);
-  stepRef.current = currentStep;
+  // Keep the countdown aligned with the step the ring is showing.
+  useEffect(() => {
+    setPausedRemaining(currentStep.durationS * 1000);
+  }, [currentStep.id, currentStep.durationS]);
 
-  const ringCircumference = 2 * Math.PI * 52;
-  const stepTotalMs = currentStep.durationS * 1000;
-  const ringOffset =
-    stepTotalMs > 0
-      ? ringCircumference * (1 - Math.min(1, remaining / stepTotalMs))
-      : 0;
+  // One ticking clock: remaining is re-derived from the deadline every tick,
+  // so the ring and the number always move together.
+  useEffect(() => {
+    if (!isRunning) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 200);
+    return () => window.clearInterval(id);
+  }, [isRunning]);
 
   useEffect(() => {
-    if (!running || deadline === null) return;
-    const id = window.setInterval(() => {
-      const left = remainingMs(deadline);
-      setRemaining(left);
-      if (left === 0) {
-        setRunning(false);
-        setDeadline(null);
-        setAnnounce(
-          `${stepRef.current.title} 단계가 끝났어요. 다음 단계로 넘어가세요.`,
-        );
-      }
-    }, 250);
-    return () => window.clearInterval(id);
-  }, [running, deadline]);
+    if (!isRunning || remaining > 0) return;
+    setDeadline(null);
+    setPausedRemaining(0);
+    setAnnounce(`${currentStep.title} 단계가 끝났어요. 다음 단계로 넘어가세요.`);
+  }, [isRunning, remaining, currentStep.title]);
 
-  function toggleRunning() {
-    if (running) {
-      if (deadline !== null) setRemaining(remainingMs(deadline));
+  function toggle() {
+    if (isRunning) {
+      setPausedRemaining(remainingMs(deadline, Date.now()));
       setDeadline(null);
-      setRunning(false);
       return;
     }
-    setDeadline(deadlineFrom(remaining));
-    setRunning(true);
+    setNowMs(Date.now());
+    setDeadline(deadlineFrom(pausedRemaining));
   }
 
   function goNext() {
-    const next = Math.min(stepIndex + 1, steps.length - 1);
-    setStepIndex(next);
-    setRemaining(steps[next].durationS * 1000);
-    setRunning(false);
+    const target = Math.min(stepIndex + 1, steps.length - 1);
+    setStepIndex(target);
+    setPausedRemaining(steps[target].durationS * 1000);
     setDeadline(null);
-    setAnnounce(`${steps[next].title} 단계로 이동했어요.`);
+    setAnnounce(`${steps[target].title} 단계로 이동했어요.`);
   }
 
   function reset() {
     setStepIndex(0);
-    setRemaining(steps[0].durationS * 1000);
-    setRunning(false);
+    setPausedRemaining(steps[0].durationS * 1000);
     setDeadline(null);
     setAnnounce("");
   }
@@ -155,75 +157,66 @@ export function TimerScreen() {
         onChange={(value) => setRecipeId(value)}
       />
 
-      <VStack gap={1}>
-        <Text type="label">
-          {stepIndex + 1} / {steps.length} · {currentStep.title}
-        </Text>
-        <Text type="supporting" color="secondary">
-          지금 {currentStep.targetWaterG ?? "—"} g까지 푸어
-        </Text>
-        <svg
-          className="timer-ring"
-          viewBox="0 0 120 120"
-          width="220"
-          height="220"
-          role="img"
-          aria-label={`${currentStep.title} 남은 시간 ${formatDuration(remaining)}`}
-        >
-          <circle className="timer-ring__track" cx="60" cy="60" r="52" fill="none" strokeWidth="6" />
-          <circle
-            className="timer-ring__progress"
-            cx="60"
-            cy="60"
-            r="52"
-            fill="none"
-            strokeWidth="6"
-            strokeLinecap="round"
-            strokeDasharray={ringCircumference}
-            strokeDashoffset={ringOffset}
-            transform="rotate(-90 60 60)"
-          />
-          <text className="timer-ring__value" x="60" y="62" textAnchor="middle">
-            {formatDuration(remaining)}
-          </text>
-          <text className="timer-ring__unit" x="60" y="80" textAnchor="middle">
-            목표 {currentStep.targetWaterG ?? "—"} g
-          </text>
-        </svg>
-        <Text type="supporting" color="secondary">
-          마감 시각 기준
-        </Text>
-      </VStack>
+      <svg
+        className="timer-ring"
+        viewBox="0 0 120 120"
+        width="240"
+        height="240"
+        role="img"
+        aria-label={`${stepIndex + 1}/${steps.length} ${currentStep.title}, 남은 시간 ${formatDuration(remaining)}`}
+      >
+        <circle
+          className="timer-ring__track"
+          cx="60"
+          cy="60"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="6"
+        />
+        <circle
+          className="timer-ring__progress"
+          cx="60"
+          cy="60"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={RING_CIRCUMFERENCE}
+          strokeDashoffset={RING_CIRCUMFERENCE * progress}
+          transform="rotate(-90 60 60)"
+        />
+        <text className="timer-ring__step" x="60" y="40" textAnchor="middle">
+          {stepIndex + 1} / {steps.length}
+        </text>
+        <text className="timer-ring__value" x="60" y="64" textAnchor="middle">
+          {formatDuration(remaining)}
+        </text>
+        <text className="timer-ring__unit" x="60" y="82" textAnchor="middle">
+          {currentStep.title} · {currentStep.targetWaterG ?? "—"} g
+        </text>
+      </svg>
 
       <Button
-        label={running ? "일시정지" : remaining === currentStep.durationS * 1000 ? "시작" : "재개"}
+        label={
+          isRunning ? "일시정지" : remaining === stepTotalMs ? "시작" : "재개"
+        }
         variant="primary"
-        onClick={toggleRunning}
+        onClick={toggle}
       />
       <Button label="다음 단계" onClick={goNext} />
       <Button label="리셋" variant="ghost" onClick={reset} />
-      <Button label="기록으로 저장" variant="ghost" onClick={() => navigate("/logs/new")} />
+      <Button
+        label="기록으로 저장"
+        variant="ghost"
+        onClick={() => navigate("/logs/new")}
+      />
 
       <Text type="supporting" color="secondary" aria-live="polite">
         {announce}
       </Text>
-
-      <Heading level={2}>단계</Heading>
-      <List hasDividers>
-        {steps.map((step, index) => (
-          <Item
-            key={step.id}
-            as="li"
-            label={`${index + 1}. ${step.title}`}
-            description={`목표 ${step.targetWaterG ?? "—"} g`}
-            endContent={`${step.durationS}s`}
-            isSelected={index === stepIndex}
-          />
-        ))}
-      </List>
-
       <Text type="supporting" color="secondary">
-        남은 시간은 마감 시각에서 현재 시각을 뺀 값이에요. 탭을 전환했다 돌아와도 실제 경과가 반영돼요.
+        남은 시간은 마감 시각에서 현재 시각을 뺀 값이에요. 탭을 전환했다 돌아와도
+        실제 경과가 반영돼요.
       </Text>
     </VStack>
   );

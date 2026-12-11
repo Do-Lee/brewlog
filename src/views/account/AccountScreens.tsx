@@ -3,6 +3,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { useToast } from "@astryxdesign/core/Toast";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate } from "react-router-dom";
 
@@ -37,12 +38,11 @@ function SetupNotice() {
 
 export function SignInScreen() {
   const navigate = useNavigate();
+  const showToast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [needsConfirmation, setNeedsConfirmation] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
 
   async function submit() {
     if (!supabase) {
@@ -51,36 +51,18 @@ export function SignInScreen() {
     }
     setBusy(true);
     setError(null);
-    setNeedsConfirmation(false);
-    setNotice(null);
     const { error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
     setBusy(false);
     if (authError) {
-      // Only reachable with the correct password, so it reveals nothing extra.
-      setNeedsConfirmation(authError.code === "email_not_confirmed");
       // Never reveal whether the account exists.
       setError(GENERIC_SIGN_IN_ERROR);
       return;
     }
+    showToast({ body: "로그인했어요." });
     navigate("/");
-  }
-
-  async function resendConfirmation() {
-    if (!supabase) {
-      return;
-    }
-    const { error: resendError } = await supabase.auth.resend({
-      type: "signup",
-      email,
-    });
-    setNotice(
-      resendError
-        ? "메일을 다시 보내지 못했어요. 잠시 후 다시 시도해 주세요."
-        : "확인 메일을 다시 보냈어요. 받은 편지함을 확인해 주세요.",
-    );
   }
 
   return (
@@ -108,20 +90,6 @@ export function SignInScreen() {
           {error}
         </Text>
       ) : null}
-      {needsConfirmation ? (
-        <>
-          <Text type="supporting" color="secondary">
-            메일 확인이 아직 안 됐어요. 받은 편지함의 확인 링크를 열어 주세요.
-          </Text>
-          <Button
-            label="확인 메일 다시 보내기"
-            variant="ghost"
-            isDisabled={!email}
-            onClick={resendConfirmation}
-          />
-        </>
-      ) : null}
-      {notice ? <Text type="supporting">{notice}</Text> : null}
       <Button
         label={busy ? "로그인 중…" : "로그인"}
         variant="primary"
@@ -146,11 +114,11 @@ export function SignInScreen() {
 
 export function SignUpScreen() {
   const navigate = useNavigate();
+  const showToast = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
 
   async function submit() {
     if (!supabase) {
@@ -170,11 +138,13 @@ export function SignUpScreen() {
     }
     if (data.session) {
       // Email confirmation is off: the account is signed in right away.
+      showToast({ body: "가입하고 로그인했어요." });
       navigate("/");
       return;
     }
-    // Confirmation is on (or the project asks for it): fall back to the email step.
-    setSent(true);
+    // No session (confirmation required): the account exists, so send them to sign in.
+    showToast({ body: "가입했어요. 로그인해 주세요." });
+    navigate("/auth/sign-in");
   }
 
   return (
@@ -184,39 +154,33 @@ export function SignUpScreen() {
         가입하면 이 기기의 기록을 계정으로 옮길 수 있어요.
       </Text>
       {!supabase ? <SetupNotice /> : null}
-      {sent ? (
-        <Text>확인 메일을 보냈어요. 메일의 링크를 열어 주세요.</Text>
-      ) : (
-        <>
-          <TextInput
-            label="이메일"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            value={email}
-            onChange={setEmail}
-          />
-          <TextInput
-            label="비밀번호 (8자 이상)"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={setPassword}
-          />
-          {error ? (
-            <Text type="supporting" color="secondary">
-              {error}
-            </Text>
-          ) : null}
-          <Button
-            label={busy ? "가입 중…" : "가입하기"}
-            variant="primary"
-            isLoading={busy}
-            isDisabled={!email || password.length < 8}
-            onClick={submit}
-          />
-        </>
-      )}
+      <TextInput
+        label="이메일"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        value={email}
+        onChange={setEmail}
+      />
+      <TextInput
+        label="비밀번호 (8자 이상)"
+        type="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={setPassword}
+      />
+      {error ? (
+        <Text type="supporting" color="secondary">
+          {error}
+        </Text>
+      ) : null}
+      <Button
+        label={busy ? "가입 중…" : "가입하기"}
+        variant="primary"
+        isLoading={busy}
+        isDisabled={!email || password.length < 8}
+        onClick={submit}
+      />
       <Button
         label="이미 계정이 있나요? 로그인"
         variant="ghost"
