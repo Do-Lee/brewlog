@@ -108,12 +108,26 @@ details > summary {
   flex-wrap: wrap;
   gap: var(--spacing-2, 0.5rem);
   padding: 0 var(--spacing-3, 0.75rem) var(--spacing-3, 0.75rem);
+  transition:
+    opacity var(--duration-fast, 175ms) var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform var(--duration-fast, 175ms) var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
 .flavor-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-1, 0.25rem);
+  transition:
+    background-color var(--duration-fast, 175ms) ease,
+    border-color var(--duration-fast, 175ms) ease,
+    color var(--duration-fast, 175ms) ease,
+    transform var(--duration-fast, 175ms)
+      var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
   min-height: 40px;
   padding: var(--spacing-1, 0.25rem) var(--spacing-3, 0.75rem);
   border: 1px solid var(--color-border);
@@ -199,6 +213,27 @@ details > summary {
   cursor: default;
 }
 
+/* Press feedback for app-owned controls (Astryx buttons already have their
+   own press overlay; these custom pressables get a subtle scale instead). */
+.flavor-card__header,
+.flavor-clear,
+.flavor-chip__remove {
+  transition:
+    color var(--duration-fast, 175ms) ease,
+    background-color var(--duration-fast, 175ms) ease,
+    border-color var(--duration-fast, 175ms) ease,
+    transform var(--duration-fast, 175ms)
+      var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.bottom-nav__link:active,
+.flavor-card__header:active,
+.flavor-chip:active,
+.flavor-clear:active:not(:disabled),
+.flavor-chip__remove:active {
+  transform: scale(0.97);
+}
+
 @media (pointer: coarse) {
   .flavor-chip {
     min-height: 44px;
@@ -211,18 +246,6 @@ details > summary {
 
 .num {
   font-variant-numeric: tabular-nums;
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 .timer-ring {
@@ -257,7 +280,7 @@ details > summary {
 
 .timer-ring__progress {
   stroke: var(--color-accent);
-  transition: stroke-dashoffset 200ms linear;
+  transition: stroke-dashoffset var(--duration-fast, 175ms) linear;
 }
 
 .timer-ring__value {
@@ -345,6 +368,11 @@ details > summary {
     align-items: center;
     justify-content: center;
     gap: 2px;
+    transition:
+      color var(--duration-fast, 175ms) ease,
+      background-color var(--duration-fast, 175ms) ease,
+      transform var(--duration-fast, 175ms)
+        var(--ease-standard, cubic-bezier(0.23, 1, 0.32, 1));
     min-height: 56px;
     padding: var(--spacing-1, 0.25rem);
     border-radius: var(--radius-element, 10px);
@@ -411,4 +439,36 @@ details > summary {
 /* Search row: the input flexes, the action button never shrinks. */
 .list-search-row > button {
   flex: none;
+}
+
+/* Reduced motion (DESIGN.md §3 Motion): reduce movement, keep meaning.
+   Astryx components handle themselves via --_astryx-reduced-motion token
+   scaling; app-owned motion drops transform movement and holds durations
+   at or under the 200ms cap instead of a blanket kill switch. */
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav__link,
+  .flavor-card__header,
+  .flavor-chip,
+  .flavor-clear {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .bottom-nav__link:active,
+  .flavor-card__header:active,
+  .flavor-chip:active,
+  .flavor-clear:active:not(:disabled),
+  .flavor-chip__remove:active {
+    transform: none;
+  }
+
+  .flavor-card__body {
+    transition: opacity 120ms ease;
+  }
+
+  .timer-ring__progress {
+    transition: none;
+  }
 }
