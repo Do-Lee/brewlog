@@ -35,6 +35,14 @@ const STATUS_LABELS: Record<BeanStatus, string> = {
   archived: "보관",
 };
 
+function roastAgeDays(roastDate: string | null): number | null {
+  if (!roastDate) return null;
+  const days = Math.round(
+    (Date.now() - new Date(roastDate).getTime()) / 86_400_000,
+  );
+  return Number.isFinite(days) ? Math.max(0, days) : null;
+}
+
 function toRoastLevel(value: string): RoastLevel | null {
   return ROAST_LEVELS.includes(value as RoastLevel)
     ? (value as RoastLevel)
@@ -78,7 +86,13 @@ export function BeansListScreen() {
               key={bean.id}
               as="li"
               label={bean.name}
-              description={[bean.roaster, STATUS_LABELS[bean.status]]
+              description={[
+                bean.roaster,
+                STATUS_LABELS[bean.status],
+                roastAgeDays(bean.roastDate) === null
+                  ? null
+                  : `로스팅 ${roastAgeDays(bean.roastDate)}일`,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
               endContent={bean.isPrimary ? "대표" : undefined}

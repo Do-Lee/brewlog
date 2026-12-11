@@ -159,6 +159,9 @@ export function TimerScreen() {
         <Text type="label">
           {stepIndex + 1} / {steps.length} · {currentStep.title}
         </Text>
+        <Text type="supporting" color="secondary">
+          지금 {currentStep.targetWaterG ?? "—"} g까지 푸어
+        </Text>
         <svg
           className="timer-ring"
           viewBox="0 0 120 120"

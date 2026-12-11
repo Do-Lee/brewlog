@@ -209,6 +209,10 @@ export function LogDetailScreen() {
         ) : null}
       </List>
       <Button
+        label="한 가지만 바꿔 다시"
+        onClick={() => navigate(`/logs/new?from=${log.id}`)}
+      />
+      <Button
         label="테이스팅 추가"
         onClick={() => navigate(`/logs/${log.id}/tasting`)}
       />

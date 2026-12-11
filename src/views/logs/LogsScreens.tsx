@@ -10,7 +10,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   beansRepo,
@@ -118,7 +118,8 @@ export function QuickLogScreen() {
 
   const [beanId, setBeanId] = useState("");
   const [recipeId, setRecipeId] = useState("");
-  const [parentId, setParentId] = useState("");
+  const [searchParams] = useSearchParams();
+  const [parentId, setParentId] = useState(searchParams.get("from") ?? "");
   const [changedVariable, setChangedVariable] =
     useState<ChangedVariable>("none");
   const [changedValue, setChangedValue] = useState("");

@@ -3,7 +3,7 @@
 Status: [x] Active  
 Owner: Design + Implementer  
 Source: Native BrewLog Grammar, translated to responsive mobile web with Astryx  
-Platform: Mobile-first responsive web (React + TSX, Astryx components, Neutral theme as the starting point)
+Platform: Mobile-first responsive web (React + TSX, Astryx components, Stone theme as the starting point)
 
 > Platform decision (2026-12-10): The former iOS/SwiftUI plan is replaced by a responsive mobile web app. This document keeps BrewLog's product doctrine (dominant jobs, trust surfaces, voice, drift rules) and re-expresses every platform-specific rule in web terms: AppShell templates instead of native tab bars, Astryx/theme tokens instead of `Design.Colors.*`, browser viewport/touch behavior instead of Safe Area/Dynamic Type/VoiceOver-only assumptions. Do not reintroduce iOS-only requirements unless the user explicitly reverses this decision.
 
@@ -16,7 +16,7 @@ Platform: Mobile-first responsive web (React + TSX, Astryx components, Neutral t
 **Boundary Model:**
 - `DESIGN.md`: Why/What. 제품 북극성, 디자인 교리, 화면군 불변조건, dominant job, 신뢰/접근성/톤 기준, drift family, 변경 클래스, 그리고 화면군별 반응형 계약(responsive contract).
 - `AGENTS.md`: How/워크플로우. 에이전트 작업 규칙, 모듈 경계, 검증 의무를 소유한다. 파일 끝의 `ASTRYX:START`~`ASTRYX:END` 블록은 CLI가 생성한 것이므로 절대 수동 편집하지 않고 `astryx init`/`upgrade`로만 갱신한다. `GEMINI.md`는 이 파일을 import하는 생성 파일이다.
-- Astryx core + theme (`@astryxdesign/core`, `@astryxdesign/theme-neutral`): 토큰과 컴포넌트 스타일의 코드 구현 출처. semantic token(color/spacing/radius/type/motion/size/shadow…)과 컴포넌트 variant는 테마가 소유한다.
+- Astryx core + theme (`@astryxdesign/core`, `@astryxdesign/theme-stone`): 토큰과 컴포넌트 스타일의 코드 구현 출처. semantic token(color/spacing/radius/type/motion/size/shadow…)과 컴포넌트 variant는 테마가 소유한다.
 - `astryx-themes` 생성 모듈: 테마 레지스트리(`themes`, `defaultThemeSlug`). 생성 파일이므로 수동 편집 금지; `astryx theme add`로 재생성한다.
 - `docs/qa/` (예정): Runtime evidence/runbooks. 스크린샷, 브라우저/실기기 증거, 검증 절차의 보관소이며 디자인 정책 문서가 아니다.
 
@@ -109,14 +109,14 @@ BrewLog는 외부 레퍼런스와 Astryx 템플릿을 권위가 아니라 번역
 
 **AI-스러운 디자인의 명시적 배제:** 보라색·네온 그라데이션과 글로우, 스파클·로봇·이모지 장식, 챗봇 말풍선·타이핑 모션은 금지한다. 화려함이 아니라 위계와 숫자로 개성을 만든다.
 
-시작 테마는 Neutral(`@astryxdesign/theme-neutral`: restrained warm grays, minimal and quiet)이다. Neutral은 출발점이지 최종 정체성이 아니다. BrewLog다운 따뜻함·커피 맥락은 팔레트나 밀도를 페이지별로 손대는 것이 아니라, 임포트한 테마를 확장하는 테마 변경으로만 넣는다: `defineTheme({extends: importedTheme, ...})` 후 `theme add`로 등록한다. `theme eject`는 사용자가 명시적으로 독립 포크를 요청할 때만 쓴다.
+시작 테마는 Stone(`@astryxdesign/theme-stone`: warm stone and slate, earthy and understated, with just enough character to feel handcrafted)이며 `astryx-themes` 생성 모듈의 `defaultThemeSlug`도 `stone`이다(2026-12-11 사용자 선택). Stone은 출발점이지 최종 정체성이 아니다. BrewLog다운 따뜻함·커피 맥락은 팔레트나 밀도를 페이지별로 손대는 것이 아니라, 임포트한 테마를 확장하는 테마 변경으로만 넣는다: `defineTheme({extends: importedTheme, ...})` 후 `theme build`로 로컬 테마를 빌드한다. `theme eject`는 사용자가 명시적으로 독립 포크를 요청할 때만 쓴다.
 
 Premium identity는 장식이 아니라 tactile confidence다. 타이포그래피, 여백, 상태 피드백, 조용한 전환은 사용자가 현재 상태를 더 잘 이해하고 다음 행동을 더 안전하게 할 때만 craft가 된다. 웹에는 네이티브 햅틱이 없으므로, 촉각 피드백을 전제하는 디자인은 금지하고 `:active` 피드백과 상태 문구로 대체한다.
 
 ### 2. Color / Typography / Icon Boundaries
 
 - **Color:** 의미 없는 장식적 컬러 사용 금지. 팔레트와 커스텀 색상은 테마가 소유한다(`--color-*` semantic token). `:root`에서 토큰을 덮어쓰지 않고, raw hex를 앱 코드에 넣지 않는다. 에러나 파괴적 행동 외에는 대비가 강한 원색을 피한다. 액센트는 **딥 올리브 1색**만 쓰고 주요 행동·선택 상태에 한정한다. 배경과 표면은 따뜻한 종이 계열을 유지하되 액센트를 커피 브라운으로 고정하지 않는다(브라운은 "커피앱" 클리셰를 만든다). 액센트는 큰 면적에 쓰지 않고 중성 표면 위의 작은 요소(버튼·링크·선택 상태·얇은 강조선)에만 쓴다. 향미 카테고리 색은 플레버 휠의 hue를 따르는 데이터 인코딩이며 브랜드 장식이 아니다(피커 안에서만 쓴다). 브랜드 색(올리브)과 데이터 색(휠)은 역할이 분리된다.
-- **Typography:** 테마 폰트(예: Neutral의 Figtree)를 기본으로 하고 시스템 폰트로 폴백한다. 타입 스케일은 `rem` 기반으로 두어 브라우저 확대·텍스트 크기 설정이 그대로 반영되게 한다. KO 문자는 테마 폰트에 없을 수 있으므로 한국어 폴백 가독성을 실제 기기에서 검증하고, 무거운 웹폰트를 전역으로 강제하지 않는다. 폼 입력의 글자 크기는 coarse pointer에서 16px 이상으로 두어 iOS Safari의 자동 확대를 막는다(zoom을 끄는 방식으로 해결하지 않는다). 단일 산세리프 패밀리로 위계를 만들고 세리프 디스플레이는 쓰지 않는다. 수치(타이머·비율·TDS·용량)는 큰 tabular 숫자(`font-variant-numeric: tabular-nums`)로 강조해 BrewLog의 시그니처를 만든다.
+- **Typography:** 테마 폰트(예: Stone의 Montserrat + Figtree)를 기본으로 하고 시스템 폰트로 폴백한다. 타입 스케일은 `rem` 기반으로 두어 브라우저 확대·텍스트 크기 설정이 그대로 반영되게 한다. KO 문자는 테마 폰트에 없을 수 있으므로 한국어 폴백 가독성을 실제 기기에서 검증하고, 무거운 웹폰트를 전역으로 강제하지 않는다. 폼 입력의 글자 크기는 coarse pointer에서 16px 이상으로 두어 iOS Safari의 자동 확대를 막는다(zoom을 끄는 방식으로 해결하지 않는다). 단일 산세리프 패밀리로 위계를 만들고 세리프 디스플레이는 쓰지 않는다. 수치(타이머·비율·TDS·용량)는 큰 tabular 숫자(`font-variant-numeric: tabular-nums`)로 강조해 BrewLog의 시그니처를 만든다.
 - **Icon:** Astryx가 테마에 따라 바꾸는 built-in icon meaning(`astryx docs icons` 참조)을 우선한다. 아이콘은 보조 설명이며, 의미가 아이콘에만 의존하면 안 된다. 아이콘 전용 컨트롤에는 `aria-label` 등 접근 가능한 이름을 반드시 둔다.
 
 ### 3. Surface / Elevation / Motion Boundaries

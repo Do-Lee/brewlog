@@ -1,14 +1,14 @@
 import { defineTheme } from "@astryxdesign/core/theme";
-import { neutralTheme } from "@astryxdesign/theme-neutral/built";
+import { stoneTheme } from "@astryxdesign/theme-stone/built";
 
 /**
- * BrewLog theme: warm paper neutrals with one olive accent.
- * Extends the Neutral package theme instead of forking it (no `theme eject`).
+ * BrewLog theme: warm paper surfaces with one olive accent, on top of Stone.
+ * Extends the app's default theme (Stone) instead of forking it (no `theme eject`).
  * Built for production later with `astryx theme build src/theme/brewlog-theme.ts`.
  */
 export const brewlogTheme = defineTheme({
   name: "brewlog",
-  extends: neutralTheme,
+  extends: stoneTheme,
   color: {
     accent: "#4a5a3a",
     neutralStyle: "warm",

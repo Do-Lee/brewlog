@@ -23,6 +23,10 @@ import {
   waterBrandsRepo,
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import {
+  getShowAdvancedParameters,
+  setShowAdvancedParameters,
+} from "../../services/preferences";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { newSyncFields } from "../../models/entity";
 import {
@@ -64,6 +68,20 @@ export function SettingsScreen() {
           <List hasDividers>
             <Item as="li" label="언어" endContent="한국어 (자동)" />
             <Item as="li" label="테마" endContent="시스템" />
+            <Item
+              as="li"
+              label="고급 파라미터 표시"
+              endContent={
+                <input
+                  type="checkbox"
+                  aria-label="고급 파라미터 표시"
+                  defaultChecked={getShowAdvancedParameters()}
+                  onChange={(event) =>
+                    setShowAdvancedParameters(event.target.checked)
+                  }
+                />
+              }
+            />
             <Item as="li" label="버전" endContent="0.1.0" />
           </List>
         </VStack>
