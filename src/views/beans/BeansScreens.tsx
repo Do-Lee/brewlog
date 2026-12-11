@@ -57,6 +57,7 @@ function toBeanStatus(value: string): BeanStatus {
 
 export function BeansListScreen() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(() => beansRepo.list());
 
   return (
@@ -66,6 +67,14 @@ export function BeansListScreen() {
         label="원두 추가"
         variant="primary"
         onClick={() => navigate("/beans/new")}
+      />
+      <TextInput
+        label="원두 검색"
+        isLabelHidden
+        hasClear
+        placeholder="원두 검색"
+        value={query}
+        onChange={setQuery}
       />
 
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
@@ -81,7 +90,11 @@ export function BeansListScreen() {
       ) : null}
       {status === "ready" && data.length > 0 ? (
         <List hasDividers>
-          {data.map((bean) => (
+          {data
+            .filter((bean) =>
+              bean.name.toLowerCase().includes(query.trim().toLowerCase()),
+            )
+            .map((bean) => (
             <Item
               key={bean.id}
               as="li"
