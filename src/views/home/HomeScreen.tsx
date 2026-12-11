@@ -6,8 +6,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate } from "react-router-dom";
 
-import { ensureOnboardingRecipes, logsRepo } from "../../data/repositories";
+import {
+  beansRepo,
+  ensureOnboardingRecipes,
+  logsRepo,
+  recipesRepo,
+} from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { suggestNextBrew } from "../../services/next-brew-service";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("ko-KR", {
@@ -20,13 +26,27 @@ export function HomeScreen() {
   const navigate = useNavigate();
   const { status, data } = useAsyncData(async () => {
     await ensureOnboardingRecipes();
-    return logsRepo.list();
+    const [logs, recipes, beans] = await Promise.all([
+      logsRepo.list(),
+      recipesRepo.list(),
+      beansRepo.list(),
+    ]);
+    return { logs, recipes, beans };
   });
+
+  const suggestion = data ? suggestNextBrew(data) : null;
 
   return (
     <VStack gap={3}>
       <Heading level={1}>홈</Heading>
       <Text type="supporting">다음 브루를 더 좋게 만드는 기록.</Text>
+
+      {suggestion ? (
+        <VStack gap={1}>
+          <Heading level={2}>{suggestion.title}</Heading>
+          <Text type="supporting">{suggestion.reason}</Text>
+        </VStack>
+      ) : null}
 
       <Button
         label="브루 기록"
@@ -46,14 +66,14 @@ export function HomeScreen() {
           기록을 불러오지 못했어요.
         </Text>
       ) : null}
-      {status === "ready" && data.length === 0 ? (
+      {status === "ready" && data.logs.length === 0 ? (
         <Text type="supporting" color="secondary">
           아직 기록이 없어요. 첫 브루를 남겨 보세요.
         </Text>
       ) : null}
-      {status === "ready" && data.length > 0 ? (
+      {status === "ready" && data.logs.length > 0 ? (
         <List hasDividers>
-          {data.slice(0, 3).map((log) => (
+          {data.logs.slice(0, 3).map((log) => (
             <Item
               key={log.id}
               as="li"

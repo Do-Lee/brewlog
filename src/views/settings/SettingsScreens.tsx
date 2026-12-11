@@ -1,5 +1,7 @@
 import { useState } from "react";
+import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Field } from "@astryxdesign/core/Field";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
@@ -21,6 +23,14 @@ import {
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { newSyncFields } from "../../models/entity";
+import {
+  applyImport,
+  parseBackup,
+  previewImport,
+  restoreTarget,
+  type BackupPayload,
+  type ImportCounts,
+} from "../../services/backup-service";
 
 export function SettingsScreen() {
   return (
@@ -58,6 +68,7 @@ export function SettingsScreen() {
 export function DataManagementScreen() {
   const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
   const { status, data } = useAsyncData(async () => {
     const [beans, recipes, recipeSteps, logs, events, tastings, flavors, equipment, water] =
       await Promise.all([
@@ -72,7 +83,7 @@ export function DataManagementScreen() {
         waterBrandsRepo.list(),
       ]);
     return { beans, recipes, recipeSteps, logs, events, tastings, flavors, equipment, water };
-  });
+  }, [refreshKey]);
 
   async function handleExport() {
     if (!data) return;
@@ -145,11 +156,7 @@ export function DataManagementScreen() {
       <Button label="JSON으로 내보내기" onClick={handleExport} />
       {message ? <Text type="supporting">{message}</Text> : null}
 
-      <Heading level={2}>가져오기</Heading>
-      <Text type="supporting" color="secondary">
-        미리보기와 덮어쓰기 확인을 포함한 가져오기는 Phase 7에서 연결돼요.
-      </Text>
-      <Button label="가져오기 (Phase 7)" isDisabled />
+      <ImportPanel onImported={() => setRefreshKey((key) => key + 1)} />
 
       <Heading level={2}>위험 구역</Heading>
       <Button
@@ -157,6 +164,103 @@ export function DataManagementScreen() {
         variant="destructive"
         onClick={() => navigate("/settings/account/delete")}
       />
+    </VStack>
+  );
+}
+
+function ImportPanel({ onImported }: { onImported: () => void }) {
+  const [payload, setPayload] = useState<BackupPayload | null>(null);
+  const [counts, setCounts] = useState<Record<string, ImportCounts> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const targets = {
+    beans: restoreTarget(beansRepo),
+    equipment: restoreTarget(equipmentRepo),
+    water_brands: restoreTarget(waterBrandsRepo),
+    recipes: restoreTarget(recipesRepo),
+    recipe_steps: restoreTarget(recipeStepsRepo),
+    brew_logs: restoreTarget(logsRepo),
+    brew_log_events: restoreTarget(logEventsRepo),
+    tastings: restoreTarget(tastingsRepo),
+    flavor_notes: restoreTarget(flavorNotesRepo),
+  };
+
+  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const parsed = parseBackup(await file.text());
+    setConfirmed(false);
+    setMessage(null);
+    if (!parsed.ok) {
+      setError(parsed.error);
+      setPayload(null);
+      setCounts(null);
+      return;
+    }
+    setError(null);
+    setPayload(parsed.payload);
+    setCounts(await previewImport(parsed.payload, targets));
+  }
+
+  async function handleApply() {
+    if (!payload) return;
+    const result = await applyImport(payload, targets);
+    setMessage(`${result.applied}개를 가져왔어요.`);
+    setPayload(null);
+    setCounts(null);
+    setConfirmed(false);
+    onImported();
+  }
+
+  return (
+    <VStack gap={3}>
+      <Heading level={2}>가져오기</Heading>
+      <Field label="백업 파일" inputID="import-file">
+        <input
+          id="import-file"
+          type="file"
+          accept="application/json,.json"
+          onChange={handleFile}
+        />
+      </Field>
+      {error ? (
+        <Text type="supporting" color="secondary">
+          {error}
+        </Text>
+      ) : null}
+      {counts ? (
+        <List hasDividers>
+          {Object.entries(counts).map(([table, count]) => (
+            <Item
+              key={table}
+              as="li"
+              label={table}
+              description={`추가 ${count.added} · 갱신 ${count.updated} · 충돌 ${count.conflicts}`}
+            />
+          ))}
+        </List>
+      ) : null}
+      {payload ? (
+        <>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={confirmed}
+              onChange={(event) => setConfirmed(event.target.checked)}
+            />
+            덮어쓰기를 이해했어요
+          </label>
+          <Button
+            label="가져오기"
+            variant="primary"
+            isDisabled={!confirmed}
+            onClick={handleApply}
+          />
+        </>
+      ) : null}
+      {message ? <Text type="supporting">{message}</Text> : null}
     </VStack>
   );
 }
