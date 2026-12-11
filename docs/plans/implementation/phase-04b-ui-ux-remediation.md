@@ -1,6 +1,6 @@
 # Phase 4B — UI/UX 개선 (템플릿 프레임 이후 런타임 재설계)
 
-Status: Draft (2026-12-11)
+Status: Active (2026-12-11, 결정 게이트 D1–D3 권장안 확정)
 상위: `phase-04-core-screens.md` (25개 화면 템플릿 적용 완료) · `DESIGN.md` (UI 소스 오브 트루스)
 근거: 2026-12-11 렌더링 스크린샷 리뷰 — `docs/qa/2026-12-11-baseline/` (P0-0에서 보관)
 
@@ -24,6 +24,13 @@ Phase 4의 완료 판정(axe serious/critical 0, 전 폭 가로 스크롤 0, 스
    동작하지 않는 언어/테마 행, 브라우저 기본 13px 체크박스, `Layout` 중첩으로 붙은 제목.
 6. **언어가 섞인다.** 내비는 영어(`src/i18n/index.ts`는 `navigator.language`로 결정),
    본문은 한국어다. `<html lang>`과 실제 UI 언어가 어긋난다.
+7. **향미 카드 선택이 사라졌다.** `DESIGN.md` Flavor Selection Contract(244행)는
+   색상 카테고리 카드 → 세부 향미의 2단계 뒤집기 카드, 한 번에 하나만 열림,
+   선택 칩 요약+개별 제거를 요구하는데, 테이스팅 폼은 세로 `<details>` + 체크박스 목록으로
+   대체됐고(`LogDetailScreens.tsx:319-347`) 선택 칩 요약이 없다. 로스터 표기 읽기 전용 그룹도
+   테이스팅 폼에 없다. 기록 카드(로그 상세 테이스팅 섹션)에서는 향미가
+   `fruity · lemon` 같은 원본 키 문자열로 표시되고(`LogDetailScreens.tsx:198-209`),
+   원두 상세·폼에는 향미 노트 자체가 없다(`BeansScreens.tsx`에 flavor 참조 0건).
 
 ## 확정 결정
 
@@ -39,13 +46,13 @@ Phase 4의 완료 판정(axe serious/critical 0, 전 폭 가로 스크롤 0, 스
 - 신규 라이브러리·라우터·스토어 도입 금지. Astryx가 커버하는 것을 손 HTML/CSS로 대체 금지.
   단 `BottomNav`는 Astryx에 대응 컴포넌트가 없어 `DESIGN.md:142`가 허용한 커스텀 크롬이다.
 
-## 결정 게이트 (구현 전에 확정)
+## 결정 게이트 확정 (2026-12-11 권장안 채택)
 
-| # | 결정 | 권장안 | 대안 |
-|---|---|---|---|
-| D1 | 모바일 하단 탭 5개 구성 | `DESIGN.md:139` — 홈·기록·타이머·레시피·원두. 설정은 헤더 아이콘(`docs/ui/v5` 헤더 방식), 장비는 설정 > 관리에 링크 추가 | v5 프로토타입 — 홈·원두·레시피·기록·장비 (타이머가 탭에서 빠지지만 타이머는 핵심 작업이라 비권장) |
-| D2 | 언어/테마 설정 행 | 동작하지 않는 행은 제거하고, 실제로 연결될 때 다시 넣는다 (`setLocale` 배선 또는 테마 토글 중 하나가 완성된 뒤) | 이번 계획에서 바로 배선 — 단독 증분이 커진다 |
-| D3 | 한국어 기본 언어 | locale 기본값을 `navigator.language`가 아닌 `ko`로 고정. 언어 설정이 배선되기 전엔 영어 내비와 한국어 본문이 섞이면 안 된다 | 브라우저 언어 추종 유지 (현재 상태, 비권장) |
+| # | 결정 | 확정 내용 |
+|---|---|---|
+| D1 | 모바일 하단 탭 5개 구성 | `DESIGN.md:139` — 홈·기록·타이머·레시피·원두. 설정은 헤더 아이콘(`docs/ui/v5` 헤더 방식), 장비는 설정 > 관리에 링크 추가. (v5 프로토타입안 — 홈·원두·레시피·기록·장비는 타이머가 탭에서 빠져 비채택) |
+| D2 | 언어/테마 설정 행 | 동작하지 않는 행은 제거하고, 실제로 연결될 때 다시 넣는다 (`setLocale` 배선 또는 테마 토글 중 하나가 완성된 뒤) |
+| D3 | 기본 언어 | locale 기본값을 `navigator.language`가 아닌 `ko`로 고정. 언어 설정이 배선되기 전엔 영어 내비와 한국어 본문이 섞이면 안 된다 |
 
 ## 증분 계획
 
@@ -83,11 +90,58 @@ Phase 4의 완료 판정(axe serious/critical 0, 전 폭 가로 스크롤 0, 스
 
 - `SettingsScreens.tsx:90` — `endContent="Phase 6"` 제거. 동기화 충돌 행은 실제 충돌이
   있을 때만 노출하거나, Phase 6 전까지 설정에서 숨긴다.
-- `SettingsScreens.tsx:95-96` — D2 결과대로 언어/테마 행 제거 또는 배선.
+- `SettingsScreens.tsx:95-96` — D2 확정안대로 언어/테마 행 제거 (배선은 후속).
 - `i18n/index.ts` — D3대로 기본 locale을 `ko`로 고정하고 `<html lang="ko">`를 맞춘다.
 - `TimerScreen.tsx:219` 구현 설명 삭제. 탭 복귀 안내는 사용자 문구로 교체하거나 제거.
 - Selector의 영어 기본 placeholder(`Select...`)를 한국어 라벨/placeholder로 교체 (prop 확인 후).
 - 수락: `/settings`, `/timer` 화면 텍스트에 `Phase`, `Select...`, 구현 설명이 없는 것 (e2e 단언 추가).
+
+### P0-4. 향미 카드 선택 복원 + 기록 카드 향미 표시 (테이스팅·로그 상세)
+
+P1보다 먼저 한다. 향미 선택은 `DESIGN.md`의 Moments of Craft이자 Flavor Selection
+Contract(244행)의 대상이라 폴리싱이 아니라 계약 위반 복원이다. P1-1/P1-2가 쓸
+칩 문법도 여기서 확정된다.
+
+- 공유 피커 컴포넌트 신설(`src/components/FlavorPicker.tsx`): 테이스팅 폼의 인라인
+  `<details>` 목록(`LogDetailScreens.tsx:319-347`)을 대체한다.
+  - 카테고리 카드 그리드: `Grid columns={{minWidth: 150, max: 4}}` reflow
+    (`DESIGN.md:144`). 한 번에 하나만 열리고 닫을 때까지 유지, 탭 시 y축 회전 약 200ms
+    뒤집기로 세부 칩을 보여준다. `prefers-reduced-motion`에서는 즉시 교체.
+  - 카드 헤더는 색상 점 + 카테고리 이름(한국어, 항상 텍스트로) + 선택 개수를 함께 싣는다.
+    색이 유일한 전달 수단이 되면 실패. 카드 배경은 휠 hue 틴트만 쓰고(피커 안에서만 허용,
+    `DESIGN.md:118`), 텍스트 대비는 AA를 계산해 보장한다.
+  - 세부 향미는 pill 칩(체크 상태가 색+굵기로 읽힘, coarse pointer 최소 높이 40–44px).
+    펼친 뒤 포커스가 칩으로 이동하고 `aria-expanded` disclosure 계약을 따른다.
+    키보드만으로 카테고리 → 세부 → 해제까지 도달 가능해야 한다.
+  - 선택 요약 칩 행: `카테고리 · 세부` 한국어 이름(`findFlavorCategory`/`findFlavorDetail`로
+    키 → 이름 변환), 칩별 개별 제거 버튼(`aria-label` 포함), 전체 해제. 선택 순서는 저장 순서와 같다.
+  - 향미를 자동 생성·보정하지 않는다. 고른 것만 저장한다.
+- 로스터 표기 읽기 전용 그룹을 피커 위에 표시 (v5 `index.html:545-549`): 해당 원두의
+  로스터 향미 노트를 정적 칩으로 보여주고 선택 상태에 섞지 않는다. 출처가 섞이면 실패
+  (`DESIGN.md` drift 26번, Flavor source mixing).
+- 기록 카드 복원 (`LogDetailScreens.tsx:191-213` 교체): 로그 상세의 테이스팅 섹션을
+  v5형 카드로 — 감각 점수 metrics 아래에 `로스터 표기 (읽기 전용)` 칩 행과
+  `내 평가` 칩 행을 라벨과 함께 표시. 칩은 `과일 · 레몬` 한국어 이름 + 카테고리 색 점.
+  지금의 원본 키 나열(`fruity · lemon`)과 `<details>` 접기는 제거. 노트가 없으면
+  "아직 향미 기록이 없어요"류 빈 상태 문구.
+- 테스트 갱신: `tests/e2e/logs.spec.ts:27-65`의 `details.flavor-section` 셀렉터를
+  역할 기반 선택자로 교체한다. 대비 단언은 유지하되 카드 헤더·칩 틴트 기준으로,
+  카드가 하나만 열리는지, 칩 개별 제거가 되는지, 기록 카드에 한국어 칩이 보이고
+  원본 키(`fruity`/`lemon`)가 화면에 없는지를 단언으로 추가한다.
+- 수락: 테이스팅 폼·기록 카드 390/1280 스크린샷. 카드 뒤집기와 칩 요약이 보이고,
+  로스터/내 평가가 분리되며, 스크롤 예산 1.5 이내. `logs.spec.ts` 통과.
+
+### P0-5. 원두 향미 복원 (상세·폼, 로스터 표기)
+
+- 지금 `BeansScreens.tsx`에는 향미 노트 참조가 0건이다. 데이터 계층
+  (`flavorNotesRepo`, `source: "roaster"`, `beanId`)은 이미 있다.
+- 원두 상세: 로스터 향미 노트를 칩 행으로 표시 (`로스터 표기` 라벨, 한국어 이름).
+  테이스팅의 내 평가는 원두 상세에 섞지 않는다 — 내 평가는 향미 노트상 테이스팅에 귀속된다.
+- 원두 폼: P0-4의 `FlavorPicker`를 로스터 출처로 재사용해 편집 가능하게 한다.
+  생성 시 원두 저장 후 노트 저장, 편집 시 기존 노트 로드 → 칩 변경분만 저장.
+  저장은 `source: "roaster"` + `beanId`로 고정하고 사용자 평가 노트와 절대 병합하지 않는다.
+- 수락: 원두 상세·폼 390/1280 스크린샷, 로스터 칩이 한국어 이름으로 보이는 것,
+  원두 폼에서 고른 향미가 상세에 그대로 남는 e2e 단언.
 
 ### P1-1. 홈 재구성 (`dashboard` 첫 밴드 + v5 카드)
 
@@ -140,7 +194,8 @@ Phase 4의 완료 판정(axe serious/critical 0, 전 폭 가로 스크롤 0, 스
 
 - Stats: 테이크어웨이 먼저(DESIGN §북극성 4번). 차트·표는 그 아래. 저표본 상태 문구 유지.
 - Comparison: 390px에서는 A/B 두 열을 세로 스택으로, 1280px에서만 나란히. 실측 스크린샷 필수.
-- Log 상세·Tasting·Data Management·Auth 3·Sync/Delete: P1에서 확정된 행/카드/폼 문법을 적용.
+- Data Management·Auth 3·Sync/Delete: P1에서 확정된 행/카드/폼 문법을 적용.
+  (Log 상세·Tasting의 향미는 P0-4, 원두 향미는 P0-5에서 이미 복원됐으므로 여기서는 레이아웃만 맞춘다)
   Auth는 `login` 템플릿 실스캐폴드와 diff. Sync/Delete의 UI 문구에서 Phase 언급 제거(주석은 유지).
 - 수락: 화면별 390/1280 스크린샷 세트 + axe 전 라우트.
 
@@ -162,7 +217,8 @@ Phase 4의 완료 판정(axe serious/critical 0, 전 폭 가로 스크롤 0, 스
 - first meaningful viewport에서 보여야 할 판단/행동 (예: 홈 = 다음 브루 카드+기록 CTA)
 - 시작 템플릿과 유지할 프레임, 해당 responsive contract 줄 (`DESIGN.md:139-142, 145`)
 - 사용할 Astryx 컴포넌트/토큰 — prop은 `npx astryx component <Name>`으로 확인한 뒤 사용
-- trust surface: 데이터 관리·계정 삭제 증분에서만. 파괴적 행동은 경고 우선(북극성 6번)
+- trust surface: 데이터 관리·계정 삭제(파괴적 행동은 경고 우선, 북극성 6번)와
+  향미(P0-4/P0-5, Sensory Authorship — 로스터 표기와 내 평가를 섞지 않는다)
 - 접근성 위험: 200% 확대 reflow, coarse pointer 44px, 키보드 가림(폼), reduced motion,
   스크린 리더 읽기 순서(제목 → 테이크어웨이 → 액션)
 - drift watch: wide-screen dashboard creep, reward loop, source-app IA 흉내 (전부 금지)
@@ -174,6 +230,10 @@ Phase 4의 완료 판정(axe serious/critical 0, 전 폭 가로 스크롤 0, 스
   폭 매트릭스 320/360/390/768/1280 전 라우트 가로 스크롤 0, 스크롤 예산 최대 1.5.
 - 390px에서 내비게이션은 하단 탭만, 1280px에서는 SideNav만 보인다 (가드 테스트로 고정).
 - 사용자 화면 문구에 Phase 번호, 영어 placeholder, 구현 설명이 없다.
+- 향미 카드 선택이 복원됐다: 카드 그리드(한 번에 하나만 열림) → 세부 칩 → 선택 요약 칩
+  개별 제거가 테이스팅 폼에서 동작하고, 기록 카드에 로스터 표기/내 평가 칩이
+  한국어 이름으로 분리 표시되며, 원두 상세·폼에 로스터 향미가 있다.
+  화면에 향미 원본 키(`fruity`, `lemon` 등)가 노출되지 않는다.
 - `npx astryx doctor --built dist` fail 0.
 - iPhone Safari 실기기 QA는 이 계획의 범위 밖이다. 실기기에서만 확인 가능한 항목
   (한 손 도달, 키보드 가림, safe-area)은 완료로 주장하지 않고 Phase 8로 넘긴다.
