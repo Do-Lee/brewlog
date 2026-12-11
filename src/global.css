@@ -127,3 +127,14 @@ details > summary {
 .action-bar > * {
   flex: 1;
 }
+
+/* Touch targets: row-level controls reach the 44px minimum on touch devices.
+   Desktop rows keep their denser height. */
+@media (pointer: coarse) {
+  li > a,
+  li > button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
