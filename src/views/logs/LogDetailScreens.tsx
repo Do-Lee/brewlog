@@ -13,6 +13,11 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import {
+  FlavorPicker,
+  flavorHex,
+  flavorLabel,
+} from "../../components/FlavorPicker";
+import {
   beansRepo,
   flavorNotesRepo,
   logsRepo,
@@ -110,8 +115,10 @@ export function LogDetailScreen() {
 
   const { log, bean, tastings, beanNotes, tastingNotes } = data;
   const diff = diffPlannedActual(log.plannedSnapshot, log);
-  const roasterNotes = groupFlavorNotes(beanNotes).roaster;
-  const userNotes = groupFlavorNotes(tastingNotes).user;
+  const byPosition = (a: { position: number }, b: { position: number }) =>
+    a.position - b.position;
+  const roasterNotes = [...groupFlavorNotes(beanNotes).roaster].sort(byPosition);
+  const userNotes = [...groupFlavorNotes(tastingNotes).user].sort(byPosition);
 
   async function handleDelete() {
     await logsRepo.remove(log.id);
@@ -188,29 +195,54 @@ export function LogDetailScreen() {
           ))}
         </List>
       ))}
-      <details open>
-        <summary>향미 요약</summary>
-        <List hasDividers>
-          {roasterNotes.length > 0 ? (
-            <Item
-              as="li"
-              label="로스터 표기"
-              description={roasterNotes
-                .map((note) => `${note.categoryKey} · ${note.detailKey}`)
-                .join(", ")}
-            />
-          ) : null}
-          {userNotes.length > 0 ? (
-            <Item
-              as="li"
-              label="내 평가"
-              description={userNotes
-                .map((note) => `${note.categoryKey} · ${note.detailKey}`)
-                .join(", ")}
-            />
-          ) : null}
-        </List>
-      </details>
+      <Heading level={3}>향미</Heading>
+      {roasterNotes.length === 0 && userNotes.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          아직 향미 기록이 없어요.
+        </Text>
+      ) : null}
+      {roasterNotes.length > 0 ? (
+        <VStack gap={1}>
+          <Text type="label" color="secondary">
+            로스터 표기 (읽기 전용)
+          </Text>
+          <div className="flavor-summary">
+            {roasterNotes.map((note) => (
+              <span
+                key={note.id}
+                className="flavor-chip flavor-chip--static"
+                style={
+                  { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
+                }
+              >
+                <span className="flavor-chip__dot" aria-hidden="true" />
+                {flavorLabel(note.categoryKey, note.detailKey)}
+              </span>
+            ))}
+          </div>
+        </VStack>
+      ) : null}
+      {userNotes.length > 0 ? (
+        <VStack gap={1}>
+          <Text type="label" color="secondary">
+            내 평가
+          </Text>
+          <div className="flavor-summary">
+            {userNotes.map((note) => (
+              <span
+                key={note.id}
+                className="flavor-chip flavor-chip--static"
+                style={
+                  { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
+                }
+              >
+                <span className="flavor-chip__dot" aria-hidden="true" />
+                {flavorLabel(note.categoryKey, note.detailKey)}
+              </span>
+            ))}
+          </div>
+        </VStack>
+      ) : null}
       <Button
         label="한 가지만 바꿔 다시"
         onClick={() => navigate(`/logs/new?from=${log.id}`)}
@@ -242,22 +274,18 @@ export function TastingFormScreen() {
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  function toggle(categoryKey: string, detailKey: string) {
-    setSelected((previous) => {
-      const current = previous[categoryKey] ?? [];
-      return {
-        ...previous,
-        [categoryKey]: current.includes(detailKey)
-          ? current.filter((key) => key !== detailKey)
-          : [...current, detailKey],
-      };
-    });
-  }
-
-  const selectedCount = Object.values(selected).reduce(
-    (total, keys) => total + keys.length,
-    0,
-  );
+  // The bean's roaster flavors are read-only context here; they never merge
+  // into the user's own evaluation below.
+  const { data: roasterData } = useAsyncData(async () => {
+    if (!id) return [];
+    const log = await logsRepo.get(id);
+    if (!log || log.beanId === null) return [];
+    const all = await flavorNotesRepo.list();
+    return all
+      .filter((note) => note.beanId === log.beanId && note.source === "roaster")
+      .sort((a, b) => a.position - b.position);
+  }, [id]);
+  const roasterNotes = roasterData ?? [];
 
   async function handleSave() {
     if (!id || isSaving) return;
@@ -278,14 +306,15 @@ export function TastingFormScreen() {
     };
     const saved = await tastingsRepo.save(tasting);
 
+    // Catalog order matches the picker's summary order.
     let position = 0;
-    for (const [categoryKey, detailKeys] of Object.entries(selected)) {
-      for (const detailKey of detailKeys) {
+    for (const category of flavorCategories) {
+      for (const detailKey of selected[category.key] ?? []) {
         await flavorNotesRepo.save({
           ...newSyncFields(undefined, "guest", now),
           beanId: null,
           tastingId: saved.id,
-          categoryKey,
+          categoryKey: category.key,
           detailKey,
           source: "user",
           position,
@@ -315,47 +344,34 @@ export function TastingFormScreen() {
         />
       ))}
 
-      <Heading level={2}>향미 (내 평가)</Heading>
-      {flavorCategories.map((category) => {
-        const count = selected[category.key]?.length ?? 0;
-        return (
-          <details
-            key={category.key}
-            className="flavor-section"
-            style={{ "--flavor-color": category.hex } as CSSProperties}
-          >
-            <summary>
-              {category.ko}{" "}
-              <Text type="supporting" color="secondary" as="span">
-                선택 {count}
-              </Text>
-            </summary>
-            <VStack gap={0.5}>
-              {category.details.map((detail) => (
-                <label key={detail.key} className="check">
-                  <input
-                    type="checkbox"
-                    checked={selected[category.key]?.includes(detail.key) ?? false}
-                    onChange={() => toggle(category.key, detail.key)}
-                  />
-                  {detail.ko}
-                </label>
-              ))}
-            </VStack>
-          </details>
-        );
-      })}
+      <Heading level={2}>향미</Heading>
+      {roasterNotes.length > 0 ? (
+        <VStack gap={1}>
+          <Text type="label" color="secondary">
+            로스터 표기 (읽기 전용)
+          </Text>
+          <div className="flavor-summary">
+            {roasterNotes.map((note) => (
+              <span
+                key={note.id}
+                className="flavor-chip flavor-chip--static"
+                style={
+                  { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
+                }
+              >
+                <span className="flavor-chip__dot" aria-hidden="true" />
+                {flavorLabel(note.categoryKey, note.detailKey)}
+              </span>
+            ))}
+          </div>
+        </VStack>
+      ) : null}
 
+      <Heading level={3}>내 평가</Heading>
+      <FlavorPicker selected={selected} onChange={setSelected} />
       <Text type="supporting" color="secondary">
-        선택 {selectedCount}개 · 저장하면 "내 평가"로만 기록돼요.
+        저장하면 "내 평가"로만 기록돼요.
       </Text>
-      <Button
-        label="전체 해제"
-        size="sm"
-        variant="ghost"
-        isDisabled={selectedCount === 0}
-        onClick={() => setSelected({})}
-      />
 
       <TextArea label="메모" value={notes} onChange={setNotes} rows={3} />
 

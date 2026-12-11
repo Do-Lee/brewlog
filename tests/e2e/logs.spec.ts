@@ -24,11 +24,18 @@ test("saves a quick log and lists it", async ({ page }) => {
   await page.locator('a[href^="/logs/"]').first().click();
   await page.getByRole("button", { name: "테이스팅 추가" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("테이스팅");
-  await page.locator("details.flavor-section summary").first().click();
-  await page
-    .locator('details.flavor-section input[type="checkbox"]')
-    .first()
-    .check();
+  // Flavor cards open one at a time; the summary chip can be removed.
+  const fruityCard = page.getByRole("button", { name: /과일/ }).first();
+  await fruityCard.click();
+  await expect(fruityCard).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: /꽃/ }).first().click();
+  await expect(fruityCard).toHaveAttribute("aria-expanded", "false");
+  await fruityCard.click();
+  await page.getByLabel("레몬").check();
+  await expect(page.getByText("과일 · 레몬")).toBeVisible();
+  await page.getByRole("button", { name: "과일 · 레몬 제거" }).click();
+  await expect(page.getByText("과일 · 레몬")).toHaveCount(0);
+  await page.getByLabel("레몬").check();
 
   // Rendered contrast of every flavor card's text over its wheel tint.
   const contrasts = await page.evaluate(() => {
@@ -49,11 +56,11 @@ test("saves a quick log and lists it", async ({ page }) => {
       const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
       return (high + 0.05) / (low + 0.05);
     };
-    return [...document.querySelectorAll("details.flavor-section")].map((el) => {
-      const summary = el.querySelector("summary") ?? el;
-      const fg = getComputedStyle(summary).color;
+    return [...document.querySelectorAll(".flavor-card")].map((el) => {
+      const header = el.querySelector(".flavor-card__header") ?? el;
+      const fg = getComputedStyle(header).color;
       const bg = getComputedStyle(el).backgroundColor;
-      return { text: summary.textContent?.trim() ?? "", fg, bg, ratio: ratio(parse(fg), parse(bg)) };
+      return { text: header.textContent?.trim() ?? "", fg, bg, ratio: ratio(parse(fg), parse(bg)) };
     });
   });
   expect(contrasts).toHaveLength(9);
@@ -68,6 +75,10 @@ test("saves a quick log and lists it", async ({ page }) => {
 
   await expect(page).toHaveURL(/\/logs\/[^/]+$/);
   await expect(page.getByText("내 평가", { exact: true })).toBeVisible();
+  // The record card shows the Korean flavor chip, never raw catalog keys.
+  await expect(page.getByText("과일 · 레몬")).toBeVisible();
+  await expect(page.getByText(/fruity/)).toHaveCount(0);
+  await expect(page.getByText(/lemon/)).toHaveCount(0);
 });
 
 test("timer starts, pauses and moves to the next step", async ({ page, browserName }) => {

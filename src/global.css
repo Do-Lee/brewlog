@@ -42,21 +42,171 @@ details > summary {
   font-weight: 600;
 }
 
-.flavor-section {
-  padding: var(--spacing-3, 0.75rem) var(--spacing-4, 1rem);
+/* Flavor selection cards (DESIGN.md Flavor Selection Contract).
+   Wheel hues are data encoding inside the picker only; text always carries
+   the category name and count alongside color. */
+.flavor-card {
+  overflow: hidden;
   border: 1px solid
-    color-mix(in srgb, var(--flavor-color, var(--color-border)) 45%, var(--color-border));
+    color-mix(in srgb, var(--flavor-color, var(--color-border)) 42%, var(--color-border));
   border-radius: var(--radius-element, 10px);
   background: color-mix(
     in srgb,
-    var(--flavor-color, var(--color-background-surface)) 12%,
+    var(--flavor-color, var(--color-background-surface)) 10%,
     var(--color-background-surface)
   );
 }
 
-.flavor-section summary {
+.flavor-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2, 0.5rem);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--spacing-2, 0.5rem) var(--spacing-3, 0.75rem);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.flavor-card__name {
+  flex: 1;
+  min-width: 0;
+}
+
+.flavor-card__header [data-type="supporting"] {
+  flex: none;
+  white-space: nowrap;
+}
+
+.flavor-card__header::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--color-text-secondary);
+  font-weight: 800;
+}
+
+.flavor-card__header[aria-expanded="true"]::after {
+  content: "−";
+}
+
+.flavor-card__dot {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--flavor-color, var(--color-border));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.flavor-card__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2, 0.5rem);
+  padding: 0 var(--spacing-3, 0.75rem) var(--spacing-3, 0.75rem);
+}
+
+.flavor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1, 0.25rem);
+  min-height: 40px;
+  padding: var(--spacing-1, 0.25rem) var(--spacing-3, 0.75rem);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background-surface);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.flavor-chip:has(input:checked) {
+  border-color: var(--flavor-color, var(--color-border));
+  background: color-mix(
+    in srgb,
+    var(--flavor-color, var(--color-background-surface)) 18%,
+    var(--color-background-surface)
+  );
+  font-weight: 700;
+}
+
+.flavor-chip input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--flavor-color, var(--color-accent));
+}
+
+.flavor-chip--static {
+  cursor: default;
+  font-weight: 600;
+}
+
+.flavor-chip--selected {
+  border-color: color-mix(
+    in srgb,
+    var(--flavor-color, var(--color-border)) 55%,
+    var(--color-border)
+  );
+  background: color-mix(
+    in srgb,
+    var(--flavor-color, var(--color-background-surface)) 14%,
+    var(--color-background-surface)
+  );
+  cursor: default;
+}
+
+.flavor-chip__dot {
+  flex: 0 0 auto;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--flavor-color, var(--color-border));
+}
+
+.flavor-chip__remove {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.flavor-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2, 0.5rem);
+}
+
+.flavor-clear {
+  min-height: 44px;
+  padding: var(--spacing-1, 0.25rem) 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.flavor-clear:disabled {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .flavor-chip {
+    min-height: 44px;
+  }
+
+  .flavor-card__header {
+    min-height: 56px;
+  }
 }
 
 .num {
@@ -145,6 +295,10 @@ details > summary {
   --brew-bottom-nav-height: 68px;
 }
 
+.mobile-nav-spacer {
+  display: none;
+}
+
 .bottom-nav {
   display: none;
 }
@@ -189,8 +343,13 @@ details > summary {
     font-weight: 700;
   }
 
-  .astryx-layout-content {
-    padding-bottom: calc(
+  /* Reserve tab-bar space at the end of the scrolling content. Padding or
+     pseudo-element spacers on the fixed-height layout content do not extend
+     its scrollable overflow (measured at 390px), so App renders a real
+     spacer element as the last child of the content box. */
+  .mobile-nav-spacer {
+    display: block;
+    height: calc(
       var(--brew-bottom-nav-height) + env(safe-area-inset-bottom, 0px)
     );
   }

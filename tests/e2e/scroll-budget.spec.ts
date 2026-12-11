@@ -18,10 +18,14 @@ test("reports scroll height per route against the 1.5 viewport budget", async ({
     await page.waitForTimeout(400);
     const { height, viewport, heading } = await page.evaluate(() => {
       // AppShell fills the viewport; the content region is the scrolling box.
+      // The mobile nav spacer is shell chrome (tab-bar clearance), not
+      // content, so it is excluded from the budget.
       const region = document.querySelector(".astryx-layout-content");
+      const spacer = document.querySelector(".mobile-nav-spacer");
+      const spacerHeight = spacer ? spacer.getBoundingClientRect().height : 0;
       return {
         height: region
-          ? region.scrollHeight
+          ? region.scrollHeight - spacerHeight
           : document.documentElement.scrollHeight,
         viewport: region ? region.clientHeight : window.innerHeight,
         heading: document.querySelector("h1")?.textContent ?? "(no h1)",

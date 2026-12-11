@@ -36,6 +36,22 @@ test.describe("navigation shell by width", () => {
     await expect(page.getByText(/마감 시각에서 현재 시각을 뺀/)).toHaveCount(0);
   });
 
+  test("390px form submit clears the bottom tab bar at max scroll", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/beans/new");
+    await page.getByLabel("이름").fill("가드 원두");
+    const save = page.getByRole("button", { name: "저장" });
+    await save.evaluate((el) => {
+      const scroller = document.querySelector(".astryx-layout-content");
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      el.scrollIntoView({ block: "center" });
+    });
+    await save.click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("가드 원두");
+  });
+
   test("1280px shows side nav and no bottom tabs", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");

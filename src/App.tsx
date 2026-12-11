@@ -103,6 +103,7 @@ export default function App() {
                 />
               ))}
             </Routes>
+            <div className="mobile-nav-spacer" aria-hidden="true" />
           </Layout>
           <BottomNav />
         </AppShell>
