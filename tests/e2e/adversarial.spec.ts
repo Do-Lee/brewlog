@@ -470,3 +470,63 @@ test("heading order has no level jumps on key routes", async ({ page }) => {
     expect(jumps, `${route}: ${jumps.join(",")}`).toEqual([]);
   }
 });
+
+test("deleting a referenced water brand leaves logs readable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    // @ts-expect-error dev-server module URL (runtime import in page)
+    const repos = await import("/src/data/repositories.ts");
+    // @ts-expect-error dev-server module URL (runtime import in page)
+    const entity = await import("/src/models/entity.ts");
+    const now = new Date().toISOString();
+    const brand = await repos.waterBrandsRepo.save({
+      ...entity.newSyncFields(undefined, "guest", now),
+      name: "삭제될 물 브랜드",
+      tdsPpm: 120,
+      notes: null,
+    });
+    await repos.logsRepo.save({
+      ...entity.newSyncFields(undefined, "guest", now),
+      recipeId: null,
+      beanId: null,
+      brewedAt: now,
+      brewMethod: "v60",
+      doseG: 20,
+      waterG: 300,
+      actualCupMl: 420,
+      waterTempC: 94,
+      grinderId: null,
+      grindSetting: null,
+      grindUnit: null,
+      waterBrandId: brand.id,
+      brewTimeS: 180,
+      tds: null,
+      extractionYield: null,
+      rating: null,
+      notes: null,
+      plannedSnapshot: null,
+      snapshotVersion: 1,
+      parentLogId: null,
+      changedVariable: null,
+      changedValue: null,
+      changeNote: null,
+      isIced: false,
+      iceG: null,
+      plannedTargetCupMl: null,
+      inheritSnapshot: null,
+    });
+  });
+
+  await page.goto("/settings/water-brands");
+  await page.getByRole("button", { name: "삭제" }).first().click();
+  await page.getByRole("button", { name: "정말 삭제" }).click();
+  await expect(page.getByText("삭제될 물 브랜드")).toHaveCount(0);
+
+  await page.goto("/logs");
+  await page.locator('a[href^="/logs/"]').first().click();
+  const text = await page.locator("body").innerText();
+  expect(text).not.toContain("undefined");
+  expect(text).not.toContain("NaN");
+});
