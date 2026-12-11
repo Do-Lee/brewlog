@@ -181,3 +181,21 @@ test("volume: 25 beans and 40 logs render and summarize", async ({ page }) => {
   await page.goto("/stats");
   await expect(page.getByText(/기록 40개/)).toBeVisible();
 });
+
+test("water brand TDS assault never stores NaN or negative", async ({ page }) => {
+  await page.goto("/settings/water-brands");
+  await page.getByLabel(/이름/).fill("공격 테스트 물");
+  await page.getByLabel(/TDS/).fill("abc");
+  await page.getByRole("button", { name: "브랜드 추가" }).click();
+  await expect(page.getByText("공격 테스트 물")).toBeVisible();
+  expect(await page.locator("body").innerText()).not.toContain("NaN");
+
+  // Negative TDS is treated as not entered on edit-save too.
+  await page.getByRole("button", { name: "편집" }).first().click();
+  await page.getByLabel(/TDS/).fill("-50");
+  await page.getByRole("button", { name: "수정 저장" }).click();
+  await expect(page.getByText("공격 테스트 물")).toBeVisible();
+  const text = await page.locator("body").innerText();
+  expect(text).not.toContain("NaN");
+  expect(text).not.toContain("-50");
+});

@@ -355,7 +355,12 @@ export function WaterBrandsScreen() {
     await waterBrandsRepo.save({
       ...(existing ?? newSyncFields(undefined, "guest", now)),
       name: form.name.trim(),
-      tdsPpm: form.tds ? Number(form.tds) : null,
+      tdsPpm: (() => {
+        const parsed = Number(form.tds);
+        return form.tds && Number.isFinite(parsed) && parsed > 0
+          ? parsed
+          : null;
+      })(),
       notes: form.notes || null,
     });
     setForm({ name: "", tds: "", notes: "" });
