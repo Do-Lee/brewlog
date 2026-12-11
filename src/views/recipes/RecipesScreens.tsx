@@ -6,6 +6,7 @@ import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { Layout } from "@astryxdesign/core/Layout";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -64,8 +65,12 @@ export function RecipesListScreen() {
   });
 
   return (
-    <VStack gap={3}>
-      <Heading level={1}>레시피</Heading>
+    <Layout
+      contentWidth={640}
+      padding={2}
+      header={<Heading level={1}>레시피</Heading>}
+      content={
+        <VStack gap={3}>
       <Button
         label="레시피 만들기"
         variant="primary"
@@ -110,7 +115,9 @@ export function RecipesListScreen() {
           ))}
         </List>
       ) : null}
-    </VStack>
+        </VStack>
+      }
+    />
   );
 }
 
