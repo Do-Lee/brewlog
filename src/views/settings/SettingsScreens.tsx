@@ -3,6 +3,7 @@ import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Field } from "@astryxdesign/core/Field";
 import { Banner } from "@astryxdesign/core/Banner";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
@@ -230,7 +231,11 @@ export function DataManagementScreen() {
       <Button label="JSON으로 내보내기" onClick={handleExport} />
       {message ? <Text type="supporting">{message}</Text> : null}
 
-      <ImportPanel onImported={() => setRefreshKey((key) => key + 1)} />
+      <ImportPanel
+        onImported={() => setRefreshKey((key) => key + 1)}
+        message={message}
+        setMessage={setMessage}
+      />
 
       <Heading level={2}>위험 구역</Heading>
       <Button
@@ -242,12 +247,19 @@ export function DataManagementScreen() {
   );
 }
 
-function ImportPanel({ onImported }: { onImported: () => void }) {
+function ImportPanel({
+  onImported,
+  message,
+  setMessage,
+}: {
+  onImported: () => void;
+  message: string | null;
+  setMessage: (value: string | null) => void;
+}) {
   const [payload, setPayload] = useState<BackupPayload | null>(null);
   const [counts, setCounts] = useState<Record<string, ImportCounts> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
 
   const targets = {
     beans: restoreTarget(beansRepo),
@@ -318,14 +330,11 @@ function ImportPanel({ onImported }: { onImported: () => void }) {
       ) : null}
       {payload ? (
         <>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(event) => setConfirmed(event.target.checked)}
-            />
-            덮어쓰기를 이해했어요
-          </label>
+          <CheckboxInput
+            label="덮어쓰기를 이해했어요"
+            value={confirmed}
+            onChange={(checked) => setConfirmed(checked)}
+          />
           <Button
             label="가져오기"
             variant="primary"

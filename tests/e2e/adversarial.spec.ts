@@ -116,7 +116,9 @@ test("volume: 25 beans and 40 logs render and summarize", async ({ page }) => {
   await page.goto("/");
   // Seed through the app's own repositories (dev-server module imports).
   await page.evaluate(async () => {
+    // @ts-expect-error dev-server module URL (runtime import in page)
     const repos = await import("/src/data/repositories.ts");
+    // @ts-expect-error dev-server module URL (runtime import in page)
     const entity = await import("/src/models/entity.ts");
     const now = new Date().toISOString();
     for (let i = 0; i < 25; i++) {
@@ -198,4 +200,67 @@ test("water brand TDS assault never stores NaN or negative", async ({ page }) =>
   const text = await page.locator("body").innerText();
   expect(text).not.toContain("NaN");
   expect(text).not.toContain("-50");
+});
+
+test("import assault: corrupt, future-version and huge files fail safely", async ({
+  page,
+}) => {
+  await createBean(page, "가져오기 기준 원두");
+  await page.goto("/settings/data");
+
+  const file = page.locator("#import-file");
+  await file.setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{not json"),
+  });
+  await expect(page.getByText("JSON을 읽을 수 없어요.")).toBeVisible();
+
+  await file.setInputFiles({
+    name: "future.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ schemaVersion: 999, tables: {} })),
+  });
+  await expect(page.getByText(/지원하지 않는 버전이에요/)).toBeVisible();
+
+  await file.setInputFiles({
+    name: "huge.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("a".repeat(2_000_000)),
+  });
+  await expect(page.getByText("JSON을 읽을 수 없어요.")).toBeVisible();
+
+  // Existing data untouched by every failed import.
+  await page.goto("/beans");
+  await expect(page.getByText("가져오기 기준 원두")).toBeVisible();
+});
+
+test("import happy path: valid backup previews and applies once", async ({
+  page,
+}) => {
+  await createBean(page, "가져오기 왕복 원두");
+  const payload = await page.evaluate(async () => {
+    // @ts-expect-error dev-server module URL (runtime import in page)
+    const repos = await import("/src/data/repositories.ts");
+    const beans = await repos.beansRepo.list();
+    return JSON.stringify({
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      tables: { beans },
+    });
+  });
+
+  await page.goto("/settings/data");
+  await page.locator("#import-file").setInputFiles({
+    name: "backup.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(payload),
+  });
+  await expect(page.getByText(/추가 0 · 갱신 1 · 충돌 0/)).toBeVisible();
+  await page.getByLabel("덮어쓰기를 이해했어요").check();
+  await page.getByRole("button", { name: "가져오기" }).click();
+  await expect(page.getByText(/1개를 가져왔어요/)).toBeVisible();
+
+  await page.goto("/beans");
+  await expect(page.getByText("가져오기 왕복 원두")).toBeVisible();
 });
