@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - 동기화 충돌</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>동기화 충돌</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul><li><a href="#sync-conflict">동기화 충돌 해결</a></li></ul>
+</nav>
+
+<article id="sync-conflict" aria-labelledby="sync-conflict-title">
+  <header>
+    <h2 id="sync-conflict-title">동기화 충돌 해결</h2>
+    <dl>
+      <dt>진입</dt><dd>동기화 중 충돌 발생 · Settings 동기화 섹션</dd>
+      <dt>유형</dt><dd>모달 / 전체 화면</dd>
+      <dt>Dominant job</dt><dd>어떤 기록을 남길지 사용자가 이해하고 결정한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-12, SR-7</dd>
+    </dl>
+  </header>
+
+  <section aria-labelledby="sync-conflict-structure">
+    <h3 id="sync-conflict-structure">구조</h3>
+    <p>헤더: "충돌 2건" · <button type="button">모두 서버로</button> (일괄 선택은 명시적 확인 후)</p>
+    <ol>
+      <li>
+        <fieldset>
+          <legend>원두 "에티오피아 구지"</legend>
+          <table>
+            <caption>이 기기 vs 서버</caption>
+            <thead><tr><th>항목</th><th>이 기기 (로컬)</th><th>서버</th></tr></thead>
+            <tbody>
+              <tr><th>이름</th><td>에티오피아 구지</td><td>구지 워시드</td></tr>
+              <tr><th>수정 시각</th><td>12:04</td><td>12:06</td></tr>
+            </tbody>
+          </table>
+          <p><label><input type="radio" name="conflict-1" value="local"> 이 기기 값 유지</label>
+             <label><input type="radio" name="conflict-1" value="server" checked> 서버 값 유지</label>
+             <label><input type="radio" name="conflict-1" value="both"> 둘 다 남기기 (복사본 생성)</label></p>
+        </fieldset>
+      </li>
+      <li>
+        <fieldset>
+          <legend>레시피 "Hoffmann V60"</legend>
+          <p>로컬: 수온 92°C · 서버: 수온 100°C · 둘 다 같은 단계 수</p>
+          <p><label><input type="radio" name="conflict-2"> 이 기기 값 유지</label>
+             <label><input type="radio" name="conflict-2"> 서버 값 유지</label>
+             <label><input type="radio" name="conflict-2"> 둘 다 남기기</label></p>
+        </fieldset>
+      </li>
+    </ol>
+    <p><button type="button">선택 적용</button> <button type="button">나중에</button></p>
+    <p>참고: 로그·테이스팅 같은 추가 전용 기록은 충돌 없이 자동 병합된다.</p>
+  </section>
+
+  <section aria-labelledby="sync-conflict-states">
+    <h3 id="sync-conflict-states">상태</h3>
+    <details><summary>충돌 없음</summary><p>"해결할 충돌이 없어요" + Settings로 돌아가기.</p></details>
+    <details><summary>적용 중</summary><p>진행 문구 + 버튼 비활성. 실패 시 어떤 항목이 남았는지 표시.</p></details>
+    <details><summary>오프라인</summary><p>"연결되면 적용할 수 있어요". 선택은 이 기기에 보존.</p></details>
+    <details><summary>적용 완료</summary><p>결과 요약(남긴 항목/복사본) + 동기화 상태 갱신.</p></details>
+  </section>
+
+  <section aria-labelledby="sync-conflict-notes">
+    <h3 id="sync-conflict-notes">메모</h3>
+    <ul>
+      <li>충돌은 자동으로 덮어쓰지 않는다. 기본 선택은 데이터 손실이 없는 쪽(둘 다 남기기 또는 서버 유지)으로 두되, 어떤 값이 사라지는지 문구로 명시한다.</li>
+      <li>일괄 적용은 되돌릴 수 없다는 경고와 확인을 거친다.</li>
+    </ul>
+  </section>
+</article>
+</body>
+</html>

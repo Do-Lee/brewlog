@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Home</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Home</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul><li><a href="#home">Home</a></li></ul>
+</nav>
+
+<article id="home" aria-labelledby="home-title">
+  <header>
+    <h2 id="home-title">Home</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/</code></dd>
+      <dt>유형</dt><dd>라우트 (탭)</dd>
+      <dt>Dominant job</dt><dd>지금 무엇을 하면 다음 브루가 좋아지는지 알려준다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-1, FR-8, DR-10</dd>
+    </dl>
+  </header>
+
+  <section aria-labelledby="home-structure">
+    <h3 id="home-structure">구조</h3>
+    <p><strong>앱 헤더 (모든 화면 공통)</strong></p>
+    <ul>
+      <li>브랜드명 · 동기화 상태(동기화됨 / 대기 중 N / 오프라인 / 충돌 N) · <a href="settings.html#settings">Settings</a></li>
+    </ul>
+    <p><strong>본문 우선순위</strong></p>
+    <ol>
+      <li>다음 브루 안내 1개: 한 줄 해석 + 주요 행동 <button type="button">브루 기록 시작</button> → <a href="logs.html#quick-log">Quick Log</a>. 보조 링크 "레시피 고르기" → <a href="recipes.html#recipes-list">Recipes</a>.</li>
+      <li>최근 기록 3개: 행 목록(레시피 · 원두 · 날짜 · 평점). "전체 보기" → <a href="logs.html#logs-list">Logs</a>.</li>
+      <li>낮은 무게의 Stats 경로: "전체 통계 보기" → <a href="stats.html#stats">Stats</a>.</li>
+    </ol>
+    <p><strong>하단 내비게이션</strong>: Home · Beans · Recipes · Logs · Equipment</p>
+  </section>
+
+  <section aria-labelledby="home-states">
+    <h3 id="home-states">상태</h3>
+    <details>
+      <summary>Empty (기록 0개)</summary>
+      <p>온보딩 레시피 6종 중 하나로 시작하는 안내 + "기본 레시피 보기" CTA 1개. 대시보드 카드 금지.</p>
+    </details>
+    <details>
+      <summary>Loading</summary>
+      <p>주요 행동은 유지하고 짧은 상태 문구만 보여준다.</p>
+    </details>
+    <details>
+      <summary>Offline</summary>
+      <p>"오프라인 · 대기 중 N개" 표시. 기록과 타이머는 계속 가능하다.</p>
+    </details>
+    <details>
+      <summary>Error</summary>
+      <p>원인 1줄 + <button type="button">다시 시도</button>. 로컬 데이터는 그대로 사용 가능하다고 말한다.</p>
+    </details>
+  </section>
+
+  <section aria-labelledby="home-notes">
+    <h3 id="home-notes">메모</h3>
+    <ul>
+      <li>KPI wall·다중 카드 금지. 첫 뷰포트는 행동 1개 + 상태 요약.</li>
+      <li>넓은 화면에서도 end panel로 해석형 보조 정보만 보탠다.</li>
+    </ul>
+  </section>
+</article>
+</body>
+</html>

@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171310">
+<title>BrewLog 프로토타입 v3</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <a class="brand" href="#home">BrewLog</a>
+    <span class="sync-pill" data-state="ok" aria-live="polite">동기화됨</span>
+    <a class="icon-btn" href="#settings" aria-label="설정">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </a>
+  </header>
+
+  <main class="content" id="main">
+
+    <!-- ============ HOME ============ -->
+    <section class="screen" id="screen-home" data-title="홈" aria-labelledby="home-title">
+      <h1 id="home-title" tabindex="-1">홈</h1>
+      <p class="muted small">2026년 12월 10일 목요일</p>
+
+      <section class="card card--accent" aria-labelledby="next-brew-title">
+        <p class="eyebrow">다음 브루</p>
+        <h2 id="next-brew-title">DAK White Honey · V60</h2>
+        <p>지난 기록보다 분쇄를 2클릭 곱게. 산미가 부드러워졌어요.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#quick-log">브루 기록</a>
+          <a class="btn" href="#recipes-list">레시피 고르기</a>
+        </div>
+      </section>
+
+      <h2>최근 기록</h2>
+      <ul class="rows">
+        <li>
+          <a class="row" href="#log-detail">
+            <span class="row-main"><span class="row-title">Hoffmann V60</span><span class="row-sub">DAK White Honey · 어제</span></span>
+            <span class="row-meta">평점 4</span>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="#log-detail">
+            <span class="row-main"><span class="row-title">4:6 Kasuya</span><span class="row-sub">평창수 · 12월 8일</span></span>
+            <span class="row-meta">평점 3</span>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="#log-detail">
+            <span class="row-main"><span class="row-title">아이스 V60</span><span class="row-sub">삼다수 · 12월 6일</span></span>
+            <span class="row-meta">평점 5</span>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+      </ul>
+      <p><a href="#stats">전체 통계 보기</a></p>
+    </section>
+
+    <!-- ============ BEANS LIST ============ -->
+    <section class="screen" id="screen-beans-list" data-title="원두" aria-labelledby="beans-title" hidden>
+      <h1 id="beans-title" tabindex="-1">원두</h1>
+      <div class="inline">
+        <label class="sr-only" for="bean-search">원두 검색</label>
+        <input id="bean-search" class="input" type="search" placeholder="원두 검색">
+        <a class="btn btn--primary" href="#bean-form">추가</a>
+      </div>
+
+      <div class="segmented" role="group" aria-label="원두 상태 필터">
+        <button type="button" aria-pressed="true">전체</button>
+        <button type="button" aria-pressed="false">활성</button>
+        <button type="button" aria-pressed="false">종료</button>
+        <button type="button" aria-pressed="false">보관</button>
+      </div>
+
+      <ul class="rows">
+        <li>
+          <a class="row" href="#bean-detail">
+            <span class="row-main"><span class="row-title">DAK White Honey</span><span class="row-sub">DAK · 로스팅 12일 경과 · 활성</span></span>
+            <span class="row-meta">대표</span>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="#bean-detail">
+            <span class="row-main"><span class="row-title">에티오피아 구지</span><span class="row-sub">프릳츠 · 로스팅 5일 경과 · 활성</span></span>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+        <li>
+          <a class="row" href="#bean-detail">
+            <span class="row-main"><span class="row-title">콜롬비아 핑크 버번</span><span class="row-sub">센터커피 · 종료</span></span>
+            <span class="row-chevron" aria-hidden="true">›</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ BEAN DETAIL ============ -->
+    <section class="screen" id="screen-bean-detail" data-title="원두 상세" aria-labelledby="bean-detail-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#beans-list">← 원두 목록</a>
+      <h1 id="bean-detail-title" tabindex="-1">DAK White Honey</h1>
+      <p class="muted">DAK Coffee Roasters · 콜롬비아 · 허니 · 라이트</p>
+
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">로스팅일</span><span class="metric-value">11/28 <small>12일 경과</small></span></div>
+        <div class="metric"><span class="metric-label">개봉일</span><span class="metric-value">12/02</span></div>
+        <div class="metric"><span class="metric-label">상태</span><span class="metric-value">활성</span></div>
+      </div>
+
+      <h2>향미</h2>
+      <h3 class="small muted">로스터 표기 (읽기 전용)</h3>
+      <div class="chip-row">
+        <span class="chip chip--static">과일 · 복숭아</span>
+        <span class="chip chip--static">꽃 · 자스민</span>
+      </div>
+      <h3 class="small muted">내 평가</h3>
+      <div class="chip-row">
+        <span class="chip chip--static">단맛 · 카라멜</span>
+        <span class="chip chip--static">과일 · 레몬</span>
+        <a class="chip" href="#bean-form">편집</a>
+      </div>
+
+      <h2>최근 기록</h2>
+      <ul class="rows">
+        <li><a class="row" href="#log-detail"><span class="row-main"><span class="row-title">Hoffmann V60</span><span class="row-sub">어제 · 평점 4</span></span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#log-detail"><span class="row-main"><span class="row-title">4:6 Kasuya</span><span class="row-sub">12월 8일 · 평점 3</span></span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+      </ul>
+
+      <div class="btn-row">
+        <a class="btn" href="#bean-form">편집</a>
+        <button class="btn" type="button">보관</button>
+        <button class="btn btn--danger" type="button">삭제</button>
+      </div>
+      <p class="small muted">삭제하면 되돌릴 수 없어요. 연결된 기록은 남지만 원두 정보는 사라져요.</p>
+    </section>
+
+    <!-- ============ BEAN FORM ============ -->
+    <section class="screen" id="screen-bean-form" data-title="원두 편집" aria-labelledby="bean-form-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#bean-detail">← 원두 상세</a>
+      <h1 id="bean-form-title" tabindex="-1">원두 편집</h1>
+
+      <form>
+        <fieldset>
+          <legend>기본 정보</legend>
+          <div class="field"><label for="bf-name">이름 *</label><input id="bf-name" class="input" value="DAK White Honey" required></div>
+          <div class="field-row">
+            <div class="field"><label for="bf-roaster">로스터</label><input id="bf-roaster" class="input" value="DAK"></div>
+            <div class="field"><label for="bf-origin">원산지</label><input id="bf-origin" class="input" value="콜롬비아"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="bf-process">프로세스</label><select id="bf-process" class="input"><option>Washed</option><option selected>Honey</option><option>Natural</option><option>Anaerobic</option></select></div>
+            <div class="field"><label for="bf-roast">로스팅 레벨</label><select id="bf-roast" class="input"><option>매우 라이트</option><option selected>라이트</option><option>미디엄 라이트</option><option>미디엄</option><option>다크</option></select></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="bf-roastdate">로스팅일</label><input id="bf-roastdate" class="input" type="date" value="2026-11-28"></div>
+            <div class="field"><label for="bf-opened">개봉일</label><input id="bf-opened" class="input" type="date" value="2026-12-02"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="bf-weight">봉지 용량 (g)</label><input id="bf-weight" class="input" type="number" inputmode="decimal" value="200"></div>
+            <div class="field"><label for="bf-status">상태</label><select id="bf-status" class="input"><option selected>활성</option><option>종료</option><option>보관</option></select></div>
+          </div>
+          <label class="check"><input type="checkbox" checked> 대표 원두로 지정</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>향미 노트</legend>
+          <h3 class="small muted">로스터 표기</h3>
+          <div class="chip-row">
+            <span class="chip chip--selected">과일 · 복숭아</span>
+            <span class="chip chip--selected">꽃 · 자스민</span>
+            <button class="chip" type="button">+ 추가</button>
+          </div>
+          <h3 class="small muted">내 평가</h3>
+          <div class="chip-row">
+            <span class="chip chip--selected">단맛 · 카라멜</span>
+            <span class="chip chip--selected">과일 · 레몬</span>
+            <button class="chip" type="button">+ 추가</button>
+          </div>
+          <p class="small muted">두 출처는 별도로 저장되고 한 목록에 섞이지 않아요.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>메모</legend>
+          <div class="field"><label for="bf-notes">메모</label><textarea id="bf-notes" class="input" rows="3">복숭아 향이 강함. 12/4 첫 브루 좋았음.</textarea></div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">저장</button>
+          <a class="btn" href="#bean-detail">취소</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ RECIPES LIST ============ -->
+    <section class="screen" id="screen-recipes-list" data-title="레시피" aria-labelledby="recipes-title" hidden>
+      <h1 id="recipes-title" tabindex="-1">레시피</h1>
+      <div class="inline">
+        <label class="sr-only" for="recipe-search">레시피 검색</label>
+        <input id="recipe-search" class="input" type="search" placeholder="레시피 검색">
+        <a class="btn btn--primary" href="#recipe-form">만들기</a>
+      </div>
+
+      <h2>온보딩 레시피</h2>
+      <p class="muted small">실제 바리스타 V60 레시피 6종 · 출처 표기 · 편집 가능한 사본</p>
+      <ul class="rows">
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">Hoffmann V60</span><span class="row-sub">핫 · 30g / 500g · James Hoffmann</span></span><span class="row-meta">1:16.7</span></a></li>
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">4:6 Kasuya</span><span class="row-sub">핫 · 20g / 300g · Tetsu Kasuya</span></span><span class="row-meta">1:15</span></a></li>
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">Hedrick 더블 블룸</span><span class="row-sub">핫 · 15g / 225g · Lance Hedrick</span></span><span class="row-meta">1:15</span></a></li>
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">Hoffmann 아이스 V60</span><span class="row-sub">아이스 · 25g / 뜨거운 물 250g + 얼음 165g · James Hoffmann</span></span><span class="row-meta">2:45</span></a></li>
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">Counter Culture 플래시 브루</span><span class="row-sub">아이스 · 30g / 335g + 얼음 165g · Counter Culture</span></span><span class="row-meta">약 3:00</span></a></li>
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">클래식 아이스 푸어오버</span><span class="row-sub">아이스 · 20g / 180g + 얼음 120g · 일반 기법</span></span><span class="row-meta">1:15</span></a></li>
+      </ul>
+
+      <h2>내 레시피</h2>
+      <ul class="rows">
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">주말 모닝컵</span><span class="row-sub">핫 · 18g / 300g · 최근 수정 12/07</span></span><span class="row-meta">1:16.7</span></a></li>
+        <li><a class="row" href="#recipe-detail"><span class="row-main"><span class="row-title">아이스 플래시 1인</span><span class="row-sub">아이스 · 15g / 225g · 최근 수정 11/30</span></span><span class="row-meta">1:15</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ============ RECIPE DETAIL ============ -->
+    <section class="screen" id="screen-recipe-detail" data-title="레시피 상세" aria-labelledby="recipe-detail-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#recipes-list">← 레시피</a>
+      <h1 id="recipe-detail-title" tabindex="-1">Hoffmann V60</h1>
+      <p class="muted">V60 · 핫 · James Hoffmann · <a href="#">원문</a></p>
+
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">원두</span><span class="metric-value">30 g</span></div>
+        <div class="metric"><span class="metric-label">물</span><span class="metric-value">500 g</span></div>
+        <div class="metric"><span class="metric-label">비율</span><span class="metric-value">1:16.7</span></div>
+        <div class="metric"><span class="metric-label">수온</span><span class="metric-value">100°C</span></div>
+      </div>
+      <p class="small muted">분쇄 22 clicks · 물 평창수 · 바이패스 없음</p>
+
+      <h2>단계</h2>
+      <ol class="steps">
+        <li><strong>블룸</strong>60g까지, 45초. 스월로 고르게 적신다.</li>
+        <li><strong>1차 푸어</strong>1:15까지 300g. 중앙에서 바깥으로.</li>
+        <li><strong>2차 푸어</strong>1:45까지 500g.</li>
+        <li><strong>마무리</strong>스터 1회씩, 스월 후 드로다운. 약 3:30 완료.</li>
+      </ol>
+
+      <div class="btn-row">
+        <a class="btn btn--primary" href="#timer">타이머 시작</a>
+        <a class="btn" href="#quick-log">이 레시피로 기록</a>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--ghost" href="#recipe-form">편집</a>
+        <button class="btn btn--ghost" type="button">삭제</button>
+      </div>
+    </section>
+
+    <!-- ============ RECIPE FORM ============ -->
+    <section class="screen" id="screen-recipe-form" data-title="레시피 편집" aria-labelledby="recipe-form-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#recipe-detail">← 레시피 상세</a>
+      <h1 id="recipe-form-title" tabindex="-1">레시피 편집</h1>
+
+      <form>
+        <fieldset>
+          <legend>기본 정보</legend>
+          <div class="field"><label for="rf-name">이름 *</label><input id="rf-name" class="input" value="Hoffmann V60" required></div>
+          <div class="field"><label for="rf-method">브루 방식</label><select id="rf-method" class="input"><option selected>V60</option><option>Kalita</option><option>Chemex</option><option>Switch</option><option>AeroPress</option></select></div>
+          <div class="segmented" role="group" aria-label="핫 또는 아이스">
+            <button type="button" aria-pressed="true">핫</button>
+            <button type="button" aria-pressed="false">아이스</button>
+          </div>
+          <div class="field" style="margin-top: 0.75rem"><label for="rf-ice">얼음 (g, 아이스일 때)</label><input id="rf-ice" class="input" type="number" inputmode="decimal" min="0"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>파라미터</legend>
+          <div class="field-row">
+            <div class="field"><label for="rf-dose">원두 (g) *</label><input id="rf-dose" class="input" type="number" inputmode="decimal" value="30" required></div>
+            <div class="field"><label for="rf-water">총 물 (g) *</label><input id="rf-water" class="input" type="number" inputmode="decimal" value="500" required></div>
+          </div>
+          <p class="small muted">비율 <span class="num">1:16.7</span> (자동 계산) · 아이스면 뜨거운 물 = 총량 − 얼음</p>
+          <div class="field-row">
+            <div class="field"><label for="rf-cup">목표 컵 (ml)</label><input id="rf-cup" class="input" type="number" inputmode="decimal" value="450"></div>
+            <div class="field"><label for="rf-temp">수온 (°C)</label><input id="rf-temp" class="input" type="number" inputmode="decimal" value="100"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="rf-grind">분쇄 세팅</label><input id="rf-grind" class="input" value="22 clicks"></div>
+            <div class="field"><label for="rf-grinder">그라인더</label><select id="rf-grinder" class="input"><option>Comandante C40</option><option>1Zpresso K-Ultra</option></select></div>
+          </div>
+          <div class="field"><label for="rf-water-brand">물 브랜드</label><select id="rf-water-brand" class="input"><option>평창수</option><option>삼다수</option><option>증류수 + 미네랄</option></select></div>
+          <div class="field"><label for="rf-bypass">바이패스 (g)</label><input id="rf-bypass" class="input" type="number" inputmode="decimal" min="0" value="0"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>단계</legend>
+          <ol class="steps">
+            <li>
+              <strong>1단계 · 블룸</strong>
+              <div class="field-row">
+                <div class="field"><label for="rs1-water">누적 물량 (g)</label><input id="rs1-water" class="input" type="number" inputmode="decimal" value="60"></div>
+                <div class="field"><label for="rs1-time">시간 (초)</label><input id="rs1-time" class="input" type="number" inputmode="numeric" value="45"></div>
+              </div>
+              <button class="btn btn--sm" type="button">단계 삭제</button>
+            </li>
+            <li>
+              <strong>2단계 · 1차 푸어</strong>
+              <div class="field-row">
+                <div class="field"><label for="rs2-water">누적 물량 (g)</label><input id="rs2-water" class="input" type="number" inputmode="decimal" value="300"></div>
+                <div class="field"><label for="rs2-time">시간 (초)</label><input id="rs2-time" class="input" type="number" inputmode="numeric" value="75"></div>
+              </div>
+              <button class="btn btn--sm" type="button">단계 삭제</button>
+            </li>
+            <li>
+              <strong>3단계 · 2차 푸어</strong>
+              <div class="field-row">
+                <div class="field"><label for="rs3-water">누적 물량 (g)</label><input id="rs3-water" class="input" type="number" inputmode="decimal" value="500"></div>
+                <div class="field"><label for="rs3-time">시간 (초)</label><input id="rs3-time" class="input" type="number" inputmode="numeric" value="105"></div>
+              </div>
+              <button class="btn btn--sm" type="button">단계 삭제</button>
+            </li>
+          </ol>
+          <button class="btn btn--sm" type="button">+ 단계 추가</button>
+        </fieldset>
+
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">저장</button>
+          <a class="btn" href="#recipe-detail">취소</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ LOGS LIST ============ -->
+    <section class="screen" id="screen-logs-list" data-title="기록" aria-labelledby="logs-title" hidden>
+      <h1 id="logs-title" tabindex="-1">기록</h1>
+      <div class="inline">
+        <label class="sr-only" for="log-search">기록 검색</label>
+        <input id="log-search" class="input" type="search" placeholder="기록 검색">
+        <a class="btn btn--primary" href="#quick-log">새 기록</a>
+      </div>
+
+      <div class="segmented" role="group" aria-label="기록 필터">
+        <button type="button" aria-pressed="true">전체</button>
+        <button type="button" aria-pressed="false">이번 주</button>
+        <button type="button" aria-pressed="false">핫</button>
+        <button type="button" aria-pressed="false">아이스</button>
+      </div>
+
+      <div class="card card--flat">
+        <div class="card-head"><h3>두 기록 비교</h3><span class="small">2개 이상 선택</span></div>
+        <p class="small muted">비교는 저장하지 않고 조회 결과로만 만들어요.</p>
+        <a class="btn btn--sm" href="#comparison">Comparison 열기</a>
+      </div>
+
+      <ul class="rows">
+        <li><a class="row" href="#log-detail"><span class="row-main"><span class="row-title">Hoffmann V60</span><span class="row-sub">어제 · DAK White Honey · 평점 4</span></span><span class="row-meta">분쇄</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#log-detail"><span class="row-main"><span class="row-title">4:6 Kasuya</span><span class="row-sub">12/08 · 에티오피아 구지 · 평점 3</span></span><span class="row-meta">수온</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#log-detail"><span class="row-main"><span class="row-title">아이스 V60</span><span class="row-sub">12/06 · DAK White Honey · 평점 5</span></span><span class="row-meta">변경 없음</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#log-detail"><span class="row-main"><span class="row-title">주말 모닝컵</span><span class="row-sub">12/04 · 콜롬비아 핑크 버번 · 평점 4</span></span><span class="row-meta">비율</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ============ QUICK LOG ============ -->
+    <section class="screen" id="screen-quick-log" data-title="빠른 기록" aria-labelledby="quick-log-title" hidden>
+      <h1 id="quick-log-title" tabindex="-1">빠른 기록</h1>
+
+      <form>
+        <fieldset>
+          <legend>빠른 기록 (필수 최소)</legend>
+          <div class="field"><label for="ql-bean">원두 *</label><select id="ql-bean" class="input" required><option>DAK White Honey</option><option>에티오피아 구지</option><option>콜롬비아 핑크 버번</option></select></div>
+          <div class="field"><label for="log-recipe">레시피</label><select id="log-recipe" class="input"><option value="">선택 안 함</option><option value="rcp-hoffmann">Hoffmann V60</option><option value="rcp-46">4:6 Kasuya</option></select></div>
+          <div class="field-row">
+            <div class="field"><label for="ql-dose">원두 (g)</label><input id="ql-dose" class="input" type="number" inputmode="decimal" value="30"></div>
+            <div class="field"><label for="ql-water">물 (g)</label><input id="ql-water" class="input" type="number" inputmode="decimal" value="500"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="ql-temp">수온 (°C)</label><input id="ql-temp" class="input" type="number" inputmode="decimal" value="100"></div>
+            <div class="field"><label for="ql-time">브루 시간 (초)</label><input id="ql-time" class="input" type="number" inputmode="numeric" value="210"></div>
+          </div>
+          <div class="field"><label for="ql-cup">실제 컵 (ml)</label><input id="ql-cup" class="input" type="number" inputmode="decimal" value="420"></div>
+          <div class="field"><label for="ql-notes">메모</label><textarea id="ql-notes" class="input" rows="2"></textarea></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>이전 기록에서 반복 (변수 1개)</legend>
+          <div class="field">
+            <label for="log-parent">기준 기록</label>
+            <select id="log-parent" class="input">
+              <option value="">선택 안 함</option>
+              <option value="log-1201">어제 · Hoffmann V60 · DAK White Honey</option>
+              <option value="log-1198">12월 8일 · 4:6 Kasuya · 에티오피아 구지</option>
+            </select>
+          </div>
+          <table id="inherit-snapshot">
+            <caption>상속 스냅샷 (읽기 전용)</caption>
+            <thead><tr><th>항목</th><th>값</th></tr></thead>
+            <tbody><tr><th>상속값</th><td>기준 기록을 고르면 여기에 표시돼요.</td></tr></tbody>
+          </table>
+          <div class="field">
+            <label for="log-changed">이번에 바꾼 변수 (1개)</label>
+            <select id="log-changed" class="input">
+              <option value="none">변경 없음</option>
+              <option>분쇄</option><option>dose</option><option>비율</option><option>수온</option><option>필터</option><option>푸어링</option><option>물</option><option>시간</option><option>기타</option>
+            </select>
+          </div>
+          <div class="field" id="changed-field" hidden>
+            <label for="changed-value" id="changed-label">바뀐 값</label>
+            <input id="changed-value" class="input" placeholder="예: 24 clicks">
+          </div>
+          <p class="small muted">나머지 값은 상속 스냅샷으로 고정 저장돼요.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>계획 vs 실제</legend>
+          <table id="planned-actual">
+            <caption>레시피 의도와 실제 결과</caption>
+            <thead><tr><th>항목</th><th>계획</th><th>실제</th><th>차이</th></tr></thead>
+            <tbody>
+              <tr><th>dose</th><td class="planned">30 g</td><td><input class="input" type="number" inputmode="decimal" value="30" aria-label="실제 dose"></td><td>같음</td></tr>
+              <tr><th>물</th><td class="planned">500 g</td><td><input class="input" type="number" inputmode="decimal" value="500" aria-label="실제 물"></td><td>같음</td></tr>
+              <tr><th>수온</th><td class="planned">100°C</td><td><input class="input" type="number" inputmode="decimal" value="98" aria-label="실제 수온"></td><td>다름</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted">계획값은 저장 시점 스냅샷이며 여기서 수정되지 않아요.</p>
+        </fieldset>
+
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">저장</button>
+          <a class="btn" href="#tasting-form">저장 후 테이스팅</a>
+        </div>
+        <p class="small muted">오프라인: 저장하면 대기열에 쌓였다가 동기화돼요.</p>
+      </form>
+    </section>
+
+    <!-- ============ LOG DETAIL ============ -->
+    <section class="screen" id="screen-log-detail" data-title="기록 상세" aria-labelledby="log-detail-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#logs-list">← 기록</a>
+      <h1 id="log-detail-title" tabindex="-1">Hoffmann V60</h1>
+      <p class="muted small">어제 18:42 · DAK White Honey · 동기화됨</p>
+
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">원두</span><span class="metric-value">30 g</span></div>
+        <div class="metric"><span class="metric-label">물</span><span class="metric-value">500 g</span></div>
+        <div class="metric"><span class="metric-label">실제 컵</span><span class="metric-value">420 ml</span></div>
+        <div class="metric"><span class="metric-label">TDS</span><span class="metric-value">1.38</span></div>
+        <div class="metric"><span class="metric-label">추출수율</span><span class="metric-value">20.4%</span></div>
+        <div class="metric"><span class="metric-label">시간</span><span class="metric-value">3:32</span></div>
+      </div>
+
+      <h2>계획 vs 실제</h2>
+      <table>
+        <caption>저장 시점 스냅샷과 실제 결과</caption>
+        <thead><tr><th>항목</th><th>계획</th><th>실제</th><th>차이</th></tr></thead>
+        <tbody>
+          <tr><th>dose</th><td>30 g</td><td>30 g</td><td>같음</td></tr>
+          <tr><th>물</th><td>500 g</td><td>500 g</td><td>같음</td></tr>
+          <tr><th>수온</th><td>100°C</td><td>98°C</td><td>다름</td></tr>
+          <tr><th>분쇄</th><td>22 clicks</td><td>24 clicks</td><td>다름</td></tr>
+        </tbody>
+      </table>
+
+      <h2>이번에 바꾼 것</h2>
+      <p>분쇄 <span class="num">22 → 24 clicks</span></p>
+      <p class="small muted">부모 기록: 12/08 · 4:6 Kasuya · <a href="#log-detail">열기</a></p>
+
+      <h2>테이스팅</h2>
+      <section class="card">
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">산미</span><span class="metric-value">3</span></div>
+          <div class="metric"><span class="metric-label">단맛</span><span class="metric-value">4</span></div>
+          <div class="metric"><span class="metric-label">바디</span><span class="metric-value">3</span></div>
+          <div class="metric"><span class="metric-label">종합</span><span class="metric-value">4</span></div>
+        </div>
+        <h3 class="small muted">로스터 표기 (읽기 전용)</h3>
+        <div class="chip-row"><span class="chip chip--static">과일 · 복숭아</span><span class="chip chip--static">꽃 · 자스민</span></div>
+        <h3 class="small muted">내 평가</h3>
+        <div class="chip-row"><span class="chip chip--static">과일 · 레몬</span><span class="chip chip--static">단맛 · 카라멜</span></div>
+      </section>
+      <div class="btn-row"><a class="btn" href="#tasting-form">테이스팅 추가</a></div>
+
+      <h2>추출 흐름</h2>
+      <svg class="chart" viewBox="0 0 320 120" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">푸어 구간별 누적 물량</title>
+        <desc id="flow-desc">블룸 60g, 1차 300g, 2차 500g의 세 구간으로 푸어했습니다.</desc>
+        <line x1="24" y1="100" x2="304" y2="100" stroke="currentColor" stroke-opacity="0.25"/>
+        <polyline points="24,100 90,88 150,44 210,30 270,12 304,12" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="90" cy="88" r="3.5" fill="currentColor"/>
+        <circle cx="150" cy="44" r="3.5" fill="currentColor"/>
+        <circle cx="210" cy="30" r="3.5" fill="currentColor"/>
+        <circle cx="270" cy="12" r="3.5" fill="currentColor"/>
+      </svg>
+      <p class="chart-note">요약: 1:45 이후 물량 증가가 둔해지고 드로다운이 길어졌어요.</p>
+      <details>
+        <summary>데이터 표</summary>
+        <table><thead><tr><th>시각</th><th>누적 물량</th></tr></thead><tbody><tr><td>0:45</td><td>60 g</td></tr><tr><td>1:15</td><td>300 g</td></tr><tr><td>1:45</td><td>500 g</td></tr><tr><td>3:32</td><td>완료</td></tr></tbody></table>
+      </details>
+
+      <div class="btn-row">
+        <button class="btn" type="button">편집</button>
+        <button class="btn btn--danger" type="button">삭제</button>
+      </div>
+    </section>
+
+    <!-- ============ TASTING FORM ============ -->
+    <section class="screen" id="screen-tasting-form" data-title="테이스팅" aria-labelledby="tasting-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#log-detail">← 기록 상세</a>
+      <h1 id="tasting-title" tabindex="-1">테이스팅</h1>
+      <p class="muted small">Hoffmann V60 · 어제</p>
+
+      <form>
+        <fieldset class="rating">
+          <legend>감각 점수 (1-5)</legend>
+          <p><label for="t-acidity">산미</label><input id="t-acidity" type="range" min="1" max="5" value="3"><output for="t-acidity">3</output></p>
+          <p><label for="t-sweetness">단맛</label><input id="t-sweetness" type="range" min="1" max="5" value="4"><output for="t-sweetness">4</output></p>
+          <p><label for="t-bitterness">쓴맛</label><input id="t-bitterness" type="range" min="1" max="5" value="2"><output for="t-bitterness">2</output></p>
+          <p><label for="t-body">바디</label><input id="t-body" type="range" min="1" max="5" value="3"><output for="t-body">3</output></p>
+          <p><label for="t-aroma">향</label><input id="t-aroma" type="range" min="1" max="5" value="4"><output for="t-aroma">4</output></p>
+          <p><label for="t-aftertaste">여운</label><input id="t-aftertaste" type="range" min="1" max="5" value="3"><output for="t-aftertaste">3</output></p>
+          <p><label for="t-overall">종합</label><input id="t-overall" type="range" min="1" max="5" value="4"><output for="t-overall">4</output></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>향미</legend>
+          <h2 class="small muted">로스터 표기 (읽기 전용)</h2>
+          <div class="chip-row">
+            <span class="chip chip--static">과일 · 복숭아</span>
+            <span class="chip chip--static">꽃 · 자스민</span>
+          </div>
+
+          <h2 class="small muted">내 평가</h2>
+          <ul class="flavor-grid" aria-label="향미 카테고리 카드 (한 번에 하나만 열림)">
+            <li>
+              <details class="flavor-card" name="flavor" data-category="fruity">
+                <summary>과일 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 레몬</label>
+                  <label><input type="checkbox"> 블루베리</label>
+                  <label><input type="checkbox"> 사과</label>
+                  <label><input type="checkbox"> 체리</label>
+                  <label><input type="checkbox"> 포도</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="floral">
+                <summary>꽃 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 자스민</label>
+                  <label><input type="checkbox"> 라벤더</label>
+                  <label><input type="checkbox"> 장미</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="sweet">
+                <summary>단맛 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 카라멜</label>
+                  <label><input type="checkbox"> 꿀</label>
+                  <label><input type="checkbox"> 바닐라</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="nutty">
+                <summary>견과·코코아 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 아몬드</label>
+                  <label><input type="checkbox"> 헤이즐넛</label>
+                  <label><input type="checkbox"> 다크초콜릿</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="spices">
+                <summary>향신료 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 시나몬</label>
+                  <label><input type="checkbox"> 정향</label>
+                  <label><input type="checkbox"> 육두구</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="roasted">
+                <summary>로스티드 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 토스트</label>
+                  <label><input type="checkbox"> 스모키</label>
+                  <label><input type="checkbox"> 다크 로스트</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="green">
+                <summary>그린·베지터블 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 허브</label>
+                  <label><input type="checkbox"> 풋사과</label>
+                  <label><input type="checkbox"> 풀</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="sour">
+                <summary>시큼·발효 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 발효</label>
+                  <label><input type="checkbox"> 와인</label>
+                  <label><input type="checkbox"> 요거트</label>
+                </div>
+              </details>
+            </li>
+            <li>
+              <details class="flavor-card" name="flavor" data-category="other">
+                <summary>기타 <span class="flavor-count">선택 0</span></summary>
+                <div class="flavor-body">
+                  <label><input type="checkbox"> 흙</label>
+                  <label><input type="checkbox"> 나무</label>
+                  <label><input type="checkbox"> 종이</label>
+                </div>
+              </details>
+            </li>
+          </ul>
+
+          <h2 class="small muted">선택 요약</h2>
+          <div class="chip-row" id="flavor-summary"></div>
+          <button class="btn btn--sm" id="flavor-clear" type="button">전체 해제</button>
+        </fieldset>
+
+        <fieldset>
+          <legend>메모</legend>
+          <div class="field"><label for="t-notes">회고 메모</label><textarea id="t-notes" class="input" rows="3"></textarea></div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">저장</button>
+          <a class="btn" href="#log-detail">취소</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ TIMER ============ -->
+    <section class="screen" id="screen-timer" data-title="브루 타이머" aria-labelledby="timer-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#recipe-detail">← 레시피</a>
+      <h1 id="timer-title" tabindex="-1">브루 타이머</h1>
+      <p class="muted small">Hoffmann V60 · 2 / 5</p>
+
+      <section class="card timer-wrap">
+        <span class="timer-step" id="timer-step">2 / 5 · 1차 푸어 · 목표 150 g</span>
+        <p class="timer-display" id="timer-display" role="timer">00:45</p>
+        <p class="timer-meta">전체 경과 01:30 · 마감 시각 기준</p>
+        <div class="timer-controls">
+          <button class="btn btn--primary" id="timer-start" type="button">시작</button>
+          <button class="btn" id="timer-next" type="button">다음 단계</button>
+          <button class="btn" id="timer-reset" type="button">리셋</button>
+        </div>
+    </section>
+      <p id="timer-announce" class="small muted" aria-live="polite"></p>
+
+      <h2>단계</h2>
+      <ol class="steps">
+        <li><strong>블룸</strong>60g · 45초</li>
+        <li><strong>1차 푸어</strong>150g · 45초</li>
+        <li><strong>2차 푸어</strong>250g · 45초</li>
+        <li><strong>3차 푸어</strong>350g · 45초</li>
+        <li><strong>드로다운</strong>500g · 45초</li>
+      </ol>
+      <p class="small muted">남은 시간은 마감 시각에서 현재 시각을 뺀 값이에요. 탭을 전환했다 돌아와도 실제 경과가 반영돼요.</p>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="screen" id="screen-stats" data-title="통계" aria-labelledby="stats-title" hidden>
+      <h1 id="stats-title" tabindex="-1">통계</h1>
+      <div class="segmented" role="group" aria-label="기간">
+        <button type="button" aria-pressed="false">7일</button>
+        <button type="button" aria-pressed="true">30일</button>
+        <button type="button" aria-pressed="false">전체</button>
+      </div>
+
+      <section class="card card--accent">
+        <p class="eyebrow">이번 달 테이크어웨이</p>
+        <h2>분쇄를 조금 더 곱게 가면 산미가 부드러워졌어요</h2>
+        <p>로그 8개 중 5개에서 같은 방향. 다음 브루는 <span class="num">24 clicks</span>로.</p>
+      </section>
+
+      <h2>평점 추이</h2>
+      <svg class="chart" viewBox="0 0 320 120" role="img" aria-labelledby="rating-chart-title rating-chart-desc">
+        <title id="rating-chart-title">최근 4주 평균 평점</title>
+        <desc id="rating-chart-desc">4주 평균 평점이 3.2에서 4.1로 올랐습니다.</desc>
+        <line x1="24" y1="100" x2="304" y2="100" stroke="currentColor" stroke-opacity="0.25"/>
+        <rect x="40" y="72" width="42" height="28" rx="4" fill="currentColor" fill-opacity="0.35"/>
+        <rect x="112" y="61" width="42" height="39" rx="4" fill="currentColor" fill-opacity="0.45"/>
+        <rect x="184" y="48" width="42" height="52" rx="4" fill="currentColor" fill-opacity="0.55"/>
+        <rect x="256" y="36" width="42" height="64" rx="4" fill="currentColor" fill-opacity="0.7"/>
+        <text x="61" y="114" font-size="9" text-anchor="middle" fill="currentColor">W1</text>
+        <text x="133" y="114" font-size="9" text-anchor="middle" fill="currentColor">W2</text>
+        <text x="205" y="114" font-size="9" text-anchor="middle" fill="currentColor">W3</text>
+        <text x="277" y="114" font-size="9" text-anchor="middle" fill="currentColor">W4</text>
+      </svg>
+      <p class="chart-note">최근 4주 평균 평점: 3.2 → 3.6 → 3.9 → 4.1 (예시 데이터)</p>
+      <details>
+        <summary>데이터 표</summary>
+        <table><thead><tr><th>주</th><th>평균 평점</th><th>기록 수</th></tr></thead><tbody><tr><td>W1</td><td>3.2</td><td>4</td></tr><tr><td>W2</td><td>3.6</td><td>5</td></tr><tr><td>W3</td><td>3.9</td><td>6</td></tr><tr><td>W4</td><td>4.1</td><td>7</td></tr></tbody></table>
+      </details>
+      <p class="small muted">샘플 8개 - 경향으로 말하기엔 아직 적어요.</p>
+
+      <h2>보조 지표</h2>
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">평균 비율</span><span class="metric-value">1:16.4</span></div>
+        <div class="metric"><span class="metric-label">물 브랜드</span><span class="metric-value">평창수 <small>6회</small></span></div>
+        <div class="metric"><span class="metric-label">컵 정확도</span><span class="metric-value">±18 ml</span></div>
+      </div>
+
+      <p><a href="#comparison">기록 비교하기</a></p>
+    </section>
+
+    <!-- ============ COMPARISON ============ -->
+    <section class="screen" id="screen-comparison" data-title="비교" aria-labelledby="comparison-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#logs-list">← 기록</a>
+      <h1 id="comparison-title" tabindex="-1">비교</h1>
+      <p class="muted small">기록 2개 · 핫 V60</p>
+
+      <section class="card">
+        <p class="eyebrow">결론</p>
+        <p><strong>가장 큰 차이: 수온</strong> (100°C vs 92°C) · 평점 4 vs 3</p>
+      </section>
+
+      <table>
+        <caption>항목별 비교</caption>
+        <thead><tr><th>항목</th><th>어제 Hoffmann</th><th>12/08 4:6</th></tr></thead>
+        <tbody>
+          <tr><th>dose</th><td>30 g</td><td>20 g</td></tr>
+          <tr><th>물</th><td>500 g</td><td>300 g</td></tr>
+          <tr><th>비율</th><td>1:16.7</td><td>1:15</td></tr>
+          <tr><th>수온</th><td>100°C</td><td>92°C</td></tr>
+          <tr><th>분쇄</th><td>22 clicks</td><td>중간-굵게</td></tr>
+          <tr><th>시간</th><td>3:32</td><td>3:30</td></tr>
+          <tr><th>평점</th><td>4</td><td>3</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">같은 항목 2개, 다른 항목 5개. 모바일에서는 각 기록이 세로 섹션으로 재배치돼요.</p>
+    </section>
+
+    <!-- ============ EQUIPMENT LIST ============ -->
+    <section class="screen" id="screen-equipment-list" data-title="장비" aria-labelledby="equipment-title" hidden>
+      <h1 id="equipment-title" tabindex="-1">장비</h1>
+      <div class="inline">
+        <label class="sr-only" for="equipment-search">장비 검색</label>
+        <input id="equipment-search" class="input" type="search" placeholder="장비 검색">
+        <a class="btn btn--primary" href="#equipment-form">추가</a>
+      </div>
+      <div class="segmented" role="group" aria-label="장비 유형 필터">
+        <button type="button" aria-pressed="true">전체</button>
+        <button type="button" aria-pressed="false">그라인더</button>
+        <button type="button" aria-pressed="false">드리퍼</button>
+        <button type="button" aria-pressed="false">필터</button>
+      </div>
+      <ul class="rows">
+        <li><a class="row" href="#equipment-form"><span class="row-main"><span class="row-title">Comandante C40</span><span class="row-sub">그라인더 · Comandante</span></span><span class="row-meta">대표</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#equipment-form"><span class="row-main"><span class="row-title">Hario V60 02</span><span class="row-sub">드리퍼 · Hario</span></span><span class="row-meta">대표</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#equipment-form"><span class="row-main"><span class="row-title">Hario 02 필터</span><span class="row-sub">필터 · Hario</span></span><span class="row-meta">대표</span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><a class="row" href="#equipment-form"><span class="row-main"><span class="row-title">Acaia Pearl</span><span class="row-sub">스케일 · Acaia</span></span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+
+    <!-- ============ EQUIPMENT FORM ============ -->
+    <section class="screen" id="screen-equipment-form" data-title="장비 편집" aria-labelledby="equipment-form-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#equipment-list">← 장비 목록</a>
+      <h1 id="equipment-form-title" tabindex="-1">장비 편집</h1>
+      <form>
+        <fieldset>
+          <legend>장비 정보</legend>
+          <div class="field"><label for="ef-type">유형 *</label><select id="ef-type" class="input"><option>그라인더</option><option>드리퍼</option><option>필터</option><option>스케일</option><option>케틀</option><option>서버</option><option>기타</option></select></div>
+          <div class="field"><label for="ef-name">이름 *</label><input id="ef-name" class="input" value="Comandante C40" required></div>
+          <div class="field-row">
+            <div class="field"><label for="ef-brand">브랜드</label><input id="ef-brand" class="input" value="Comandante"></div>
+            <div class="field"><label for="ef-model">모델</label><input id="ef-model" class="input" value="C40 MK4"></div>
+          </div>
+          <div class="field"><label for="ef-notes">메모</label><textarea id="ef-notes" class="input" rows="2"></textarea></div>
+          <label class="check"><input type="checkbox" checked> 이 유형의 대표 장비로 지정</label>
+        </fieldset>
+        <div class="form-actions">
+          <button class="btn btn--primary" type="submit">저장</button>
+          <a class="btn" href="#equipment-list">취소</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="screen" id="screen-settings" data-title="설정" aria-labelledby="settings-title" hidden>
+      <h1 id="settings-title" tabindex="-1">설정</h1>
+
+      <h2>계정</h2>
+      <ul class="rows">
+        <li><span class="row"><span class="row-main"><span class="row-title">user@example.com</span><span class="row-sub">로그인됨</span></span></span></li>
+        <li><button class="row" type="button"><span class="row-main"><span class="row-title">로그아웃</span></span></button></li>
+        <li><a class="row" href="#delete-account"><span class="row-main"><span class="row-title">계정 삭제</span><span class="row-sub">되돌릴 수 없어요</span></span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+      </ul>
+
+      <h2>동기화</h2>
+      <ul class="rows">
+        <li><span class="row"><span class="row-main"><span class="row-title">동기화됨</span><span class="row-sub">마지막 동기화 2분 전</span></span><span class="row-meta">정상</span></span></li>
+        <li><a class="row" href="#sync-conflict"><span class="row-main"><span class="row-title">충돌 해결</span><span class="row-sub">남은 충돌 2건</span></span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+        <li><button class="row" type="button"><span class="row-main"><span class="row-title">지금 동기화</span></span></button></li>
+      </ul>
+
+      <h2>환경</h2>
+      <ul class="rows">
+        <li><span class="row"><span class="row-main"><span class="row-title">언어</span></span><span class="row-meta">한국어</span></span></li>
+        <li><span class="row"><span class="row-main"><span class="row-title">테마</span></span><span class="row-meta">시스템</span></span></li>
+        <li><a class="row" href="#data-management"><span class="row-main"><span class="row-title">데이터 관리</span><span class="row-sub">내보내기 · 가져오기</span></span><span class="row-chevron" aria-hidden="true">›</span></a></li>
+      </ul>
+
+      <h2>정보</h2>
+      <ul class="rows">
+        <li><span class="row"><span class="row-main"><span class="row-title">버전</span></span><span class="row-meta">v3 prototype · 가독성 패스</span></span></li>
+      </ul>
+    </section>
+
+    <!-- ============ DATA MANAGEMENT ============ -->
+    <section class="screen" id="screen-data-management" data-title="데이터 관리" aria-labelledby="data-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#settings">← 설정</a>
+      <h1 id="data-title" tabindex="-1">데이터 관리</h1>
+
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">원두</span><span class="metric-value">4</span></div>
+        <div class="metric"><span class="metric-label">레시피</span><span class="metric-value">8</span></div>
+        <div class="metric"><span class="metric-label">기록</span><span class="metric-value">18</span></div>
+        <div class="metric"><span class="metric-label">테이스팅</span><span class="metric-value">9</span></div>
+        <div class="metric"><span class="metric-label">장비·물</span><span class="metric-value">6</span></div>
+      </div>
+      <p class="small muted">마지막 동기화: 2분 전</p>
+
+      <h2>내보내기</h2>
+      <p>버전드 JSON 파일로 모든 기록을 내려받아요.</p>
+      <button class="btn" type="button">JSON으로 내보내기</button>
+
+      <h2>가져오기</h2>
+      <form>
+        <div class="field"><label for="import-file">백업 파일</label><input id="import-file" class="input" type="file" accept="application/json,.json"></div>
+        <table>
+          <caption>가져오기 미리보기 (파일 선택 후)</caption>
+          <thead><tr><th>종류</th><th>추가</th><th>갱신</th><th>충돌</th></tr></thead>
+          <tbody>
+            <tr><th>원두</th><td>2</td><td>1</td><td>1</td></tr>
+            <tr><th>레시피</th><td>4</td><td>2</td><td>0</td></tr>
+            <tr><th>기록</th><td>12</td><td>3</td><td>2</td></tr>
+          </tbody>
+        </table>
+        <div class="notice notice--danger"><strong>주의:</strong> 가져오면 6개 항목을 덮어써요. 되돌릴 수 없어요.</div>
+        <label class="check"><input type="checkbox"> 덮어쓰기를 이해했어요</label>
+        <button class="btn btn--primary" type="button">가져오기</button>
+      </form>
+
+      <h2>위험 구역</h2>
+      <p class="small muted">계정 삭제는 서버와 이 기기의 데이터를 모두 지워요.</p>
+      <a class="btn btn--danger" href="#delete-account">계정 삭제</a>
+    </section>
+
+    <!-- ============ DELETE ACCOUNT ============ -->
+    <section class="screen" id="screen-delete-account" data-title="계정 삭제" aria-labelledby="delete-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#settings">← 설정</a>
+      <h1 id="delete-title" tabindex="-1">계정 삭제</h1>
+
+      <div class="notice notice--danger">
+        <p><strong>되돌릴 수 없어요.</strong> 계정과 모든 기록이 서버와 이 기기에서 삭제돼요.</p>
+      </div>
+
+      <p>먼저 백업할 수 있어요.</p>
+      <button class="btn" type="button">JSON으로 내보내기</button>
+
+      <form>
+        <div class="field">
+          <label for="delete-confirm">확인을 위해 이메일을 입력하세요</label>
+          <input id="delete-confirm" class="input" type="email" autocomplete="off" placeholder="user@example.com">
+        </div>
+        <div class="form-actions">
+          <a class="btn" href="#settings">취소</a>
+          <button class="btn btn--danger" type="button" disabled>계정 삭제</button>
+        </div>
+      </form>
+      <p class="small muted">입력한 이메일이 계정 이메일과 같아야 삭제 버튼이 활성화돼요.</p>
+    </section>
+
+    <!-- ============ SIGN IN ============ -->
+    <section class="screen" id="screen-sign-in" data-title="로그인" aria-labelledby="signin-title" hidden>
+      <h1 id="signin-title" tabindex="-1">로그인</h1>
+      <p class="muted">기록을 영구 보관하고 여러 기기에서 이어 쓰세요.</p>
+      <form>
+        <fieldset>
+          <legend>계정</legend>
+          <div class="field"><label for="si-email">이메일</label><input id="si-email" class="input" type="email" autocomplete="email" inputmode="email" required></div>
+          <div class="field"><label for="si-password">비밀번호</label><input id="si-password" class="input" type="password" autocomplete="current-password" required></div>
+          <button class="btn btn--primary btn--block" type="submit">로그인</button>
+        </fieldset>
+      </form>
+      <p><a href="#password-reset">비밀번호를 잊었나요?</a> · <a href="#sign-up">계정 만들기</a></p>
+      <p class="small muted">게스트로 계속: <a href="#home">기록은 이 기기에 저장돼요</a></p>
+    </section>
+
+    <!-- ============ SIGN UP ============ -->
+    <section class="screen" id="screen-sign-up" data-title="가입" aria-labelledby="signup-title" hidden>
+      <h1 id="signup-title" tabindex="-1">계정 만들기</h1>
+      <p class="muted">가입하면 이 기기의 기록을 계정으로 옮길 수 있어요.</p>
+      <form>
+        <fieldset>
+          <legend>계정</legend>
+          <div class="field"><label for="su-email">이메일</label><input id="su-email" class="input" type="email" autocomplete="email" inputmode="email" required></div>
+          <div class="field"><label for="su-password">비밀번호</label><input id="su-password" class="input" type="password" autocomplete="new-password" minlength="8" required><span class="small muted">8자 이상</span></div>
+          <button class="btn btn--primary btn--block" type="submit">가입하기</button>
+        </fieldset>
+      </form>
+      <p><a href="#sign-in">이미 계정이 있나요? 로그인</a></p>
+      <details>
+        <summary>가입 후 이메일 확인</summary>
+        <p class="small">확인 메일을 보내요. 로컬 개발에서는 Inbucket에서 확인할 수 있어요. <button class="btn btn--sm" type="button">다시 보내기</button></p>
+      </details>
+    </section>
+
+    <!-- ============ PASSWORD RESET ============ -->
+    <section class="screen" id="screen-password-reset" data-title="비밀번호 재설정" aria-labelledby="reset-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#sign-in">← 로그인</a>
+      <h1 id="reset-title" tabindex="-1">비밀번호 재설정</h1>
+
+      <form>
+        <fieldset>
+          <legend>1) 재설정 메일 요청</legend>
+          <div class="field"><label for="reset-email">이메일</label><input id="reset-email" class="input" type="email" autocomplete="email" inputmode="email" required></div>
+          <button class="btn btn--primary btn--block" type="submit">재설정 메일 보내기</button>
+        </fieldset>
+      </form>
+      <p class="small muted">메일을 보냈어요. 받은 편지함을 확인해 주세요. (가입 여부와 무관하게 같은 문구를 보여줘요.)</p>
+
+      <form>
+        <fieldset>
+          <legend>2) 메일 링크로 돌아온 뒤</legend>
+          <div class="field"><label for="new-password">새 비밀번호</label><input id="new-password" class="input" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="field"><label for="new-password-confirm">새 비밀번호 확인</label><input id="new-password-confirm" class="input" type="password" autocomplete="new-password" required></div>
+          <button class="btn btn--primary btn--block" type="submit">비밀번호 변경</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- ============ GUEST MIGRATION ============ -->
+    <section class="screen" id="screen-guest-migration" data-title="데이터 마이그레이션" aria-labelledby="migration-title" hidden>
+      <h1 id="migration-title" tabindex="-1">데이터 옮기기</h1>
+      <p class="muted">이 기기의 기록을 계정으로 옮길지 확인해 주세요.</p>
+
+      <section class="card">
+        <p class="eyebrow">방향</p>
+        <p>이 기기 → <strong>user@example.com</strong></p>
+        <table>
+          <caption>옮길 항목</caption>
+          <thead><tr><th>종류</th><th>개수</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>원두</td><td>4</td><td>1개는 같은 ID가 서버에 있음</td></tr>
+            <tr><td>레시피</td><td>6</td><td>온보딩 사본 포함</td></tr>
+            <tr><td>기록</td><td>18</td><td>오프라인 대기 2개 포함</td></tr>
+            <tr><td>테이스팅·향미</td><td>9</td><td></td></tr>
+            <tr><td>장비·물</td><td>3</td><td></td></tr>
+          </tbody>
+        </table>
+        <p class="small muted">옮기는 동안에도 이 기기의 데이터는 지워지지 않아요. 실패하면 다시 시도할 수 있어요.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#home">이 계정으로 옮기기</a>
+          <a class="btn" href="#home">나중에</a>
+        </div>
+      </section>
+
+      <details>
+        <summary>진행 상태 예시</summary>
+        <p class="small">원두 4/4 · 레시피 6/6 · 기록 16/18 · 남은 2개 재시도 필요</p>
+        <button class="btn btn--sm" type="button">다시 시도</button>
+      </details>
+    </section>
+
+    <!-- ============ SYNC CONFLICT ============ -->
+    <section class="screen" id="screen-sync-conflict" data-title="동기화 충돌" aria-labelledby="sync-title" hidden>
+      <a class="btn btn--ghost btn--sm" href="#settings">← 설정</a>
+      <h1 id="sync-title" tabindex="-1">동기화 충돌</h1>
+      <p class="muted">충돌 2건 · 추가 전용 기록은 자동 병합돼요.</p>
+
+      <fieldset class="card">
+        <legend>원두 "에티오피아 구지"</legend>
+        <table>
+          <caption>이 기기 vs 서버</caption>
+          <thead><tr><th>항목</th><th>이 기기</th><th>서버</th></tr></thead>
+          <tbody>
+            <tr><th>이름</th><td>에티오피아 구지</td><td>구지 워시드</td></tr>
+            <tr><th>수정 시각</th><td>12:04</td><td>12:06</td></tr>
+          </tbody>
+        </table>
+        <p class="stack">
+          <label class="check"><input type="radio" name="conflict-1"> 이 기기 값 유지</label>
+          <label class="check"><input type="radio" name="conflict-1" checked> 서버 값 유지</label>
+          <label class="check"><input type="radio" name="conflict-1"> 둘 다 남기기 (복사본 생성)</label>
+        </p>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>레시피 "Hoffmann V60"</legend>
+        <p class="small muted">로컬 수온 92°C · 서버 수온 100°C · 단계 수는 같음</p>
+        <p class="stack">
+          <label class="check"><input type="radio" name="conflict-2"> 이 기기 값 유지</label>
+          <label class="check"><input type="radio" name="conflict-2"> 서버 값 유지</label>
+          <label class="check"><input type="radio" name="conflict-2"> 둘 다 남기기</label>
+        </p>
+      </fieldset>
+
+      <div class="btn-row">
+        <button class="btn btn--primary" type="button">선택 적용</button>
+        <a class="btn" href="#settings">나중에</a>
+      </div>
+      <p class="small muted">일괄 적용은 되돌릴 수 없다는 경고와 확인을 거쳐요.</p>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="주요 화면">
+    <a href="#home" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      홈
+    </a>
+    <a href="#beans-list" data-nav="beans-list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="12" rx="5.5" ry="8" transform="rotate(32 12 12)"/><path d="M8.5 18c2.5-3 3-7 1.5-11"/></svg>
+      원두
+    </a>
+    <a href="#recipes-list" data-nav="recipes-list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      레시피
+    </a>
+    <a href="#logs-list" data-nav="logs-list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h10l-1 5H8z"/><path d="M8 8v9a4 4 0 0 0 8 0V8"/><path d="M10 12h4"/></svg>
+      기록
+    </a>
+    <a href="#equipment-list" data-nav="equipment-list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="3" width="12" height="13" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M12 16v5M9 21h6"/></svg>
+      장비
+    </a>
+  </nav>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

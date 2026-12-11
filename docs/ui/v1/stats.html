@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Stats / Comparison</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Stats / Comparison</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#comparison">Comparison</a></li>
+  </ul>
+</nav>
+
+<article id="stats" aria-labelledby="stats-title">
+  <header>
+    <h2 id="stats-title">Stats</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/stats</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>다음 브루에서 무엇을 바꿀지 알려준다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-8</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="stats-structure">
+    <h3 id="stats-structure">구조</h3>
+    <ol>
+      <li>필터: 기간 · 원두 · 방식 · 핫/아이스</li>
+      <li><strong>핵심 테이크어웨이 1개</strong> (가장 먼저 읽히는 문장): 예 "이번 주는 분쇄를 조금 더 곱게 가는 것이 산미를 낮춘 것 같아요" + 근거 요약 1줄 + 다음 행동 제안 1개.</li>
+      <li>차트 블록: 차트 + 텍스트 요약 + <code>&lt;details&gt;</code> 데이터 표. sample maturity(로그 N개) 표시.</li>
+      <li>낮은 우선순위 보조 지표: 비율 · 물 브랜드 · 목표 컵 대비 실제 컵 정확도.</li>
+      <li>탐색 모드(<code>&lt;details&gt;</code> "더 보기"): opt-in 차트 탐색. 열어도 테이크어웨이가 먼저.</li>
+      <li>비교 진입: <a href="#comparison">Comparison</a>.</li>
+    </ol>
+  </section>
+  <section aria-labelledby="stats-states">
+    <h3 id="stats-states">상태</h3>
+    <details><summary>No data</summary><p>무엇을 기록하면 인사이트가 생기는지 안내 + 기록 CTA.</p></details>
+    <details><summary>Low sample</summary><p>"기록 N개로는 경향으로 말하기 어려워요" + 왜 조심해야 하는지 1줄. 차트는 그리지 않거나 점 표시만.</p></details>
+    <details><summary>Loading / Error</summary><p>짧은 문구, 원인 + 다시 시도.</p></details>
+  </section>
+  <section aria-labelledby="stats-notes">
+    <h3 id="stats-notes">메모</h3>
+    <ul>
+      <li>첫 뷰포트에 KPI wall이나 hero chart를 두지 않는다.</li>
+      <li>모든 차트에는 비시각 대체 설명이 있다.</li>
+    </ul>
+  </section>
+</article>
+
+<article id="comparison" aria-labelledby="comparison-title">
+  <header>
+    <h2 id="comparison-title">Comparison</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/compare</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>두 개 이상의 레시피/로그 차이를 빠르게 판단한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-9</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="comparison-structure">
+    <h3 id="comparison-structure">구조</h3>
+    <ul>
+      <li>대상 선택: 로그/레시피 2-3개(행 단위 체크박스, 그룹화 유지). <a href="logs.html#logs-list">Logs</a>에서 선택해 진입 가능.</li>
+      <li>결론 먼저: "차이가 가장 큰 항목: 수온 (3회 중 2회 92°C vs 100°C)" 같은 1문장.</li>
+      <li>행 기반 비교 표: <code>Table</code> - 항목(행) × 대상(열). 항목: dose · 물 · 비율 · 수온 · 분쇄 · 시간 · 컵 · TDS · 추출수율 · 평점 · 바꾼 변수.</li>
+      <li>모바일: 열이 잘리지 않도록 대상별 섹션으로 세로 재배치(표 또는 정의 목록). 접근성 순서는 행 단위 의미 유지.</li>
+      <li>텍스트 요약: 같음/다름 항목 수, 가장 큰 차이 3개.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="comparison-states">
+    <h3 id="comparison-states">상태</h3>
+    <details><summary>선택 부족</summary><p>"2개 이상 선택하세요" + 선택으로 돌아가기.</p></details>
+    <details><summary>Loading / Error</summary><p>짧은 문구, 원인 + 다시 시도.</p></details>
+  </section>
+  <section aria-labelledby="comparison-notes">
+    <h3 id="comparison-notes">메모</h3>
+    <ul>
+      <li>행 단위 선택 영역과 접근성 그룹화가 깨지지 않아야 한다.</li>
+      <li>비교는 저장하지 않고 조회 결과로만 만든다(별도 테이블 없음).</li>
+    </ul>
+  </section>
+</article>
+</body>
+</html>

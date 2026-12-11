@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 화면 인벤토리 (와이어프레임)</title>
+</head>
+<body>
+<header>
+  <h1>BrewLog 화면 인벤토리 (와이어프레임)</h1>
+  <p>요구 사항(<code>docs/requirements.md</code>)과 화면군(<code>DESIGN.md</code>)에서 도출한 화면 목록입니다. 이 산출물은 구조 와이어프레임에 BrewLog의 비주얼 방향을 적용한 <strong>HTML 프로토타입</strong>입니다: 저밀도, 중성 그레이 + 커피 액센트 1색, 단일 산세리프 + tabular 숫자, 플레버 휠 기반 향미 색.</p>
+</header>
+
+<section aria-labelledby="count-title">
+  <h2 id="count-title">총 화면 수</h2>
+  <p><strong>24개</strong> = 라우트 21개 + 모달/시트 3개.</p>
+  <p>계수 규칙: 화면은 사용자가 도달할 수 있는 독립 UI 단위(라우트 또는 전체 화면 모달/시트)다. empty/loading/error/offline 같은 상태는 화면이 아니라 각 화면의 상태로 센다. 재사용 컴포넌트(향미 피커, 타이머 컨트롤, 동기화 상태 표시)는 화면에 포함하지 않는다.</p>
+  <h3>제외한 것</h3>
+  <ul>
+    <li>시각 디자인(색·타이포·간격·모션): <code>DESIGN.md</code> 단계에서 별도 결정.</li>
+    <li>empty/loading/error/partial/offline 상태: 화면별 상태로만 기록.</li>
+    <li>PWA 설치 화면, 소셜 로그인, 클라우드 배포 화면: 범위 밖.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="visual-title">
+  <h2 id="visual-title">적용된 비주얼 방향</h2>
+  <p>저밀도 · 중성 그레이 + 커피 액센트 1색 · 단일 산세리프 + tabular 숫자 · 플레버 휠 기반 향미 색. 다크 모드는 시스템 설정을 따른다.</p>
+  <ul class="swatches">
+    <li><span class="swatch swatch-bg"></span>배경</li>
+    <li><span class="swatch swatch-surface"></span>표면</li>
+    <li><span class="swatch swatch-text"></span>텍스트</li>
+    <li><span class="swatch swatch-accent"></span>커피 액센트</li>
+    <li><span class="swatch swatch-fruity"></span>과일</li>
+    <li><span class="swatch swatch-floral"></span>꽃</li>
+    <li><span class="swatch swatch-sweet"></span>단맛</li>
+    <li><span class="swatch swatch-nutty"></span>견과·코코아</li>
+    <li><span class="swatch swatch-roasted"></span>로스티드</li>
+    <li><span class="swatch swatch-green"></span>그린</li>
+  </ul>
+  <p><strong>타이포:</strong> 단일 산세리프(Figtree 있으면 사용, 없으면 시스템 폴백) · 수치(타이머·비율·TDS)는 <code>tabular-nums</code>.</p>
+</section>
+
+<section aria-labelledby="inventory-title">
+  <h2 id="inventory-title">화면 목록</h2>
+  <table>
+    <caption>플로우별 화면, 유형, 제안 라우트, 관련 요구 사항</caption>
+    <thead>
+      <tr><th>#</th><th>화면</th><th>유형</th><th>라우트 (제안)</th><th>관련 요구 사항</th><th>파일</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Home</td><td>라우트 (탭)</td><td><code>/</code></td><td>FR-1, FR-8</td><td><a href="home.html#home">home.html#home</a></td></tr>
+      <tr><td>2</td><td>Beans 목록</td><td>라우트 (탭)</td><td><code>/beans</code></td><td>FR-4</td><td><a href="beans.html#beans-list">beans.html#beans-list</a></td></tr>
+      <tr><td>3</td><td>Bean 상세</td><td>라우트</td><td><code>/beans/:id</code></td><td>FR-4</td><td><a href="beans.html#bean-detail">beans.html#bean-detail</a></td></tr>
+      <tr><td>4</td><td>Bean 생성·편집</td><td>라우트</td><td><code>/beans/new</code>, <code>/beans/:id/edit</code></td><td>FR-4, FR-5</td><td><a href="beans.html#bean-form">beans.html#bean-form</a></td></tr>
+      <tr><td>5</td><td>Recipes 목록</td><td>라우트 (탭)</td><td><code>/recipes</code></td><td>FR-2</td><td><a href="recipes.html#recipes-list">recipes.html#recipes-list</a></td></tr>
+      <tr><td>6</td><td>Recipe 상세</td><td>라우트</td><td><code>/recipes/:id</code></td><td>FR-2, FR-3</td><td><a href="recipes.html#recipe-detail">recipes.html#recipe-detail</a></td></tr>
+      <tr><td>7</td><td>Recipe 생성·편집</td><td>라우트</td><td><code>/recipes/new</code>, <code>/recipes/:id/edit</code></td><td>FR-2, FR-6</td><td><a href="recipes.html#recipe-form">recipes.html#recipe-form</a></td></tr>
+      <tr><td>8</td><td>Logs 목록</td><td>라우트 (탭)</td><td><code>/logs</code></td><td>FR-1, FR-9</td><td><a href="logs.html#logs-list">logs.html#logs-list</a></td></tr>
+      <tr><td>9</td><td>Quick Log</td><td>라우트</td><td><code>/logs/new</code></td><td>FR-1, FR-6</td><td><a href="logs.html#quick-log">logs.html#quick-log</a></td></tr>
+      <tr><td>10</td><td>Log 상세</td><td>라우트</td><td><code>/logs/:id</code></td><td>FR-1, FR-8</td><td><a href="logs.html#log-detail">logs.html#log-detail</a></td></tr>
+      <tr><td>11</td><td>Tasting 작성·편집</td><td>라우트</td><td><code>/logs/:id/tasting</code></td><td>FR-1, FR-5</td><td><a href="logs.html#tasting-form">logs.html#tasting-form</a></td></tr>
+      <tr><td>12</td><td>Brew Timer</td><td>라우트 (풀스크린)</td><td><code>/timer</code> (또는 <code>/recipes/:id/brew</code>)</td><td>FR-3</td><td><a href="timer.html#timer">timer.html#timer</a></td></tr>
+      <tr><td>13</td><td>Stats</td><td>라우트</td><td><code>/stats</code></td><td>FR-8</td><td><a href="stats.html#stats">stats.html#stats</a></td></tr>
+      <tr><td>14</td><td>Comparison</td><td>라우트</td><td><code>/compare</code></td><td>FR-9</td><td><a href="stats.html#comparison">stats.html#comparison</a></td></tr>
+      <tr><td>15</td><td>Equipment 목록</td><td>라우트 (탭)</td><td><code>/equipment</code></td><td>FR-7</td><td><a href="equipment.html#equipment-list">equipment.html#equipment-list</a></td></tr>
+      <tr><td>16</td><td>Equipment 생성·편집</td><td>라우트</td><td><code>/equipment/new</code>, <code>/equipment/:id/edit</code></td><td>FR-7</td><td><a href="equipment.html#equipment-form">equipment.html#equipment-form</a></td></tr>
+      <tr><td>17</td><td>Settings</td><td>라우트</td><td><code>/settings</code></td><td>FR-10~14, FR-16</td><td><a href="settings.html#settings">settings.html#settings</a></td></tr>
+      <tr><td>18</td><td>Data Management</td><td>라우트</td><td><code>/settings/data</code></td><td>FR-12~14</td><td><a href="settings.html#data-management">settings.html#data-management</a></td></tr>
+      <tr><td>19</td><td>Sign in</td><td>라우트</td><td><code>/auth/sign-in</code></td><td>FR-10</td><td><a href="account.html#sign-in">account.html#sign-in</a></td></tr>
+      <tr><td>20</td><td>Sign up</td><td>라우트</td><td><code>/auth/sign-up</code></td><td>FR-10</td><td><a href="account.html#sign-up">account.html#sign-up</a></td></tr>
+      <tr><td>21</td><td>Password reset</td><td>라우트</td><td><code>/auth/reset</code></td><td>FR-10</td><td><a href="account.html#password-reset">account.html#password-reset</a></td></tr>
+      <tr><td>22</td><td>Guest 데이터 마이그레이션</td><td>모달</td><td>가입/로그인 직후</td><td>FR-11</td><td><a href="account.html#guest-migration">account.html#guest-migration</a></td></tr>
+      <tr><td>23</td><td>계정 삭제 확인</td><td>모달</td><td>Settings에서</td><td>FR-14</td><td><a href="settings.html#delete-account">settings.html#delete-account</a></td></tr>
+      <tr><td>24</td><td>동기화 충돌 해결</td><td>모달</td><td>동기화 중</td><td>FR-12</td><td><a href="sync.html#sync-conflict">sync.html#sync-conflict</a></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="nav-title">
+  <h2 id="nav-title">내비게이션 맵 (제안)</h2>
+  <pre>
+Home (/)
+├─ 전체 통계 → Stats (/stats) → Comparison (/compare)
+├─ 최근 기록 → Log 상세 (/logs/:id) → Tasting (/logs/:id/tasting)
+└─ 기록 시작 → Quick Log (/logs/new)
+
+하단 탭 (모바일) / SideNav (넓은 화면): Home · Beans · Recipes · Logs · Equipment
+공통 헤더: 동기화 상태 · Settings (/settings)
+Settings → Data Management (/settings/data) · 계정 삭제 · 로그아웃
+Recipe 상세 → Brew Timer (/timer)
+  </pre>
+  <p>Stats는 별도 탭이 아니라 Home 헤더에서 진입하는 제안입니다(화면 수에는 포함). 탭 구성은 구현 전 확정 대상입니다.</p>
+</section>
+
+<section aria-labelledby="policy-title">
+  <h2 id="policy-title">상태 정책</h2>
+  <ul>
+    <li>모든 데이터 화면은 Empty / Loading / Error / Partial(or Low-sample) 상태를 가진다. 와이어프레임은 각 화면에서 해당 상태를 <code>&lt;details&gt;</code>로만 기록한다.</li>
+    <li>Offline은 전역 상태다: 기록·타이머는 계속 동작하고 동기화만 대기한다.</li>
+    <li>파괴적 행동(삭제, 계정 삭제, 덮어쓰기)은 확인 단계를 거친다.</li>
+  </ul>
+</section>
+</body>
+</html>

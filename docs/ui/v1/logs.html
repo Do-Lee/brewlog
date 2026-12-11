@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Logs / Tasting</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Logs / Tasting</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#logs-list">Logs 목록</a></li>
+    <li><a href="#quick-log">Quick Log</a></li>
+    <li><a href="#log-detail">Log 상세</a></li>
+    <li><a href="#tasting-form">Tasting 작성·편집</a></li>
+  </ul>
+</nav>
+
+<article id="logs-list" aria-labelledby="logs-list-title">
+  <header>
+    <h2 id="logs-list-title">Logs 목록</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/logs</code></dd>
+      <dt>유형</dt><dd>라우트 (탭)</dd>
+      <dt>Dominant job</dt><dd>지난 브루를 훑고 비교할 대상을 선택한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-1, FR-9</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="logs-list-structure">
+    <h3 id="logs-list-structure">구조</h3>
+    <ul>
+      <li>헤더: 제목 · <button type="button">새 기록</button> → <a href="#quick-log">Quick Log</a></li>
+      <li>필터: 기간, 원두, 레시피, 방식, 검색</li>
+      <li>목록: 행 - 날짜 · 레시피 · 원두 · 평점 · 바꾼 변수(있으면). 행 → <a href="#log-detail">Log 상세</a></li>
+      <li>비교: 체크박스로 2개 이상 선택 → <button type="button">비교하기</button> → <a href="stats.html#comparison">Comparison</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="logs-list-states">
+    <h3 id="logs-list-states">상태</h3>
+    <details><summary>Empty</summary><p>"첫 브루를 기록해 보세요" + 주요 행동 1개.</p></details>
+    <details><summary>Loading / Error / Partial</summary><p>짧은 문구, 원인 + 다시 시도, "이 기기에만 있는 항목 N개".</p></details>
+  </section>
+</article>
+
+<article id="quick-log" aria-labelledby="quick-log-title">
+  <header>
+    <h2 id="quick-log-title">Quick Log</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/logs/new</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>컵이 식기 전에 핵심 결과를 저장하고, 다음 브루를 위해 바꾼 변수 1개를 남긴다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-1, FR-6, DR-12</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="quick-log-structure">
+    <h3 id="quick-log-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>빠른 기록 (필수 최소)</legend>
+        <p><label for="log-bean">원두 *</label> <select id="log-bean" name="beanId" required><option>선택</option></select></p>
+        <p><label for="log-recipe">레시피 (선택)</label> <select id="log-recipe" name="recipeId"><option>선택 안 함</option></select></p>
+        <p><label for="log-dose">원두 (g)</label> <input id="log-dose" name="doseG" type="number" inputmode="decimal" min="0" step="0.1"></p>
+        <p><label for="log-water">물 (g)</label> <input id="log-water" name="waterG" type="number" inputmode="decimal" min="0" step="0.1"></p>
+        <p><label for="log-temp">수온 (°C)</label> <input id="log-temp" name="waterTempC" type="number" inputmode="decimal" min="0" max="100"></p>
+        <p><label for="log-time">브루 시간 (초)</label> <input id="log-time" name="brewTimeS" type="number" inputmode="numeric" min="0"></p>
+        <p><label for="log-cup">실제 컵 (ml)</label> <input id="log-cup" name="actualCupMl" type="number" inputmode="decimal" min="0"></p>
+        <p><label for="log-notes">메모</label> <textarea id="log-notes" name="notes" rows="2"></textarea></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>이전 기록에서 반복 (변수 1개)</legend>
+        <p><label for="log-parent">기준 기록</label> <select id="log-parent" name="parentLogId"><option>선택 안 함</option></select></p>
+        <p>기준을 고르면 값 전체를 상속한 스냅샷 요약이 표시된다:</p>
+        <table>
+          <caption>상속 스냅샷 (읽기 전용)</caption>
+          <tbody>
+            <tr><th>레시피</th><td>V60 Hoffmann</td></tr>
+            <tr><th>dose · 물 · 비율</th><td>30 g · 500 g · 1:16.7</td></tr>
+            <tr><th>수온</th><td>100°C</td></tr>
+            <tr><th>분쇄</th><td>22 clicks</td></tr>
+          </tbody>
+        </table>
+        <p><label for="log-changed">이번에 바꾼 변수 (1개)</label>
+          <select id="log-changed" name="changedVariable">
+            <option>변경 없음</option><option>분쇄</option><option>dose</option><option>비율</option><option>수온</option><option>필터</option><option>푸어링</option><option>물</option><option>시간</option><option>기타</option>
+          </select>
+        </p>
+        <p><label for="log-changed-value">바뀐 값</label> <input id="log-changed-value" name="changedValue"> <span>나머지는 상속값으로 고정 저장된다.</span></p>
+        <p><label for="log-change-note">변경 메모</label> <input id="log-change-note" name="changeNote"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>계획 vs 실제</legend>
+        <table>
+          <caption>레시피 의도와 실제 결과 (다르면 표시)</caption>
+          <thead><tr><th>항목</th><th>계획</th><th>실제</th><th>차이</th></tr></thead>
+          <tbody>
+            <tr><th>dose</th><td>30 g</td><td><input type="number" inputmode="decimal" aria-label="실제 dose"></td><td>다름</td></tr>
+            <tr><th>물</th><td>500 g</td><td><input type="number" inputmode="decimal" aria-label="실제 물"></td><td>같음</td></tr>
+            <tr><th>수온</th><td>100°C</td><td><input type="number" inputmode="decimal" aria-label="실제 수온"></td><td>같음</td></tr>
+          </tbody>
+        </table>
+        <p>계획값은 저장 시점 스냅샷이며 이 화면에서 수정되지 않는다.</p>
+      </fieldset>
+
+      <p><button type="submit">저장</button> <button type="button">저장 후 테이스팅</button> <button type="button">취소</button></p>
+    </form>
+  </section>
+  <section aria-labelledby="quick-log-states">
+    <h3 id="quick-log-states">상태</h3>
+    <details><summary>Offline</summary><p>"오프라인 · 저장 대기" 표시. 로컬에 저장되고 동기화 시 전송.</p></details>
+    <details><summary>검증 오류</summary><p>원두 필수. 물·dose는 0 초과. 오류 요약 + 인라인.</p></details>
+    <details><summary>저장 실패</summary><p>원인 + 다시 시도. 입력 보존.</p></details>
+  </section>
+  <section aria-labelledby="quick-log-notes">
+    <h3 id="quick-log-notes">메모</h3>
+    <ul>
+      <li>테이스팅·통계·출처 설명은 빠른 저장을 막지 않는다.</li>
+      <li>변수 1개 규칙: 필드를 직접 여러 개 고쳐도 "바꾼 변수"는 1개만 선택된다. 상속값은 저장 시점에 고정된다.</li>
+    </ul>
+  </section>
+</article>
+
+<article id="log-detail" aria-labelledby="log-detail-title">
+  <header>
+    <h2 id="log-detail-title">Log 상세</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/logs/:id</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>한 브루의 결과를 이해하고 다음 행동을 정한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-1, FR-5, FR-8</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="log-detail-structure">
+    <h3 id="log-detail-structure">구조</h3>
+    <ul>
+      <li>헤더: 날짜 · 레시피 · 원두 · 평점 · 동기화 상태</li>
+      <li>결과 요약: 실제 dose·물·비율·컵·TDS·추출수율·시간</li>
+      <li>계획 vs 실제 diff 표: 항목 · 계획(스냅샷) · 실제 · 차이 · override 표시</li>
+      <li>변수 1개: "이번에 바꾼 것: 분쇄 (22 → 24 clicks)" + 변경 메모, 부모 로그 링크</li>
+      <li>테이스팅: 각 테이스팅의 감각 점수 + 향미 그룹(<strong>로스터 표기</strong> / <strong>내 평가</strong>). <button type="button">테이스팅 추가</button> → <a href="#tasting-form">Tasting</a></li>
+      <li>차트 블록: 텍스트 요약 + <details><summary>데이터 표</summary>...</details></li>
+      <li>행동: <button type="button">편집</button> · <button type="button">삭제</button>(확인)</li>
+    </ul>
+  </section>
+  <section aria-labelledby="log-detail-states">
+    <h3 id="log-detail-states">상태</h3>
+    <details><summary>Not found / Error</summary><p>목록 링크, 원인 + 다시 시도.</p></details>
+    <details><summary>동기화 충돌</summary><p>이 기록이 충돌 상태면 배지 대신 문구 + <a href="sync.html#sync-conflict">충돌 해결</a> 링크.</p></details>
+  </section>
+</article>
+
+<article id="tasting-form" aria-labelledby="tasting-form-title">
+  <header>
+    <h2 id="tasting-form-title">Tasting 작성·편집</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/logs/:id/tasting</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>맛·향·질감을 낮은 마찰로 회고하고 내 향미 평가를 남긴다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-1, FR-5, DR-11</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="tasting-form-structure">
+    <h3 id="tasting-form-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>감각 점수 (1-5)</legend>
+        <p><label for="t-acidity">산미</label> <input id="t-acidity" type="range" min="1" max="5"> <output>3</output></p>
+        <p><label for="t-sweetness">단맛</label> <input id="t-sweetness" type="range" min="1" max="5"> <output>3</output></p>
+        <p><label for="t-bitterness">쓴맛</label> <input id="t-bitterness" type="range" min="1" max="5"> <output>3</output></p>
+        <p><label for="t-body">바디</label> <input id="t-body" type="range" min="1" max="5"> <output>3</output></p>
+        <p><label for="t-aroma">향</label> <input id="t-aroma" type="range" min="1" max="5"> <output>3</output></p>
+        <p><label for="t-aftertaste">여운</label> <input id="t-aftertaste" type="range" min="1" max="5"> <output>3</output></p>
+        <p><label for="t-overall">종합</label> <input id="t-overall" type="range" min="1" max="5"> <output>3</output></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>향미</legend>
+        <p><strong>로스터 표기</strong> (원두에 저장된 값, 읽기 전용)</p>
+        <ul><li>과일 · 레몬</li><li>꽃 · 자스민</li></ul>
+
+        <p><strong>내 평가</strong> (이 테이스팅에 저장)</p>
+        <ul class="flavor-grid" aria-label="향미 카테고리 카드 (한 번에 하나만 열림)">
+          <li data-category="fruity">
+            <details name="flavor">
+              <summary>과일 <span class="flavor-count">선택 2</span></summary>
+              <fieldset>
+                <legend>과일 세부 향미</legend>
+                <label><input type="checkbox" checked> 레몬</label>
+                <label><input type="checkbox" checked> 블루베리</label>
+                <label><input type="checkbox"> 사과</label>
+                <label><input type="checkbox"> 체리</label>
+                <label><input type="checkbox"> 포도</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="floral">
+            <details name="flavor">
+              <summary>꽃 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>꽃 세부 향미</legend>
+                <label><input type="checkbox"> 자스민</label>
+                <label><input type="checkbox"> 라벤더</label>
+                <label><input type="checkbox"> 장미</label>
+                <label><input type="checkbox"> 얼 그레이</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="sweet">
+            <details name="flavor">
+              <summary>단맛 <span class="flavor-count">선택 1</span></summary>
+              <fieldset>
+                <legend>단맛 세부 향미</legend>
+                <label><input type="checkbox" checked> 카라멜</label>
+                <label><input type="checkbox"> 꿀</label>
+                <label><input type="checkbox"> 바닐라</label>
+                <label><input type="checkbox"> 흑설탕</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="nutty">
+            <details name="flavor">
+              <summary>견과·코코아 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>견과·코코아 세부 향미</legend>
+                <label><input type="checkbox"> 아몬드</label>
+                <label><input type="checkbox"> 헤이즐넛</label>
+                <label><input type="checkbox"> 다크초콜릿</label>
+                <label><input type="checkbox"> 코코아</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="spices">
+            <details name="flavor">
+              <summary>향신료 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>향신료 세부 향미</legend>
+                <label><input type="checkbox"> 시나몬</label>
+                <label><input type="checkbox"> 정향</label>
+                <label><input type="checkbox"> 육두구</label>
+                <label><input type="checkbox"> 생강</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="roasted">
+            <details name="flavor">
+              <summary>로스티드 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>로스티드 세부 향미</legend>
+                <label><input type="checkbox"> 토스트</label>
+                <label><input type="checkbox"> 스모키</label>
+                <label><input type="checkbox"> 다크 로스트</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="green">
+            <details name="flavor">
+              <summary>그린·베지터블 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>그린·베지터블 세부 향미</legend>
+                <label><input type="checkbox"> 허브</label>
+                <label><input type="checkbox"> 풋사과</label>
+                <label><input type="checkbox"> 오이</label>
+                <label><input type="checkbox"> 풀</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="sour">
+            <details name="flavor">
+              <summary>시큼·발효 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>시큼·발효 세부 향미</legend>
+                <label><input type="checkbox"> 발효</label>
+                <label><input type="checkbox"> 와인</label>
+                <label><input type="checkbox"> 요거트</label>
+                <label><input type="checkbox"> 베리 산미</label>
+              </fieldset>
+            </details>
+          </li>
+          <li data-category="other">
+            <details name="flavor">
+              <summary>기타 <span class="flavor-count">선택 0</span></summary>
+              <fieldset>
+                <legend>기타 세부 향미</legend>
+                <label><input type="checkbox"> 흙</label>
+                <label><input type="checkbox"> 나무</label>
+                <label><input type="checkbox"> 종이</label>
+              </fieldset>
+            </details>
+          </li>
+        </ul>
+        <p>카테고리 카드는 뒤집혀 세부 향미 칩을 보여준다. 동시에 하나만 열리고, 세부 칩은 다중 선택이며 사용자가 닫을 때까지 유지된다. 선택 결과는 "내 평가"로만 저장된다.</p>
+        <p>선택 요약: <button type="button">과일 · 레몬 ✕</button> <button type="button">단맛 · 카라멜 ✕</button> <button type="button">전체 해제</button></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>메모</legend>
+        <p><label for="t-notes">회고 메모</label> <textarea id="t-notes" rows="3"></textarea></p>
+      </fieldset>
+
+      <p><button type="submit">저장</button> <button type="button">취소</button></p>
+    </form>
+  </section>
+  <section aria-labelledby="tasting-form-states">
+    <h3 id="tasting-form-states">상태</h3>
+    <details><summary>Reduced motion</summary><p>카드 뒤집기는 즉시 교체되고 같은 내용이 보인다.</p></details>
+    <details><summary>키보드</summary><p>카드 → 칩 → 요약 → 전체 해제 순서로 도달 가능. 펼친 뒤 포커스는 칩 영역으로 이동.</p></details>
+    <details><summary>대비 실패</summary><p>휠 색 배경 위 텍스트가 AA 미달이면 카탈로그 색을 조정하고, 흰/검 텍스트를 자동 선택한다.</p></details>
+  </section>
+  <section aria-labelledby="tasting-form-notes">
+    <h3 id="tasting-form-notes">메모</h3>
+    <ul>
+      <li>카탈로그는 휠 9개 카테고리 + 큐레이션된 30-50개 세부 향미. 이름·색·순서는 앱 상수, 저장은 키만.</li>
+      <li>선택 결과는 "내 평가"로만 저장된다. 로스터 표기는 복사하지 않는다.</li>
+    </ul>
+  </section>
+</article>
+</body>
+</html>

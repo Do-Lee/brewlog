@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI ↔ 데이터 모델 교차검증</title>
+<link rel="stylesheet" href="v5/styles.css">
+<style>
+  .report {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: var(--sp-5) var(--sp-4) var(--sp-6);
+  }
+
+  .report > header h1 {
+    margin-bottom: var(--sp-1);
+  }
+
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin: var(--sp-4) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summary li {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .basis-global {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+    margin: var(--sp-4) 0;
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--bg-app) 92%, transparent);
+    backdrop-filter: blur(10px);
+  }
+
+  .basis-global label,
+  .basis label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 40px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .basis-global input,
+  .basis input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--accent);
+  }
+
+  .finding {
+    margin: var(--sp-4) 0;
+    padding: var(--sp-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+
+  .finding[data-basis="ui"] {
+    border-left: 3px solid var(--accent);
+  }
+
+  .finding[data-basis="db"] {
+    border-left: 3px solid var(--flavor-fruity);
+  }
+
+  .finding-head h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-2);
+    font-size: 1.02rem;
+  }
+
+  .fid {
+    color: var(--ink-3);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+  }
+
+  .sev,
+  .ftype {
+    padding: 0.1rem 0.55rem;
+    border-radius: var(--r-pill);
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .sev--high { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+  .sev--mid  { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .sev--low  { background: var(--surface-2); color: var(--ink-2); }
+  .sev--intent { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .ftype { background: var(--surface-2); color: var(--ink-2); }
+
+  .facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--sp-1) var(--sp-3);
+    margin: var(--sp-2) 0;
+    font-size: 0.92rem;
+  }
+
+  .facts dt {
+    color: var(--ink-3);
+    font-weight: 700;
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  .basis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--line);
+  }
+
+  .resolution {
+    margin: var(--sp-2) 0 0;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: 0.9rem;
+  }
+
+  .resolution[hidden] {
+    display: none;
+  }
+
+  .legend {
+    margin: var(--sp-4) 0;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 600px) {
+    .facts {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .facts dt {
+      margin-top: var(--sp-2);
+    }
+  }
+</style>
+</head>
+<body>
+<main class="report">
+  <header>
+    <h1>UI ↔ 데이터 모델 교차검증</h1>
+    <p class="muted">대상: <code>docs/ui/v5</code>의 24개 화면 vs <code>docs/data-model.md</code>의 8개 테이블 (감사 시점) · 2026-12-10</p>
+    <p class="muted small">보완 완료: 항목별 결정과 변경 내역은 <code>docs/data-model.md</code> §10 참고.</p>
+  </header>
+
+  <section aria-labelledby="summary-title">
+    <h2 id="summary-title">요약</h2>
+    <ul class="summary">
+      <li>총 <strong>21건</strong></li>
+      <li>높음 <strong>3</strong></li>
+      <li>중간 <strong>6</strong></li>
+      <li>낮음 <strong>7</strong></li>
+      <li>의도적 클라이언트 소유 <strong>5</strong></li>
+    </ul>
+    <p class="legend">각 항목에서 <strong>UI 기준</strong>은 "UI가 진실이므로 DB를 바꾼다", <strong>DB 기준</strong>은 "DB가 진실이므로 UI를 바꾼다"는 뜻입니다. 기준을 선택하면 해결 방향이 표시됩니다.</p>
+  </section>
+
+  <div class="basis-global">
+    <strong>전체 기준:</strong>
+    <label><input type="checkbox" id="all-ui"> UI 기준</label>
+    <label><input type="checkbox" id="all-db"> DB 기준</label>
+    <span class="muted small" id="basis-count" aria-live="polite">UI 0 · DB 0 · 미선택 21</span>
+  </div>
+
+  <section aria-labelledby="findings-title">
+    <h2 id="findings-title">발견 항목</h2>
+
+    <!-- CC-01 -->
+    <article class="finding" data-id="CC-01">
+      <header class="finding-head">
+        <h2><span class="fid">CC-01</span> Log 상세 · 추출 흐름 차트 <span class="sev sev--high">높음</span> <span class="ftype">UI → DB 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd><code>log-detail</code>의 "추출 흐름" 차트와 데이터 표(0:45 60g, 1:15 300g, 1:45 500g, 완료 3:32).</dd>
+        <dt>DB</dt><dd><code>brew_logs.brew_time_s</code>와 <code>planned_snapshot</code>만 있음. 실제 단계별 푸어 시각·물량을 저장하는 테이블 없음. <code>recipe_steps</code>는 계획값.</dd>
+        <dt>불일치</dt><dd>차트가 "실제 푸어"를 뜻하면 저장 경로가 없다. 계획 기반이면 스냅샷으로 그릴 수 있어 의미 확정이 필요.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>brew_log_events(log_id, step_order, poured_at, water_g, ...)</code> 테이블을 추가하고 Quick Log에서 단계별 푸어를 기록한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 차트를 <code>planned_snapshot.steps</code> 기반 "계획 흐름"으로 바꾸고 실제값은 총 브루 시간만 표시한다.</p>
+    </article>
+
+    <!-- CC-02 -->
+    <article class="finding" data-id="CC-02">
+      <header class="finding-head">
+        <h2><span class="fid">CC-02</span> 핫/아이스 필터와 표시 <span class="sev sev--high">높음</span> <span class="ftype">구조 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd><code>logs-list</code>·<code>stats</code> 필터의 "핫/아이스", 레시피 목록·상세의 아이스 표시. Quick Log와 Tasting에는 아이스 입력이 없음.</dd>
+        <dt>DB</dt><dd><code>recipes.is_iced</code>, <code>ice_g</code>는 있지만 <code>brew_logs</code>에는 아이스 관련 컬럼이 없음.</dd>
+        <dt>불일치</dt><dd>로그 단위로 아이스 여부를 알 수 없어 필터와 표시가 성립하지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>brew_logs.is_iced boolean</code>, <code>brew_logs.ice_g numeric</code>을 추가하고 Quick Log에 아이스 입력을 넣는다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 로그 필터에서 핫/아이스를 제거하고 레시피 기준 표시만 남긴다. 로그는 총 물량만 기록한다.</p>
+    </article>
+
+    <!-- CC-03 -->
+    <article class="finding" data-id="CC-03">
+      <header class="finding-head">
+        <h2><span class="fid">CC-03</span> Stats · 컵 정확도 <span class="sev sev--mid">중간</span> <span class="ftype">구조 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd><code>stats</code>의 "컵 정확도 ±18 ml" (목표 컵 대비 실제 컵).</dd>
+        <dt>DB</dt><dd><code>recipes.target_cup_ml</code>은 있지만 <code>brew_logs</code>에는 목표 컵 컬럼이 없고 <code>planned_snapshot</code> JSONB에만 있을 수 있음.</dd>
+        <dt>불일치</dt><dd>로그만으로 정확도를 계산할 수 없다. 레시피 조인이나 JSONB 추출이 필요하다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>brew_logs.planned_target_cup_ml numeric</code>을 추가해 저장 시점 목표를 고정한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 정확도는 <code>recipe_id</code>가 있는 로그만 계산한다고 UI에 명시하고, 없으면 지표를 숨긴다.</p>
+    </article>
+
+    <!-- CC-04 -->
+    <article class="finding" data-id="CC-04">
+      <header class="finding-head">
+        <h2><span class="fid">CC-04</span> 물 브랜드 관리 화면 없음 <span class="sev sev--high">높음</span> <span class="ftype">DB → UI 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>레시피 폼과 Quick Log에서 물 브랜드를 선택만 할 수 있고, 생성·편집 화면이 없다.</dd>
+        <dt>DB</dt><dd><code>water_brands(name, tds_ppm, notes)</code>와 레시피·로그의 참조 컬럼.</dd>
+        <dt>불일치</dt><dd>DB 엔터티를 관리할 UI 표면이 없다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>water_brands</code> 테이블을 없애고 레시피·로그에 <code>water_brand text</code>로 단순화한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> Settings 또는 Equipment에 물 브랜드 관리 화면(목록·생성·편집·대표)을 추가한다.</p>
+    </article>
+
+    <!-- CC-05 -->
+    <article class="finding" data-id="CC-05">
+      <header class="finding-head">
+        <h2><span class="fid">CC-05</span> Quick Log · "바뀐 값" 입력 <span class="sev sev--mid">중간</span> <span class="ftype">구조 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd><code>quick-log</code>의 변수 1개 섹션에 단일 "바뀐 값" 입력과 변경 메모.</dd>
+        <dt>DB</dt><dd><code>changed_variable</code>, <code>change_note</code>만 있고 <code>changed_value</code> 컬럼은 없음. 값은 타입 컬럼(예: <code>grind_setting</code>)에 써야 함.</dd>
+        <dt>불일치</dt><dd>UI가 수집하는 값의 저장 위치가 정해져 있지 않다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>brew_logs.changed_value text</code>를 추가해 입력 원문을 보존한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> UI를 변수별 실제 필드 입력으로 바꾼다(분쇄 선택 시 <code>grind_setting</code>, 수온 선택 시 <code>water_temp_c</code>).</p>
+    </article>
+
+    <!-- CC-06 -->
+    <article class="finding" data-id="CC-06">
+      <header class="finding-head">
+        <h2><span class="fid">CC-06</span> 검색·정렬 인덱스 부재 <span class="sev sev--mid">중간</span> <span class="ftype">조회성</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Logs/Beans/Recipes/Equipment 검색, Bean 정렬(최근 사용·로스팅일·이름).</dd>
+        <dt>DB</dt><dd>전문 검색 인덱스(tsvector/GIN) 없음, <code>beans.roast_date</code>·이름 정렬 인덱스 없음, "최근 사용"은 <code>brew_logs</code> 집계로만 가능.</dd>
+        <dt>불일치</dt><dd>UI가 제공하는 조회 패턴을 받쳐줄 인덱스·뷰가 정의되지 않았다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 검색 컬럼·GIN 인덱스, <code>(user_id, roast_date)</code>, <code>(user_id, name)</code> 인덱스와 "최근 사용" 뷰를 추가한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 초기 범위에서 검색과 정렬 UI를 제거한다(기본 정렬은 최근 수정순).</p>
+    </article>
+
+    <!-- CC-07 -->
+    <article class="finding" data-id="CC-07">
+      <header class="finding-head">
+        <h2><span class="fid">CC-07</span> 원두 중복 방지 <span class="sev sev--mid">중간</span> <span class="ftype">구조 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Bean 상세·폼의 "중복 원두 병합 방지" 불변조건.</dd>
+        <dt>DB</dt><dd><code>beans</code>에 이름·로스터 유니크 제약이 없다(대표 원두만 부분 유니크).</dd>
+        <dt>불일치</dt><dd>교리가 말하는 중복 방지를 DB가 강제하지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>(user_id, lower(name), lower(coalesce(roaster, '')))</code> 부분 유니크 인덱스를 추가한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 교리의 "병합 방지" 문구를 빼고, 중복 원두를 병합하는 UI 액션을 추가한다.</p>
+    </article>
+
+    <!-- CC-08 -->
+    <article class="finding" data-id="CC-08">
+      <header class="finding-head">
+        <h2><span class="fid">CC-08</span> planned_snapshot 스키마 계약 <span class="sev sev--mid">중간</span> <span class="ftype">구조 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Quick Log의 "계획 vs 실제", Log 상세의 diff 표가 스냅샷 필드에 의존.</dd>
+        <dt>DB</dt><dd><code>planned_snapshot jsonb</code>의 스키마·버전이 정의되지 않았다.</dd>
+        <dt>불일치</dt><dd>자유 JSONB라 UI가 기대하는 필드가 보장되지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 스냅샷 JSON 스키마를 문서화하고 <code>snapshot_version smallint</code>를 추가한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> UI가 표시할 필드를 최소 집합으로 한정하고 <code>data-model.md</code>에 스키마를 고정한다.</p>
+    </article>
+
+    <!-- CC-09 -->
+    <article class="finding" data-id="CC-09">
+      <header class="finding-head">
+        <h2><span class="fid">CC-09</span> "상속 스냅샷" 용어 <span class="sev sev--mid">중간</span> <span class="ftype">의미 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Quick Log의 "상속 스냅샷 (읽기 전용)" 표.</dd>
+        <dt>DB</dt><dd>별도 상속 스냅샷 컬럼이 없다. 이전 로그의 실제 컬럼 값을 복사하고 <code>parent_log_id</code>로 연결한다. 진짜 스냅샷은 <code>planned_snapshot</code>뿐.</dd>
+        <dt>불일치</dt><dd>UI 용어와 DB 의미가 다르다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>brew_logs.inherit_snapshot jsonb</code>를 추가해 상속 원본을 보존한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> UI 문구를 "이전 기록 값 복사"로 바꾸고 스냅샷이라는 말은 계획값에만 쓴다.</p>
+    </article>
+
+    <!-- CC-10 -->
+    <article class="finding" data-id="CC-10">
+      <header class="finding-head">
+        <h2><span class="fid">CC-10</span> Quick Log 아이스 입력 없음 <span class="sev sev--low">낮음</span> <span class="ftype">UI → DB 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Quick Log에 아이스 여부·얼음량 입력이 없다(CC-02와 연계).</dd>
+        <dt>DB</dt><dd><code>recipes.ice_g</code>는 있지만 로그에는 없다.</dd>
+        <dt>불일치</dt><dd>아이스 브루를 기록하면 얼음량을 저장할 곳이 없다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> CC-02의 <code>ice_g</code> 컬럼과 함께 Quick Log에 얼음량 입력을 추가한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 아이스 여부는 레시피에서만 다루고 로그는 총 물량만 기록한다고 UI에 표시한다.</p>
+    </article>
+
+    <!-- CC-11 -->
+    <article class="finding" data-id="CC-11">
+      <header class="finding-head">
+        <h2><span class="fid">CC-11</span> 단계별 수온 <span class="sev sev--low">낮음</span> <span class="ftype">DB → UI 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Recipe 폼의 단계 편집에는 제목·누적 물량·시간·지시문만 있다.</dd>
+        <dt>DB</dt><dd><code>recipe_steps.temperature_c</code>.</dd>
+        <dt>불일치</dt><dd>DB 필드가 UI에 노출되지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>recipe_steps.temperature_c</code>를 제거하고 레시피 수온 하나만 쓴다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 단계 편집에 수온 필드(선택)를 추가한다.</p>
+    </article>
+
+    <!-- CC-12 -->
+    <article class="finding" data-id="CC-12">
+      <header class="finding-head">
+        <h2><span class="fid">CC-12</span> 레시피 계보 <span class="sev sev--low">낮음</span> <span class="ftype">DB → UI 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd><code>recipes.parent_recipe_id</code>를 보여주는 화면이 없다.</dd>
+        <dt>DB</dt><dd><code>recipes.parent_recipe_id</code>.</dd>
+        <dt>불일치</dt><dd>계보 데이터가 저장되지만 사용자에게 의미가 없다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>parent_recipe_id</code>를 제거하고 복제는 값 복사만 한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> Recipe 상세에 "이전 레시피에서 복제됨" 관계를 표시한다.</p>
+    </article>
+
+    <!-- CC-13 -->
+    <article class="finding" data-id="CC-13">
+      <header class="finding-head">
+        <h2><span class="fid">CC-13</span> 물 브랜드 TDS <span class="sev sev--low">낮음</span> <span class="ftype">DB → UI 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd><code>water_brands.tds_ppm</code>을 표시·입력하는 곳이 없다.</dd>
+        <dt>DB</dt><dd><code>water_brands.tds_ppm</code>.</dd>
+        <dt>불일치</dt><dd>저장만 되고 쓰이지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>tds_ppm</code> 컬럼을 제거한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> CC-04의 물 브랜드 관리 화면에 TDS 필드를 추가한다.</p>
+    </article>
+
+    <!-- CC-14 -->
+    <article class="finding" data-id="CC-14">
+      <header class="finding-head">
+        <h2><span class="fid">CC-14</span> 테이스팅 시각 <span class="sev sev--low">낮음</span> <span class="ftype">DB → UI 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>테이스팅 카드에 <code>tasted_at</code> 표시가 없다.</dd>
+        <dt>DB</dt><dd><code>tastings.tasted_at</code>.</dd>
+        <dt>불일치</dt><dd>시간 데이터가 화면에 드러나지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>tasted_at</code>을 제거하고 <code>created_at</code>으로 대체한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 테이스팅 카드에 시각을 표시한다.</p>
+    </article>
+
+    <!-- CC-15 -->
+    <article class="finding" data-id="CC-15">
+      <header class="finding-head">
+        <h2><span class="fid">CC-15</span> 향미 순서 <span class="sev sev--low">낮음</span> <span class="ftype">DB → UI 누락</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>선택 요약 칩의 순서를 바꾸는 UI가 없다.</dd>
+        <dt>DB</dt><dd><code>flavor_notes.position</code>.</dd>
+        <dt>불일치</dt><dd>순서 값이 저장되지만 사용자가 바꿀 수 없다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> <code>position</code>을 제거하고 카탈로그 순서로 정렬한다.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 선택 요약에 순서 변경(드래그 또는 위/아래)을 추가한다.</p>
+    </article>
+
+    <!-- CC-16 -->
+    <article class="finding" data-id="CC-16">
+      <header class="finding-head">
+        <h2><span class="fid">CC-16</span> 평점 의미 중복 <span class="sev sev--low">낮음</span> <span class="ftype">구조 불일치</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>로그 목록의 "평점"과 테이스팅의 "종합"이 둘 다 1-5.</dd>
+        <dt>DB</dt><dd><code>brew_logs.rating</code>과 <code>tastings.overall</code>.</dd>
+        <dt>불일치</dt><dd>같은 이름·척도의 두 값이 화면에서 구분되지 않는다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 두 값을 하나로 통합한다(로그 평점은 테이스팅 종합을 대표).</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> UI 라벨을 "브루 평점"과 "테이스팅 종합"으로 구분한다.</p>
+    </article>
+
+    <!-- CC-17 -->
+    <article class="finding" data-id="CC-17">
+      <header class="finding-head">
+        <h2><span class="fid">CC-17</span> 언어·테마 설정 <span class="sev sev--intent">의도적</span> <span class="ftype">클라이언트 소유</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Settings의 언어(KO/EN)·테마(시스템/라이트/다크).</dd>
+        <dt>DB</dt><dd>저장 컬럼 없음.</dd>
+        <dt>불일치</dt><dd>아님 - <code>AGENTS.md</code>가 <code>localStorage</code> 임시 설정으로 규정한다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 현재 구조 유지(클라이언트 설정).</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> <code>user_settings</code> 테이블을 추가해 기기 간 동기화한다.</p>
+    </article>
+
+    <!-- CC-18 -->
+    <article class="finding" data-id="CC-18">
+      <header class="finding-head">
+        <h2><span class="fid">CC-18</span> 동기화 상태·충돌 <span class="sev sev--intent">의도적</span> <span class="ftype">클라이언트 소유</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>헤더 동기화 상태, Settings의 마지막 동기화·충돌 수, 충돌 해결 화면.</dd>
+        <dt>DB</dt><dd>상태 테이블 없음. <code>version</code>으로 충돌을 감지한다.</dd>
+        <dt>불일치</dt><dd>아님 - 동기화 상태는 클라이언트 상태다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 현재 구조 유지.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> <code>sync_conflicts</code> 테이블로 서버에 충돌 기록을 남긴다.</p>
+    </article>
+
+    <!-- CC-19 -->
+    <article class="finding" data-id="CC-19">
+      <header class="finding-head">
+        <h2><span class="fid">CC-19</span> 타이머 세션 <span class="sev sev--intent">의도적</span> <span class="ftype">클라이언트 소유</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Brew Timer의 레시피 타이머·스탠드얼론 타이머·스톱워치 모드.</dd>
+        <dt>DB</dt><dd>타이머 세션 테이블 없음. 기록을 저장할 때만 <code>brew_logs</code>에 남는다.</dd>
+        <dt>불일치</dt><dd>아님 - 타이머 상태는 클라이언트 소유로 설계됐다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 현재 구조 유지.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 타이머 세션 테이블을 추가해 중단 복원까지 저장한다.</p>
+    </article>
+
+    <!-- CC-20 -->
+    <article class="finding" data-id="CC-20">
+      <header class="finding-head">
+        <h2><span class="fid">CC-20</span> 계정 이메일 <span class="sev sev--intent">의도적</span> <span class="ftype">Auth 소유</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Settings·로그인·가입·재설정의 이메일 표시.</dd>
+        <dt>DB</dt><dd>앱 테이블에는 이메일이 없고 Supabase <code>auth.users</code>가 소유한다.</dd>
+        <dt>불일치</dt><dd>아님 - 인증 데이터는 Auth 경계가 소유한다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 현재 구조 유지.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> <code>profiles(email)</code>를 추가해 앱에서 직접 조회한다.</p>
+    </article>
+
+    <!-- CC-21 -->
+    <article class="finding" data-id="CC-21">
+      <header class="finding-head">
+        <h2><span class="fid">CC-21</span> 가져오기 충돌·부분 동기화 표시 <span class="sev sev--intent">의도적</span> <span class="ftype">클라이언트 파생</span></h2>
+      </header>
+      <dl class="facts">
+        <dt>UI</dt><dd>Data Management의 가져오기 미리보기(추가/갱신/충돌), 목록의 "이 기기에만 있는 항목 N개".</dd>
+        <dt>DB</dt><dd>별도 필드 없음. 행 비교와 <code>updated_at</code>으로 파생한다.</dd>
+        <dt>불일치</dt><dd>아님 - 파생 상태다.</dd>
+      </dl>
+      <div class="basis">
+        <label><input type="checkbox" data-basis="ui"> UI 기준</label>
+        <label><input type="checkbox" data-basis="db"> DB 기준</label>
+      </div>
+      <p class="res-default resolution">기준을 선택하세요.</p>
+      <p class="res-ui resolution" hidden><strong>UI 기준:</strong> 현재 구조 유지.</p>
+      <p class="res-db resolution" hidden><strong>DB 기준:</strong> 가져오기 작업 테이블(<code>import_jobs</code>)을 두어 충돌을 서버에 기록한다.</p>
+    </article>
+  </section>
+
+  <footer class="report-footer">
+    <p class="muted small">방법: v5의 24개 화면에서 폼 필드·표시 값·필터·행동을 추출해 <code>docs/data-model.md</code>의 테이블·컬럼과 대조했다. 화면 세트는 v1~v5가 같다.</p>
+    <p><a href="v5/index.html">← v5 프로토타입</a></p>
+  </footer>
+</main>
+
+<script>
+  (() => {
+    const findings = [...document.querySelectorAll('.finding')];
+    const count = document.getElementById('basis-count');
+    const allUi = document.getElementById('all-ui');
+    const allDb = document.getElementById('all-db');
+
+    function render(finding) {
+      const ui = finding.querySelector('[data-basis="ui"]');
+      const db = finding.querySelector('[data-basis="db"]');
+      const state = ui.checked ? 'ui' : db.checked ? 'db' : '';
+      if (state) finding.dataset.basis = state;
+      else delete finding.dataset.basis;
+      finding.querySelector('.res-default').hidden = Boolean(state);
+      finding.querySelector('.res-ui').hidden = state !== 'ui';
+      finding.querySelector('.res-db').hidden = state !== 'db';
+    }
+
+    function summary() {
+      const ui = findings.filter((f) => f.querySelector('[data-basis="ui"]').checked).length;
+      const db = findings.filter((f) => f.querySelector('[data-basis="db"]').checked).length;
+      count.textContent = `UI ${ui} · DB ${db} · 미선택 ${findings.length - ui - db}`;
+    }
+
+    findings.forEach((finding) => {
+      finding.querySelectorAll('[data-basis]').forEach((box) => {
+        box.addEventListener('change', () => {
+          if (!box.checked) {
+            render(finding);
+            summary();
+            return;
+          }
+          const other = finding.querySelector(`[data-basis="${box.dataset.basis === 'ui' ? 'db' : 'ui'}"]`);
+          other.checked = false;
+          render(finding);
+          summary();
+        });
+      });
+    });
+
+    [allUi, allDb].forEach((box) => {
+      box.addEventListener('change', () => {
+        const other = box === allUi ? allDb : allUi;
+        if (box.checked) other.checked = false;
+        findings.forEach((finding) => {
+          const ui = finding.querySelector('[data-basis="ui"]');
+          const db = finding.querySelector('[data-basis="db"]');
+          if (box === allUi) {
+            ui.checked = box.checked;
+            db.checked = false;
+          } else {
+            db.checked = box.checked;
+            ui.checked = false;
+          }
+          render(finding);
+        });
+        summary();
+      });
+    });
+  })();
+</script>
+</body>
+</html>

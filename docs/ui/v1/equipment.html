@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Equipment</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Equipment</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#equipment-list">Equipment 목록</a></li>
+    <li><a href="#equipment-form">Equipment 생성·편집</a></li>
+  </ul>
+</nav>
+
+<article id="equipment-list" aria-labelledby="equipment-list-title">
+  <header>
+    <h2 id="equipment-list-title">Equipment 목록</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/equipment</code></dd>
+      <dt>유형</dt><dd>라우트 (탭)</dd>
+      <dt>Dominant job</dt><dd>장비와 대표 장비를 안정적으로 관리한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-7</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="equipment-list-structure">
+    <h3 id="equipment-list-structure">구조</h3>
+    <ul>
+      <li>헤더: 제목 · <button type="button">장비 추가</button> → <a href="#equipment-form">Equipment 생성</a></li>
+      <li>필터: 유형(전체 / 그라인더 / 드리퍼 / 필터 / 스케일 / 케틀 / 서버 / 기타)</li>
+      <li>목록: 행 - 유형 · 이름 · 브랜드/모델 · 대표. 행 → <a href="#equipment-form">편집</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="equipment-list-states">
+    <h3 id="equipment-list-states">상태</h3>
+    <details><summary>Empty</summary><p>"그라인더부터 등록해 보세요" + 주요 행동 1개.</p></details>
+    <details><summary>Loading / Error / Partial</summary><p>짧은 문구, 원인 + 다시 시도, "이 기기에만 있는 항목 N개".</p></details>
+  </section>
+  <section aria-labelledby="equipment-list-notes">
+    <h3 id="equipment-list-notes">메모</h3>
+    <ul>
+      <li>유형별 대표 장비는 1개만 가능(제약은 DB가 강제).</li>
+      <li>설정 화면처럼 차가운 관리 패널 톤이 되지 않도록 행 문법을 유지한다.</li>
+    </ul>
+  </section>
+</article>
+
+<article id="equipment-form" aria-labelledby="equipment-form-title">
+  <header>
+    <h2 id="equipment-form-title">Equipment 생성·편집</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/equipment/new</code>, <code>/equipment/:id/edit</code></dd>
+      <dt>유형</dt><dd>라우트 (모드만 다름)</dd>
+      <dt>Dominant job</dt><dd>장비 정보를 정확히 기록하고 대표 장비를 지정한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-7</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="equipment-form-structure">
+    <h3 id="equipment-form-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>장비 정보</legend>
+        <p><label for="equip-type">유형 *</label>
+          <select id="equip-type" name="type" required>
+            <option>그라인더</option><option>드리퍼</option><option>필터</option><option>스케일</option><option>케틀</option><option>서버</option><option>기타</option>
+          </select>
+        </p>
+        <p><label for="equip-name">이름 *</label> <input id="equip-name" name="name" required></p>
+        <p><label for="equip-brand">브랜드</label> <input id="equip-brand" name="brand"></p>
+        <p><label for="equip-model">모델</label> <input id="equip-model" name="model"></p>
+        <p><label for="equip-notes">메모</label> <textarea id="equip-notes" name="notes" rows="2"></textarea></p>
+        <p><label><input type="checkbox" name="isPrimary"> 이 유형의 대표 장비로 지정</label></p>
+      </fieldset>
+      <p><button type="submit">저장</button> <button type="button">취소</button></p>
+    </form>
+  </section>
+  <section aria-labelledby="equipment-form-states">
+    <h3 id="equipment-form-states">상태</h3>
+    <details><summary>검증 오류</summary><p>유형·이름 필수. 인라인 메시지.</p></details>
+    <details><summary>대표 충돌</summary><p>같은 유형의 대표가 이미 있으면 "기존 대표를 교체할까요?" 확인.</p></details>
+    <details><summary>삭제 (편집 모드)</summary><p>파괴적 확인: "이 장비를 삭제하면 되돌릴 수 없어요." 기본 포커스는 취소.</p></details>
+  </section>
+</article>
+</body>
+</html>

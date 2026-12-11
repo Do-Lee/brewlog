@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Account</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Account</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#sign-in">Sign in</a></li>
+    <li><a href="#sign-up">Sign up</a></li>
+    <li><a href="#password-reset">Password reset</a></li>
+    <li><a href="#guest-migration">Guest 데이터 마이그레이션</a></li>
+  </ul>
+</nav>
+
+<article id="sign-in" aria-labelledby="sign-in-title">
+  <header>
+    <h2 id="sign-in-title">Sign in</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/auth/sign-in</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>기존 계정으로 들어와 이 기기의 기록을 이어 쓴다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-10, FR-11</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="sign-in-structure">
+    <h3 id="sign-in-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>로그인</legend>
+        <p><label for="signin-email">이메일</label> <input id="signin-email" name="email" type="email" autocomplete="email" inputmode="email" required></p>
+        <p><label for="signin-password">비밀번호</label> <input id="signin-password" name="password" type="password" autocomplete="current-password" required></p>
+        <p><button type="submit">로그인</button></p>
+      </fieldset>
+      <p><a href="#password-reset">비밀번호를 잊었나요?</a> · <a href="#sign-up">계정 만들기</a></p>
+      <p>게스트로 계속하기: <a href="home.html#home">기록은 이 기기에 저장돼요</a></p>
+    </form>
+  </section>
+  <section aria-labelledby="sign-in-states">
+    <h3 id="sign-in-states">상태</h3>
+    <details><summary>실패</summary><p>"이메일 또는 비밀번호가 맞지 않아요." (계정 존재 여부 비노출). 입력값은 이메일만 유지.</p></details>
+    <details><summary>Rate limited</summary><p>"잠시 후 다시 시도해 주세요" + 남은 시간이 있으면 표시.</p></details>
+    <details><summary>Offline</summary><p>로그인은 네트워크 필요. "오프라인에서는 이 기기의 기록을 계속 쓸 수 있어요" + 재시도.</p></details>
+    <details><summary>로딩</summary><p>버튼 비활성 + "로그인 중".</p></details>
+  </section>
+</article>
+
+<article id="sign-up" aria-labelledby="sign-up-title">
+  <header>
+    <h2 id="sign-up-title">Sign up</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/auth/sign-up</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>계정을 만들어 기록을 영구 보관한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-10, FR-11</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="sign-up-structure">
+    <h3 id="sign-up-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>계정 만들기</legend>
+        <p><label for="signup-email">이메일</label> <input id="signup-email" name="email" type="email" autocomplete="email" inputmode="email" required></p>
+        <p><label for="signup-password">비밀번호</label> <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required> <span>8자 이상</span></p>
+        <p><button type="submit">가입하기</button></p>
+      </fieldset>
+      <p><a href="#sign-in">이미 계정이 있나요? 로그인</a></p>
+    </form>
+  </section>
+  <section aria-labelledby="sign-up-states">
+    <h3 id="sign-up-states">상태</h3>
+    <details><summary>이메일 확인 대기</summary><p>"확인 메일을 보냈어요. 메일의 링크를 열어 주세요." 로컬 개발은 Inbucket에서 확인. 재전송 버튼.</p></details>
+    <details><summary>이미 가입된 이메일</summary><p>계정 존재를 구체적으로 확인해 주지 않는 문구 + 로그인/재설정 링크.</p></details>
+    <details><summary>약한 비밀번호 / 오류</summary><p>인라인 메시지. 오류 시 입력값 보존.</p></details>
+    <details><summary>가입 성공</summary><p>이어서 <a href="#guest-migration">Guest 데이터 마이그레이션</a> 확인으로 연결.</p></details>
+  </section>
+</article>
+
+<article id="password-reset" aria-labelledby="password-reset-title">
+  <header>
+    <h2 id="password-reset-title">Password reset</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/auth/reset</code></dd>
+      <dt>유형</dt><dd>라우트 (요청 + 토큰 착지 상태)</dd>
+      <dt>Dominant job</dt><dd>비밀번호를 안전하게 되찾는다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-10</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="password-reset-structure">
+    <h3 id="password-reset-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>1) 재설정 메일 요청</legend>
+        <p><label for="reset-email">이메일</label> <input id="reset-email" type="email" autocomplete="email" inputmode="email" required></p>
+        <p><button type="submit">재설정 메일 보내기</button></p>
+      </fieldset>
+    </form>
+    <p>요청 후: "메일을 보냈어요. 받은 편지함을 확인해 주세요." (가입 여부와 무관하게 같은 문구) <button type="button">다시 보내기</button></p>
+    <form>
+      <fieldset>
+        <legend>2) 메일 링크로 돌아온 뒤</legend>
+        <p><label for="reset-password">새 비밀번호</label> <input id="reset-password" type="password" autocomplete="new-password" minlength="8" required></p>
+        <p><label for="reset-password-confirm">새 비밀번호 확인</label> <input id="reset-password-confirm" type="password" autocomplete="new-password" required></p>
+        <p><button type="submit">비밀번호 변경</button></p>
+      </fieldset>
+    </form>
+  </section>
+  <section aria-labelledby="password-reset-states">
+    <h3 id="password-reset-states">상태</h3>
+    <details><summary>만료/무효 토큰</summary><p>"링크가 만료됐어요" + 다시 요청하기.</p></details>
+    <details><summary>불일치</summary><p>두 비밀번호가 다르면 인라인 오류.</p></details>
+    <details><summary>완료</summary><p>"비밀번호를 바꿨어요" + 로그인으로 이동.</p></details>
+  </section>
+</article>
+
+<article id="guest-migration" aria-labelledby="guest-migration-title">
+  <header>
+    <h2 id="guest-migration-title">Guest 데이터 마이그레이션</h2>
+    <dl>
+      <dt>진입</dt><dd>가입/로그인 직후 (로컬 기록이 있을 때만)</dd>
+      <dt>유형</dt><dd>모달</dd>
+      <dt>Dominant job</dt><dd>이 기기의 기록을 계정으로 옮길지 안전하게 결정한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-11, SR-7</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="guest-migration-structure">
+    <h3 id="guest-migration-structure">구조</h3>
+    <ol>
+      <li>방향과 대상: "이 기기의 기록을 계정 <code>user@example.com</code>으로 옮길게요."</li>
+      <li>미리보기 표:
+        <table>
+          <caption>옮길 항목</caption>
+          <thead><tr><th>종류</th><th>개수</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>원두</td><td>4</td><td>3개는 새 항목, 1개는 같은 ID가 서버에 있음</td></tr>
+            <tr><td>레시피</td><td>6</td><td>온보딩 사본 포함</td></tr>
+            <tr><td>로그</td><td>18</td><td>오프라인 대기 2개 포함</td></tr>
+            <tr><td>테이스팅·향미</td><td>9</td><td></td></tr>
+            <tr><td>장비·물</td><td>3</td><td></td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li>행동: <button type="button">이 계정으로 옮기기</button> (primary) · <button type="button">나중에</button></li>
+      <li>안내: "옮기는 동안에도 이 기기의 데이터는 지워지지 않아요. 실패하면 다시 시도할 수 있어요."</li>
+    </ol>
+  </section>
+  <section aria-labelledby="guest-migration-states">
+    <h3 id="guest-migration-states">상태</h3>
+    <details><summary>진행 중</summary><p>항목별 진행(원두 4/4, 로그 18/18) + 취소 금지 안내(이미 올라간 항목은 유지).</p></details>
+    <details><summary>부분 실패</summary><p>성공/실패 수와 실패 항목, <button type="button">다시 시도</button>. 로컬 데이터는 보존됨.</p></details>
+    <details><summary>완료</summary><p>"18개 기록을 옮겼어요" + 동기화 상태 표시. 나중에 옮기기를 선택한 경우 Settings에서 재진입 경로 제공.</p></details>
+    <details><summary>오프라인</summary><p>"연결되면 옮길 수 있어요" + 나중에. 게스트 기록은 계속 가능.</p></details>
+  </section>
+  <section aria-labelledby="guest-migration-notes">
+    <h3 id="guest-migration-notes">메모</h3>
+    <ul>
+      <li>멱등: 클라이언트 생성 ID로 중복 업로드가 없어야 한다.</li>
+      <li>충돌 항목은 자동 덮어쓰지 않고 충돌 해결로 넘긴다.</li>
+    </ul>
+  </section>
+</article>
+</body>
+</html>

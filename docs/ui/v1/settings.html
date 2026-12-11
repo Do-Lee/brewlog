@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Settings / Data</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Settings / Data</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#data-management">Data Management</a></li>
+    <li><a href="#delete-account">계정 삭제 확인</a></li>
+  </ul>
+</nav>
+
+<article id="settings" aria-labelledby="settings-title">
+  <header>
+    <h2 id="settings-title">Settings</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/settings</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>계정·동기화·환경 설정을 한 곳에서 안정적으로 관리한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-10~14, FR-15, FR-16</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="settings-structure">
+    <h3 id="settings-structure">구조</h3>
+    <p>섹션(<code>Section</code>) 단위, 행(<code>List</code>/<code>Item</code>) 구조:</p>
+    <ul>
+      <li>계정: 이메일(표시) · <button type="button">로그아웃</button> · <a href="#delete-account">계정 삭제</a></li>
+      <li>동기화: 상태(동기화됨 / 대기 중 N / 오프라인 / 충돌 N) · 마지막 동기화 시각 · <a href="sync.html#sync-conflict">충돌 해결</a> · <button type="button">지금 동기화</button></li>
+      <li>언어: 한국어 / English</li>
+      <li>테마: 시스템 / 라이트 / 다크</li>
+      <li>데이터: <a href="#data-management">데이터 관리</a> (내보내기·가져오기)</li>
+      <li>정보: 앱 버전 · 빌드</li>
+    </ul>
+  </section>
+  <section aria-labelledby="settings-states">
+    <h3 id="settings-states">상태</h3>
+    <details><summary>게스트</summary><p>계정 섹션 대신 "로그인하면 기록이 영구 보관돼요" + <a href="account.html#sign-in">로그인</a>/<a href="account.html#sign-up">가입</a>. 로그아웃 항목 없음.</p></details>
+    <details><summary>로그아웃 확인</summary><p>"로그아웃하면 이 기기의 데이터는 남지만 동기화가 멈춰요. 계속할까요?" 기본 포커스 취소.</p></details>
+    <details><summary>Error</summary><p>설정 로드 실패 시 원인 + 다시 시도.</p></details>
+  </section>
+</article>
+
+<article id="data-management" aria-labelledby="data-management-title">
+  <header>
+    <h2 id="data-management-title">Data Management</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/settings/data</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>데이터를 안전하게 백업하고 복원한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-12, FR-13, FR-14</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="data-management-structure">
+    <h3 id="data-management-structure">구조</h3>
+    <ul>
+      <li>현재 데이터: 원두 N · 레시피 N · 로그 N · 테이스팅 N · 향미 N · 장비 N (마지막 동기화 시각)</li>
+      <li>내보내기: <button type="button">JSON으로 내보내기</button> → 파일 다운로드. 버전드 페이로드(<code>schemaVersion</code>).</li>
+      <li>가져오기:
+        <ol>
+          <li>파일 선택(<code>accept="application/json,.json"</code>)</li>
+          <li>미리보기: 추가 / 갱신 / 충돌 / 삭제 표시 항목 수를 표로</li>
+          <li>확인: "N개를 덮어씁니다. 되돌릴 수 없어요." 체크박스 + <button type="button">가져오기</button></li>
+          <li>결과: 성공/실패 요약 + 실패 항목</li>
+        </ol>
+      </li>
+      <li>동기화 충돌: <a href="sync.html#sync-conflict">충돌 해결</a></li>
+      <li>위험 구역: <a href="#delete-account">계정 삭제</a> (내보내기 제안 포함)</li>
+    </ul>
+  </section>
+  <section aria-labelledby="data-management-states">
+    <h3 id="data-management-states">상태</h3>
+    <details><summary>파일 오류</summary><p>JSON 파싱 실패 / 알 수 없는 상위 schemaVersion → 거부하고 이유 표시.</p></details>
+    <details><summary>부분 실패</summary><p>트랜잭션 롤백 여부를 명확히 말한다: "아무것도 반영되지 않았어요" 또는 실패 항목 목록.</p></details>
+    <details><summary>Offline</summary><p>로컬 가져오기는 가능하지만 동기화는 대기. 동기화 상태 표시.</p></details>
+  </section>
+</article>
+
+<article id="delete-account" aria-labelledby="delete-account-title">
+  <header>
+    <h2 id="delete-account-title">계정 삭제 확인</h2>
+    <dl>
+      <dt>진입</dt><dd>Settings 또는 Data Management에서</dd>
+      <dt>유형</dt><dd>모달 / 전체 화면 확인</dd>
+      <dt>Dominant job</dt><dd>돌이킬 수 없는 삭제를 충분히 멈춰 서서 이해하고 결정한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-14</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="delete-account-structure">
+    <h3 id="delete-account-structure">구조</h3>
+    <ol>
+      <li>경고: "계정과 모든 기록이 삭제되고 되돌릴 수 없어요. 서버와 이 기기 모두에서 삭제돼요."</li>
+      <li>백업 제안: <button type="button">먼저 JSON으로 내보내기</button> (선택)</li>
+      <li>확인 입력: <label for="delete-confirm">확인을 위해 이메일을 입력하세요</label> <input id="delete-confirm" type="email" autocomplete="off"></li>
+      <li>행동: <button type="button">취소</button> <button type="button" disabled>계정 삭제</button> (파괴적, 기본 포커스는 취소)</li>
+    </ol>
+  </section>
+  <section aria-labelledby="delete-account-states">
+    <h3 id="delete-account-states">상태</h3>
+    <details><summary>삭제 중</summary><p>진행 문구 + 중복 제출 방지.</p></details>
+    <details><summary>실패</summary><p>원인 + 다시 시도. 데이터가 남아 있다는 사실을 정직하게 표시.</p></details>
+    <details><summary>완료</summary><p>로그인 화면으로 이동 + "삭제했어요" 확인.</p></details>
+  </section>
+</article>
+</body>
+</html>

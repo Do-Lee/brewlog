@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Deploy Button - 정적 목업</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* 이 블록은 정적 목업 전용이다. 실제 GlassActionButton은 React 앱에서
+     shadcn CLI로 설치하며, components/liquid-glass/ 파일은 수정하지 않는다. */
+  .glass-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--sp-5) var(--sp-4) var(--sp-6);
+  }
+
+  .glass-scene {
+    position: relative;
+    margin: var(--sp-4) 0;
+    padding: var(--sp-6) var(--sp-4);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background:
+      radial-gradient(60% 80% at 18% 18%, #e9d9c6 0%, transparent 68%),
+      radial-gradient(55% 70% at 82% 26%, #cbb59c 0%, transparent 70%),
+      radial-gradient(70% 60% at 62% 92%, #b9c3a8 0%, transparent 72%),
+      #f3ece2;
+  }
+
+  .glass-scene::before,
+  .glass-scene::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    pointer-events: none;
+  }
+
+  .glass-scene::before {
+    width: 180px;
+    height: 180px;
+    left: 6%;
+    bottom: -40px;
+    background: radial-gradient(circle at 35% 35%, #8a5a3b, #5b4032 70%);
+    opacity: 0.5;
+  }
+
+  .glass-scene::after {
+    width: 120px;
+    height: 120px;
+    right: 10%;
+    top: 12%;
+    background: radial-gradient(circle at 40% 40%, #f7f1e8, #d8c7b2 70%);
+    opacity: 0.8;
+  }
+
+  .glass-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.26);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    box-shadow:
+      0 10px 26px rgba(36, 31, 27, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: default;
+  }
+
+  .glass--tinted {
+    background: rgba(36, 31, 27, 0.32);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+
+  .glass--success {
+    background: rgba(74, 90, 58, 0.35);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+  }
+
+  .glass svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    animation: spin 900ms linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+      border-top-color: rgba(255, 255, 255, 0.8);
+    }
+  }
+
+  .state-label {
+    margin: var(--sp-2) 0 0;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <a class="brand" href="index.html">BrewLog</a>
+    <span class="sync-pill">v5 mockup</span>
+  </header>
+
+  <main class="glass-page">
+    <h1>Glass Deploy Button</h1>
+    <p class="muted">Liquid Glass UI의 <code>GlassActionButton</code> 상태를 정적으로 흉내낸 목업입니다. 실제 컴포넌트가 아닙니다.</p>
+
+    <section class="glass-scene" aria-label="글래스 버튼 미리보기">
+      <div class="glass-row">
+        <button class="glass" type="button">
+          Deploy
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"/><path d="m6 9 6 6 6-6"/><path d="M4 21h16"/></svg>
+        </button>
+
+        <button class="glass glass--tinted" type="button" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          Deploying…
+        </button>
+
+        <button class="glass glass--success" type="button">
+          Deployed
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+        </button>
+      </div>
+      <p class="state-label">Deploy → Deploying… → Deployed ✓ (세 상태를 나란히 표시)</p>
+    </section>
+
+    <h2>지침</h2>
+    <ul>
+      <li>실제 앱에서는 shadcn CLI로 설치한 <code>GlassActionButton</code>을 쓴다: <code>onAction</code>이 실제 작업의 promise를 반환하고 <code>pendingLabel="Deploying"</code>, <code>successLabel="Deployed"</code>로 상태를 표시한다.</li>
+      <li><code>components/liquid-glass/</code> 안의 파일은 수정하지 않고, 문서화된 prop·<code>className</code>·<code>--glass-tint</code>로만 조정한다.</li>
+      <li>글래스는 배경이 있는 곳에만 두고, 한 화면에 <code>GlassActionButton</code>은 하나만 둔다.</li>
+      <li>이 페이지는 정적 목업이며, 실제 컴포넌트로 간주하지 않는다.</li>
+    </ul>
+
+    <p><a href="index.html">← v5 프로토타입으로</a></p>
+  </main>
+</div>
+</body>
+</html>

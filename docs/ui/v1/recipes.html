@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Recipes</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Recipes</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#recipes-list">Recipes 목록</a></li>
+    <li><a href="#recipe-detail">Recipe 상세</a></li>
+    <li><a href="#recipe-form">Recipe 생성·편집</a></li>
+  </ul>
+</nav>
+
+<article id="recipes-list" aria-labelledby="recipes-list-title">
+  <header>
+    <h2 id="recipes-list-title">Recipes 목록</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/recipes</code></dd>
+      <dt>유형</dt><dd>라우트 (탭)</dd>
+      <dt>Dominant job</dt><dd>레시피를 찾아 열고, 초심자는 기본 레시피에서 시작한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-2</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="recipes-list-structure">
+    <h3 id="recipes-list-structure">구조</h3>
+    <ul>
+      <li>헤더: 제목 · <button type="button">레시피 만들기</button> → <a href="#recipe-form">Recipe 생성</a></li>
+      <li>필터: 브루 방식(전체 / V60 / 기타), 핫·아이스, 검색</li>
+      <li>목록: 행 - 이름 · 방식 · 핫/아이스 · dose/ratio · 최근 수정 · 출처(시드만). 행 → <a href="#recipe-detail">상세</a></li>
+      <li>온보딩 진입: "처음이에요?" 섹션에서 실제 바리스타 V60 레시피 6종(핫 3 · 아이스 3)을 출처와 함께 제안. 선택 시 편집 가능한 사본 생성(<code>seed_key</code>로 1회).</li>
+    </ul>
+  </section>
+  <section aria-labelledby="recipes-list-states">
+    <h3 id="recipes-list-states">상태</h3>
+    <details><summary>Empty</summary><p>온보딩 6종 제안 + "직접 만들기".</p></details>
+    <details><summary>Loading</summary><p>짧은 상태 문구.</p></details>
+    <details><summary>Error</summary><p>원인 + 다시 시도.</p></details>
+  </section>
+</article>
+
+<article id="recipe-detail" aria-labelledby="recipe-detail-title">
+  <header>
+    <h2 id="recipe-detail-title">Recipe 상세</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/recipes/:id</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>레시피 의도와 추출 순서를 이해하고 바로 실행한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-2, FR-3, FR-6</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="recipe-detail-structure">
+    <h3 id="recipe-detail-structure">구조</h3>
+    <ul>
+      <li>정체성: 이름 · 방식 · 핫/아이스 · 출처(시드: 바리스타/로스터리 + 원문 링크)</li>
+      <li>핵심 3지표: dose · 총 물(아이스면 얼음량과 뜨거운 물량 분리 표시) · 비율 · 수온</li>
+      <li>장비/물: grinder · grind setting(단위) · water brand · bypass</li>
+      <li>단계: 순서 목록 - <code>order</code> · 제목 · 누적 목표 물량 · 소요 시간 · 지시문</li>
+      <li>주요 행동: <button type="button">타이머 시작</button> → <a href="timer.html#timer">Brew Timer</a></li>
+      <li>보조 행동: <button type="button">이 레시피로 기록</button> → <a href="logs.html#quick-log">Quick Log</a> · <a href="#recipe-form">편집</a> · <button type="button">삭제</button>(확인)</li>
+    </ul>
+  </section>
+  <section aria-labelledby="recipe-detail-states">
+    <h3 id="recipe-detail-states">상태</h3>
+    <details><summary>Not found</summary><p>삭제된 레시피. 목록 링크.</p></details>
+    <details><summary>Error</summary><p>원인 + 다시 시도.</p></details>
+  </section>
+  <section aria-labelledby="recipe-detail-notes">
+    <h3 id="recipe-detail-notes">메모</h3>
+    <ul>
+      <li>시드 사본도 일반 레시피처럼 편집 가능하되 출처 필드는 유지/표시한다.</li>
+      <li>아이스: <code>water_g</code>는 총량, 뜨거운 물 = 총량 − 얼음. UI가 이 불변식을 계산한다.</li>
+    </ul>
+  </section>
+</article>
+
+<article id="recipe-form" aria-labelledby="recipe-form-title">
+  <header>
+    <h2 id="recipe-form-title">Recipe 생성·편집</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/recipes/new</code>, <code>/recipes/:id/edit</code></dd>
+      <dt>유형</dt><dd>라우트 (모드만 다름)</dd>
+      <dt>Dominant job</dt><dd>레시피 의도와 단계 순서를 정확히 설계한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-2, FR-6</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="recipe-form-structure">
+    <h3 id="recipe-form-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>기본 정보</legend>
+        <p><label for="recipe-name">이름 *</label> <input id="recipe-name" name="name" required></p>
+        <p><label for="recipe-method">브루 방식</label> <select id="recipe-method" name="brewMethod"><option>V60</option><option>Kalita</option><option>Chemex</option><option>Origami</option><option>Switch</option><option>AeroPress</option><option>French press</option><option>기타</option></select></p>
+        <p><label><input type="checkbox" name="isIced"> 아이스로 내리기</label> <label for="recipe-ice">얼음 (g)</label> <input id="recipe-ice" name="iceG" type="number" inputmode="decimal" min="0" step="0.1"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>파라미터</legend>
+        <p><label for="recipe-dose">원두 (g) *</label> <input id="recipe-dose" name="doseG" type="number" inputmode="decimal" min="0" step="0.1" required></p>
+        <p><label for="recipe-water">총 물 (g) *</label> <input id="recipe-water" name="waterG" type="number" inputmode="decimal" min="0" step="0.1" required></p>
+        <p>비율: <output>1:16.0 (자동 계산)</output> <span>아이스면 뜨거운 물 = 총량 − 얼음</span></p>
+        <p><label for="recipe-cup">목표 컵 (ml)</label> <input id="recipe-cup" name="targetCupMl" type="number" inputmode="decimal" min="0"></p>
+        <p><label for="recipe-temp">수온 (°C)</label> <input id="recipe-temp" name="waterTempC" type="number" inputmode="decimal" min="0" max="100"></p>
+        <p><label for="recipe-grinder">그라인더</label> <select id="recipe-grinder" name="grinderId"><option>선택 안 함</option></select></p>
+        <p><label for="recipe-grind">분쇄 세팅</label> <input id="recipe-grind" name="grindSetting"> <label for="recipe-grind-unit">단위</label> <select id="recipe-grind-unit" name="grindUnit"><option>clicks</option><option>microns</option><option>setting</option><option>기타</option></select></p>
+        <p><label for="recipe-water-brand">물 브랜드</label> <select id="recipe-water-brand" name="waterBrandId"><option>선택 안 함</option></select></p>
+        <p><label for="recipe-bypass">바이패스 (g)</label> <input id="recipe-bypass" name="bypassG" type="number" inputmode="decimal" min="0"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>단계</legend>
+        <ol>
+          <li>
+            <p>1단계: <label>제목 <input name="stepTitle"></label> <label>누적 물량 (g) <input name="stepWater" type="number" inputmode="decimal" min="0"></label> <label>시간 (초) <input name="stepDuration" type="number" inputmode="numeric" min="0"></label> <label>지시문 <input name="stepInstruction"></label> <button type="button">위로</button> <button type="button">아래로</button> <button type="button">단계 삭제</button></p>
+          </li>
+        </ol>
+        <p><button type="button">단계 추가</button></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>메모·출처</legend>
+        <p><label for="recipe-notes">메모</label> <textarea id="recipe-notes" name="notes" rows="3"></textarea></p>
+        <p>출처(시드 사본): <output>James Hoffmann · 원문 링크</output> (읽기 전용)</p>
+      </fieldset>
+
+      <p><button type="submit">저장</button> <button type="button">취소</button></p>
+    </form>
+  </section>
+  <section aria-labelledby="recipe-form-states">
+    <h3 id="recipe-form-states">상태</h3>
+    <details><summary>검증 오류</summary><p>dose·물 필수, 얼음은 총량 미만. 오류 요약 + 인라인 메시지.</p></details>
+    <details><summary>단계 순서 충돌</summary><p>순번 중복 시 경고하고 저장 전에 재정렬.</p></details>
+    <details><summary>미저장 이탈</summary><p>"변경을 버릴까요?" 확인.</p></details>
+  </section>
+</article>
+</body>
+</html>

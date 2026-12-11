@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<title>BrewLog 와이어프레임 - Beans</title>
+</head>
+<body>
+<header>
+  <p><a href="index.html">← 화면 인벤토리</a></p>
+  <h1>Beans</h1>
+</header>
+<nav aria-label="이 파일의 화면">
+  <ul>
+    <li><a href="#beans-list">Beans 목록</a></li>
+    <li><a href="#bean-detail">Bean 상세</a></li>
+    <li><a href="#bean-form">Bean 생성·편집</a></li>
+  </ul>
+</nav>
+
+<article id="beans-list" aria-labelledby="beans-list-title">
+  <header>
+    <h2 id="beans-list-title">Beans 목록</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/beans</code></dd>
+      <dt>유형</dt><dd>라우트 (탭)</dd>
+      <dt>Dominant job</dt><dd>원두 라이브러리를 탐색하고 등록 진입점을 제공한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-4</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="beans-list-structure">
+    <h3 id="beans-list-structure">구조</h3>
+    <ul>
+      <li>헤더: 제목 · <button type="button">원두 추가</button> → <a href="#bean-form">Bean 생성</a></li>
+      <li>도구: 검색 입력(<code>type="search"</code>), 정렬 <select><option>최근 사용</option><option>로스팅일</option><option>이름</option></select>, 필터 <select><option>전체 상태</option><option>활성</option><option>종료</option><option>보관</option></select>, "대표 원두만" 체크박스</li>
+      <li>목록: 행 단위 <code>Table</code> - 이름 · 로스터 · 로스팅일 · 경과일(D-day) · 상태(텍스트) · 대표(체크 표시). 행 선택 → <a href="#bean-detail">Bean 상세</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="beans-list-states">
+    <h3 id="beans-list-states">상태</h3>
+    <details><summary>Empty</summary><p>"아직 원두가 없어요" + <button type="button">첫 원두 등록</button>.</p></details>
+    <details><summary>Loading</summary><p>행 스켈레톤 대신 짧은 상태 문구.</p></details>
+    <details><summary>Error</summary><p>원인 1줄 + 다시 시도. 로컬 캐시 행은 유지.</p></details>
+    <details><summary>Partial</summary><p>동기화 전 로컬 행이 있으면 "이 기기에만 있는 항목 N개" 표시.</p></details>
+  </section>
+  <section aria-labelledby="beans-list-notes">
+    <h3 id="beans-list-notes">메모</h3>
+    <ul>
+      <li>dense 데이터는 Card가 아닌 행으로 렌더링한다.</li>
+      <li>상태는 Badge가 아니라 텍스트/StatusDot으로 표현한다.</li>
+    </ul>
+  </section>
+</article>
+
+<article id="bean-detail" aria-labelledby="bean-detail-title">
+  <header>
+    <h2 id="bean-detail-title">Bean 상세</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/beans/:id</code></dd>
+      <dt>유형</dt><dd>라우트</dd>
+      <dt>Dominant job</dt><dd>원두의 현재 상태와 향미 맥락을 이해하고 관리한다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-4, FR-5</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="bean-detail-structure">
+    <h3 id="bean-detail-structure">구조</h3>
+    <ul>
+      <li>정체성: 이름 · 로스터 · 원산지 · 프로세스 · 로스팅 레벨 · 로스팅일(경과일/rest 계산) · 개봉일 · 상태 · 대표 여부</li>
+      <li>향미 노트 그룹:
+        <ul>
+          <li><strong>로스터 표기</strong> (읽기 전용)</li>
+          <li><strong>내 평가</strong> (피커로 수정)</li>
+        </ul>
+      </li>
+      <li>최근 연결 기록 3개: 날짜 · 레시피 · 평점. "전체 보기" → Logs.</li>
+      <li>행동: <button type="button">편집</button> → <a href="#bean-form">Bean 편집</a> · <button type="button">보관</button>/<button type="button">종료</button> · <button type="button">삭제</button>(파괴적, 확인 필요)</li>
+    </ul>
+  </section>
+  <section aria-labelledby="bean-detail-states">
+    <h3 id="bean-detail-states">상태</h3>
+    <details><summary>Not found</summary><p>삭제되었거나 동기화 전 다른 기기 항목. 목록으로 돌아가는 링크.</p></details>
+    <details><summary>Error</summary><p>원인 + 다시 시도. 편집 불가 시 이유 표시.</p></details>
+  </section>
+  <section aria-labelledby="bean-detail-trust">
+    <h3 id="bean-detail-trust">신뢰 표면</h3>
+    <aside aria-label="삭제 확인">
+      <p>삭제 시: "이 원두를 삭제하면 되돌릴 수 없어요. 연결된 기록은 남지만 원두 정보는 사라져요." <button type="button">취소</button> <button type="button">삭제</button></p>
+    </aside>
+  </section>
+</article>
+
+<article id="bean-form" aria-labelledby="bean-form-title">
+  <header>
+    <h2 id="bean-form-title">Bean 생성·편집</h2>
+    <dl>
+      <dt>라우트</dt><dd><code>/beans/new</code>, <code>/beans/:id/edit</code></dd>
+      <dt>유형</dt><dd>라우트 (같은 화면, 모드만 다름)</dd>
+      <dt>Dominant job</dt><dd>원두 정보를 정확히 입력해 재고와 향미 기준을 만든다.</dd>
+      <dt>관련 요구 사항</dt><dd>FR-4, FR-5</dd>
+    </dl>
+  </header>
+  <section aria-labelledby="bean-form-structure">
+    <h3 id="bean-form-structure">구조</h3>
+    <form>
+      <fieldset>
+        <legend>기본 정보</legend>
+        <p><label for="bean-name">이름 *</label> <input id="bean-name" name="name" required></p>
+        <p><label for="bean-roaster">로스터</label> <input id="bean-roaster" name="roaster"></p>
+        <p><label for="bean-origin">원산지</label> <input id="bean-origin" name="origin"></p>
+        <p><label for="bean-process">프로세스</label> <select id="bean-process" name="process"><option>선택 안 함</option><option>Washed</option><option>Natural</option><option>Honey</option><option>Anaerobic</option><option>기타</option></select></p>
+        <p><label for="bean-roast-level">로스팅 레벨</label> <select id="bean-roast-level" name="roastLevel"><option>선택 안 함</option><option>매우 라이트</option><option>라이트</option><option>미디엄 라이트</option><option>미디엄</option><option>미디엄 다크</option><option>다크</option><option>매우 다크</option></select></p>
+        <p><label for="bean-roast-date">로스팅일</label> <input id="bean-roast-date" name="roastDate" type="date"></p>
+        <p><label for="bean-opened">개봉일</label> <input id="bean-opened" name="openedAt" type="date"></p>
+        <p><label for="bean-weight">봉지 용량 (g)</label> <input id="bean-weight" name="bagSizeG" type="number" inputmode="decimal" min="0" step="0.1"></p>
+        <p><label for="bean-status">상태</label> <select id="bean-status" name="status"><option>활성</option><option>종료</option><option>보관</option></select></p>
+        <p><label><input type="checkbox" name="isPrimary"> 대표 원두로 지정</label></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>향미 노트</legend>
+        <p><strong>로스터 표기</strong> (봉투에 적힌 향미)</p>
+        <p>향미 피커: 카테고리 카드(뒤집기) → 세부 향미 칩. 선택 요약 칩 + "전체 해제".</p>
+        <p><strong>내 평가</strong> (내가 느낀 향미)</p>
+        <p>같은 피커, 별도 그룹·별도 저장(<code>source</code> 구분). 두 그룹을 한 목록에 합치지 않는다.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>메모</legend>
+        <p><label for="bean-notes">메모</label> <textarea id="bean-notes" name="notes" rows="3"></textarea></p>
+      </fieldset>
+
+      <p><button type="submit">저장</button> <button type="button">취소</button></p>
+    </form>
+  </section>
+  <section aria-labelledby="bean-form-states">
+    <h3 id="bean-form-states">상태</h3>
+    <details><summary>검증 오류</summary><p>오류 요약을 폼 상단에 두고 각 필드에 인라인 메시지. 이름 필수, 음수 무게 금지.</p></details>
+    <details><summary>저장 중</summary><p>버튼 비활성 + "저장 중" 문구. 입력은 보존.</p></details>
+    <details><summary>저장 실패</summary><p>원인 + 다시 시도. 입력값 유지.</p></details>
+    <details><summary>미저장 이탈</summary><p>뒤로가기 시 "변경을 버릴까요?" 확인.</p></details>
+  </section>
+</article>
+</body>
+</html>

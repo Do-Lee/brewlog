@@ -1,0 +1,42 @@
+# Phase 4 - 핵심 화면
+
+선행: Phase 3 · 후속: Phase 5 · 관련: `docs/ui/v5/index.html` (25개 화면), `DESIGN.md`
+
+## 목표
+
+와이어프레임/프로토타입의 25개 화면을 Astryx 템플릿 기반으로 실제 구현한다. 각 화면은 dominant job, 스크롤 예산(1.5 viewport), 상태(Data/Empty/Loading/Error/Partial)를 지킨다.
+
+## 체크리스트
+
+- [ ] Home: 다음 브루 안내 1개 + 최근 기록 + Stats 경로
+- [ ] Timer: 레시피 타이머·스탠드얼론·스톱워치, deadline 계산, 단계 전환 `aria-live`, 완료 CTA
+- [ ] Logs 목록 · Quick Log(아이스 입력 포함) · Log 상세(계획 vs 실제 diff, 추출 흐름) · Tasting(향미 피커·순서)
+- [ ] Recipes 목록 · 상세(출처·계보) · 폼(단계별 수온)
+- [ ] Beans 목록 · 상세 · 폼(향미 출처 분리)
+- [ ] Stats · Comparison
+- [ ] Equipment 목록 · 폼
+- [ ] Water brands 관리 (목록·폼)
+- [ ] Settings · Data Management (화면 레이아웃만. 내보내기/가져오기 동작은 Phase 7에서 연결)
+- [ ] Supabase 의존 화면(Auth, Guest 마이그레이션, 동기화 충돌, 계정 삭제)은 Phase 5-7에서 구현한다
+- [ ] Liquid Glass "Deploy" 데모는 MVP 밖: 정적 목업만 유지하고, 실제 도입은 Tailwind v4 + shadcn 승인 시 별도 슬라이스로 진행한다
+- [ ] 각 화면: `astryx build "<화면>"` → `template <name> <path>`, 프레임 유지
+- [ ] 각 화면: prop은 `astryx component <Name>`으로 확인, raw `<div>`/hex/px 없음
+- [ ] 긴 폼: "고급 설정" 접기 + sticky action bar + 집중 모드
+- [ ] 모든 화면에 Empty/Loading/Error/Partial 상태(해당 시)
+
+## 테스트
+
+- [ ] 화면별 Playwright 스모크 + axe(serious/critical 0)
+- [ ] Quick Log: 저장 → Logs 목록 → 상세 반영
+- [ ] 변수 1개 e2e: 부모 선택 → 상속 표시 → 변수 변경 → 저장 → 부모 수정 후에도 과거 로그 불변
+- [ ] 향미 피커 e2e: 카드 열림(하나만) → 칩 선택 → 요약 순서 변경 → 제거
+- [ ] 아이스 토글: 얼음 필드 표시, 뜨거운 물 계산
+- [ ] 화면별 높이 측정: 주요 작업 화면 1.5 viewport 초과 목록 기록
+- [ ] 360px에서 핵심 CTA 도달 가능
+
+## 종료 조건
+
+- Phase 4 범위의 화면이 라우팅되고(총 25개 중 Supabase 의존 6개는 Phase 5-7), 주요 여정 1-5 e2e가 통과한다.
+- 접근성 스모크(axe serious/critical 0)가 화면별로 통과한다.
+- `astryx doctor --built dist`는 빌드 전체에 한 번 실행해 실패 0. 화면별 판정은 axe·e2e 증거로 한다.
+- 1.5 viewport를 넘는 화면은 실패로 본다: 접기·단계화·분리로 해결하거나, 예외는 DESIGN.md에 근거를 남겨 승인받은 경우만 허용한다.
