@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
@@ -54,6 +55,7 @@ export function StatsScreen() {
               남겨 주세요.
             </Text>
           ) : null}
+          <Grid columns={{ minWidth: 260, max: 2 }}>
           <List hasDividers>
             <Item as="li" label="평균 평점" endContent={summary.averageRating ?? "—"} />
             <Item
@@ -74,6 +76,7 @@ export function StatsScreen() {
             />
             <Item as="li" label="기록 수" endContent={summary.count} />
           </List>
+          </Grid>
         </>
       )}
 
