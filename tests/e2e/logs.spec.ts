@@ -19,6 +19,20 @@ test("saves a quick log and lists it", async ({ page }) => {
   await expect(
     page.getByText("아직 기록이 없어요. 첫 브루를 남겨 보세요."),
   ).toHaveCount(0);
+
+  // Open the saved log and add a tasting with one flavor.
+  await page.locator('a[href^="/logs/"]').first().click();
+  await page.getByRole("button", { name: "테이스팅 추가" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("테이스팅");
+  await page.locator("details.flavor-section summary").first().click();
+  await page
+    .locator('details.flavor-section input[type="checkbox"]')
+    .first()
+    .check();
+  await page.getByRole("button", { name: "저장", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/logs\/[^/]+$/);
+  await expect(page.getByText("내 평가", { exact: true })).toBeVisible();
 });
 
 test("timer starts, pauses and moves to the next step", async ({ page }) => {

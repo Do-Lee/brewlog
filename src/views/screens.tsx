@@ -27,12 +27,16 @@ export {
   BeanFormScreen,
   BeansListScreen,
 } from "./beans/BeansScreens";
-export const RecipesListScreen = stub("레시피", "레시피를 찾고 기본 레시피에서 시작한다.", "4");
-export const RecipeDetailScreen = stub("레시피 상세", "레시피 의도와 추출 순서를 확인한다.", "4");
-export const RecipeFormScreen = stub("레시피 편집", "레시피와 단계를 설계한다.", "4");
+export {
+  RecipeDetailScreen,
+  RecipeFormScreen,
+  RecipesListScreen,
+} from "./recipes/RecipesScreens";
 export { LogsListScreen, QuickLogScreen } from "./logs/LogsScreens";
-export const LogDetailScreen = stub("기록 상세", "결과를 이해하고 다음 행동을 정한다.", "4");
-export const TastingFormScreen = stub("테이스팅", "감각 회고와 향미 평가를 남긴다.", "4");
+export {
+  LogDetailScreen,
+  TastingFormScreen,
+} from "./logs/LogDetailScreens";
 export { TimerScreen } from "./timer/TimerScreen";
 export const StatsScreen = stub("통계", "다음 브루에서 무엇을 바꿀지 알려준다.", "4");
 export const ComparisonScreen = stub("비교", "레시피와 로그의 차이를 판단한다.", "4");

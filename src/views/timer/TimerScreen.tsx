@@ -6,7 +6,7 @@ import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   ensureOnboardingRecipes,
@@ -42,12 +42,14 @@ export function TimerScreen() {
     return recipesRepo.list();
   });
   const [recipeId, setRecipeId] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
-    if (recipeId === null && recipes && recipes.length > 0) {
-      setRecipeId(recipes[0].id);
-    }
-  }, [recipes, recipeId]);
+    if (recipeId !== null || !recipes || recipes.length === 0) return;
+    const requested = searchParams.get("recipe");
+    const match = recipes.find((recipe) => recipe.id === requested);
+    setRecipeId(match ? match.id : recipes[0].id);
+  }, [recipes, recipeId, searchParams]);
 
   const { data: recipeSteps } = useAsyncData(
     async () =>

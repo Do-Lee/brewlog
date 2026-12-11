@@ -36,6 +36,19 @@ a,
   outline-offset: var(--focus-outline-offset, 2px);
 }
 
+.flavor-section {
+  padding: var(--spacing-3, 0.75rem) var(--spacing-4, 1rem);
+  border: 1px solid
+    color-mix(in srgb, var(--flavor-color, var(--color-border)) 45%, var(--color-border));
+  border-radius: var(--radius-element, 10px);
+  background: var(--color-background-surface);
+}
+
+.flavor-section summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
