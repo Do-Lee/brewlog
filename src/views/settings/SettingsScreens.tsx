@@ -3,7 +3,6 @@ import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Field } from "@astryxdesign/core/Field";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Layout } from "@astryxdesign/core/Layout";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -51,12 +50,8 @@ export function SettingsScreen() {
   }
 
   return (
-    <Layout
-      contentWidth={640}
-      padding={2}
-      header={<Heading level={1}>설정</Heading>}
-      content={
-        <VStack gap={3}>
+    <VStack gap={3}>
+      <Heading level={1}>설정</Heading>
           <Heading level={2}>계정</Heading>
           {session ? (
             <List hasDividers>
@@ -111,9 +106,7 @@ export function SettingsScreen() {
             />
             <Item as="li" label="버전" endContent="0.1.0" />
           </List>
-        </VStack>
-      }
-    />
+    </VStack>
   );
 }
 
