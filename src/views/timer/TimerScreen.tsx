@@ -143,7 +143,7 @@ export function TimerScreen() {
   }
 
   return (
-    <VStack gap={3}>
+    <VStack gap={3} hAlign="center">
       <Heading level={1}>브루 타이머</Heading>
 
       <Selector
