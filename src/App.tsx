@@ -14,11 +14,11 @@ import { RouteFocus } from "./components/RouteFocus";
 import { t } from "./i18n";
 import { appRoutes, navSections } from "./routes";
 
-function AppNav() {
+function NavSections() {
   const { pathname } = useLocation();
 
   return (
-    <SideNav header={<SideNavHeading heading="BrewLog" headingHref="/" />}>
+    <>
       {navSections.map((section) => (
         <SideNavSection key={section.title} title={t(section.title)}>
           {section.items.map((item) => (
@@ -35,7 +35,7 @@ function AppNav() {
           ))}
         </SideNavSection>
       ))}
-    </SideNav>
+    </>
   );
 }
 
@@ -43,7 +43,16 @@ export default function App() {
   return (
     <BrowserRouter>
       <LinkProvider component={AppLink}>
-        <AppShell sideNav={<AppNav />}>
+        <AppShell
+          sideNav={
+            <SideNav
+              header={<SideNavHeading heading="BrewLog" headingHref="/" />}
+            >
+              <NavSections />
+            </SideNav>
+          }
+          mobileNav={{ hasToggle: true, content: <NavSections /> }}
+        >
           <RouteFocus />
           <Layout contentWidth={640}>
             <Routes>
