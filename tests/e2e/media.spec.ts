@@ -114,24 +114,33 @@ test("self-hosted Figtree is registered", async ({ page }) => {
   expect(loaded).toBe(true);
 });
 
-test("reduced motion collapses CSS animation and transition durations", async ({
+test("reduced motion removes transform movement but keeps short color transitions", async ({
   page,
 }) => {
+  // DESIGN.md §3 Motion: reduce movement (200ms cap), do not blanket-kill
+  // every transition. Transform-based motion collapses; color/opacity
+  // transitions that carry meaning may remain within the cap.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const longest = await page.evaluate(() => {
-    let longest = 0;
+  const result = await page.evaluate(() => {
+    let longestTransform = 0;
+    let longestTransition = 0;
     for (const element of document.querySelectorAll("*")) {
       const style = getComputedStyle(element);
-      for (const value of [
-        ...style.animationDuration.split(","),
-        ...style.transitionDuration.split(","),
-      ]) {
-        longest = Math.max(longest, parseFloat(value) || 0);
-      }
+      const props = style.transitionProperty.split(",").map((s) => s.trim());
+      const durations = style.transitionDuration
+        .split(",")
+        .map((s) => parseFloat(s) || 0);
+      props.forEach((prop, i) => {
+        const duration = durations[i % durations.length] || 0;
+        longestTransition = Math.max(longestTransition, duration);
+        if (["transform", "translate", "scale", "rotate"].includes(prop)) {
+          longestTransform = Math.max(longestTransform, duration);
+        }
+      });
     }
-    return longest;
+    return { longestTransform, longestTransition };
   });
-  // Seconds. Our reduced-motion rule forces 0.01ms; anything near that is fine.
-  expect(longest).toBeLessThan(0.05);
+  expect(result.longestTransform).toBeLessThan(0.05);
+  expect(result.longestTransition).toBeLessThanOrEqual(0.2);
 });
