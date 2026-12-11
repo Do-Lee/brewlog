@@ -36,7 +36,7 @@
 
 ## 진행 기록 (2026-12-11)
 
-- **완료:** 전 라우트 axe(18개 라우트, chromium+webkit, serious/critical 0), 폭 매트릭스 360/390/768/1280 자동화, 스크롤 예산 실측(최대 Quick Log 1.44x), 키보드 스킵 링크·내비게이션·딥링크/뒤로가기 테스트, `astryx doctor --built dist` 통과.
-- **미완료:** 320px·200% reflow, 스크린 리더 수동 검사, 다크 모드·reduced motion·대비 측정, 오프라인, Lighthouse 예산 판정.
+- **완료:** 전 라우트 axe(18개 라우트, chromium+webkit, serious/critical 0), 폭 매트릭스 320/360/390/768/1280px + 200% 텍스트 reflow 자동화, 스크롤 예산 실측(최대 Quick Log 1.44x), 다크 모드 전 라우트 렌더, reduced motion 무애니메이션 확인, 오프라인 로컬 기록, 키보드 스킵 링크·내비게이션·딥링크/뒤로가기 테스트, Lighthouse 모바일 기준선(Performance 100 · Accessibility 100 · LCP 1.1s · TBT 0ms · CLS 0.001), `astryx doctor --built dist` 통과.
+- **미완료:** 스크린 리더 수동 검사, 향미 카드 렌더 대비 실측(카탈로그 hex 단위 테스트는 통과).
 - **차단:** iPhone Safari 실기기 확인(실기기 필요). Playwright WebKit은 Safari가 아니라는 경계를 테스트 주석과 테스트 계획에 명시했다.
-- **e2e 전체:** 54 passed (chromium+webkit, 2026-12-11).
+- **e2e 전체:** 59 passed (chromium+webkit, 2026-12-11).
