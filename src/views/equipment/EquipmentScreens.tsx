@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -65,16 +67,24 @@ export function EquipmentListScreen() {
         />
       </HStack>
 
-      {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
+      {status === "loading" ? (
+        <VStack gap={2} aria-hidden="true">
+          <Skeleton height={48} />
+          <Skeleton height={48} index={1} />
+          <Skeleton height={48} index={2} />
+        </VStack>
+      ) : null}
       {status === "error" ? (
         <Text type="supporting" color="secondary">
           장비를 불러오지 못했어요.
         </Text>
       ) : null}
       {status === "ready" && data.length === 0 ? (
-        <Text type="supporting" color="secondary">
-          아직 장비가 없어요. 그라인더부터 등록해 보세요.
-        </Text>
+        <EmptyState
+          headingLevel={2}
+          title="아직 장비가 없어요"
+          description="그라인더부터 등록해 보세요."
+        />
       ) : null}
       {status === "ready" && data.length > 0 && filteredEquipment.length === 0 ? (
         <Text type="supporting" color="secondary">

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -31,9 +32,11 @@ function signUpErrorText(code: string | undefined): string {
 
 function SetupNotice() {
   return (
-    <Text type="supporting" color="secondary">
-      {NOT_CONFIGURED}
-    </Text>
+    <Banner
+      status="warning"
+      title="로컬 Supabase가 설정되지 않았어요"
+      description=".env.local에 VITE_SUPABASE_URL과 VITE_SUPABASE_ANON_KEY를 넣어 주세요."
+    />
   );
 }
 

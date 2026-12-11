@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Field } from "@astryxdesign/core/Field";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
@@ -192,9 +194,7 @@ export function DataManagementScreen() {
     return (
       <VStack gap={2}>
         <Heading level={1}>데이터 관리</Heading>
-        <Text type="supporting" color="secondary">
-          데이터를 읽지 못했어요.
-        </Text>
+        <Banner status="error" title="데이터를 읽지 못했어요." />
       </VStack>
     );
   }
@@ -215,18 +215,17 @@ export function DataManagementScreen() {
     <VStack gap={3}>
       <Heading level={1}>데이터 관리</Heading>
 
-      <details open>
-        <summary>데이터 현황</summary>
-      <List hasDividers>
+      <Collapsible trigger="데이터 현황">
+        <List hasDividers>
         {counts.map(([label, count]) => (
           <Item key={label} as="li" label={label} endContent={count} />
         ))}
-      </List>
-      </details>
+        </List>
+      </Collapsible>
 
       <Heading level={2}>내보내기</Heading>
       <Text type="supporting" color="secondary">
-        버전드 JSON 파일로 내려받아요. 동기화 대기열과 커서는 포함하지 않아요.
+        백업을 JSON 파일로 내려받아요. 동기화 대기열과 커서는 포함하지 않아요.
       </Text>
       <Button label="JSON으로 내보내기" onClick={handleExport} />
       {message ? <Text type="supporting">{message}</Text> : null}

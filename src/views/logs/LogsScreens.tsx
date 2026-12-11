@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Selector } from "@astryxdesign/core/Selector";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -89,16 +92,24 @@ export function LogsListScreen() {
         />
       </HStack>
 
-      {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
+      {status === "loading" ? (
+        <VStack gap={2} aria-hidden="true">
+          <Skeleton height={48} />
+          <Skeleton height={48} index={1} />
+          <Skeleton height={48} index={2} />
+        </VStack>
+      ) : null}
       {status === "error" ? (
         <Text type="supporting" color="secondary">
           기록을 불러오지 못했어요.
         </Text>
       ) : null}
       {status === "ready" && data.logs.length === 0 ? (
-        <Text type="supporting" color="secondary">
-          아직 기록이 없어요. 첫 브루를 남겨 보세요.
-        </Text>
+        <EmptyState
+          headingLevel={2}
+          title="아직 기록이 없어요"
+          description="첫 브루를 남겨 보세요."
+        />
       ) : null}
       {status === "ready" && data.logs.length > 0 && filteredLogs.length === 0 ? (
         <Text type="supporting" color="secondary">
@@ -367,15 +378,14 @@ export function QuickLogScreen() {
       <TextInput label="변경 메모" value={changeNote} onChange={setChangeNote} />
 
       {recipe ? (
-        <details>
-          <summary>계획값 보기</summary>
+        <Collapsible trigger="계획값 보기" defaultIsOpen={false}>
           <List hasDividers>
             <Item as="li" label="원두" endContent={`${recipe.doseG ?? "—"} g`} />
             <Item as="li" label="물" endContent={`${recipe.waterG ?? "—"} g`} />
             <Item as="li" label="비율" endContent={ratio(recipe.doseG, recipe.waterG) ?? "—"} />
             <Item as="li" label="수온" endContent={`${recipe.waterTempC ?? "—"}°C`} />
           </List>
-        </details>
+        </Collapsible>
       ) : null}
 
       <TextArea label="메모" value={notes} onChange={setNotes} rows={2} />

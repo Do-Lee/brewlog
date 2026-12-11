@@ -16,9 +16,7 @@ test("saves a quick log and lists it", async ({ page }) => {
   await page.getByRole("button", { name: "저장" }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("기록");
-  await expect(
-    page.getByText("아직 기록이 없어요. 첫 브루를 남겨 보세요."),
-  ).toHaveCount(0);
+  await expect(page.getByText("아직 기록이 없어요")).toHaveCount(0);
 
   // Open the saved log and add a tasting with one flavor.
   await page.locator('a[href^="/logs/"]').first().click();

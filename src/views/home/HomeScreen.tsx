@@ -5,6 +5,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
 import { Link } from "@astryxdesign/core/Link";
 import { List } from "@astryxdesign/core/List";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate } from "react-router-dom";
@@ -86,9 +87,11 @@ export function HomeScreen() {
               </Text>
             </>
           ) : (
-            <Text type="supporting" color="secondary">
-              다음 브루를 준비하고 있어요…
-            </Text>
+            <VStack gap={2} aria-hidden="true">
+              <Skeleton height={24} width="60%" />
+              <Skeleton height={16} width="85%" index={1} />
+              <Skeleton height={16} width="70%" index={2} />
+            </VStack>
           )}
           <HStack gap={2}>
             <Button

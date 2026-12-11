@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
@@ -9,6 +11,7 @@ import {
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
 import { Selector } from "@astryxdesign/core/Selector";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -114,16 +117,24 @@ export function BeansListScreen() {
         <SegmentedControlItem value="archived" label={STATUS_LABELS.archived} />
       </SegmentedControl>
 
-      {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
+      {status === "loading" ? (
+        <VStack gap={2} aria-hidden="true">
+          <Skeleton height={48} />
+          <Skeleton height={48} index={1} />
+          <Skeleton height={48} index={2} />
+        </VStack>
+      ) : null}
       {status === "error" ? (
         <Text type="supporting" color="secondary">
           원두를 불러오지 못했어요.
         </Text>
       ) : null}
       {status === "ready" && data.length === 0 ? (
-        <Text type="supporting" color="secondary">
-          아직 원두가 없어요. 첫 원두를 등록해 보세요.
-        </Text>
+        <EmptyState
+          headingLevel={2}
+          title="아직 원두가 없어요"
+          description="첫 원두를 등록해 보세요."
+        />
       ) : null}
       {status === "ready" && data.length > 0 && filteredBeans.length === 0 ? (
         <Text type="supporting" color="secondary">
@@ -457,14 +468,12 @@ export function BeanFormScreen() {
       <Text type="supporting" color="secondary">
         로스터 라벨에 적힌 향미를 골라요. 내 평가와 구분해 저장돼요.
       </Text>
-      <details>
-        <summary>
-          향미 고르기 (선택{" "}
-          {Object.values(flavors).reduce((total, keys) => total + keys.length, 0)}
-          개)
-        </summary>
+      <Collapsible
+        defaultIsOpen={false}
+        trigger={`향미 고르기 (선택 ${Object.values(flavors).reduce((total, keys) => total + keys.length, 0)}개)`}
+      >
         <FlavorPicker selected={flavors} onChange={setFlavors} />
-      </details>
+      </Collapsible>
 
       <div className="action-bar">
         <Button
