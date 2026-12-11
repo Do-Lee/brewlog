@@ -5,10 +5,9 @@ test("home renders the app shell", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("홈");
 });
 
-test.describe("360px viewport", () => {
-  test.use({ viewport: { width: 360, height: 740 } });
-
-  test("has no horizontal scroll", async ({ page }) => {
+for (const width of [360, 390, 768, 1280]) {
+  test(`${width}px viewport has no horizontal scroll`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const overflow = await page.evaluate(
       () =>
@@ -17,4 +16,4 @@ test.describe("360px viewport", () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
-});
+}
