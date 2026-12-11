@@ -30,3 +30,8 @@
 ## 종료 조건
 
 셸·라우터·테마·i18n이 동작하고, 스텁 25개가 접근성 위반 없이 오가며, `astryx doctor --built`가 통과한다.
+
+## 진행 기록 (2026-12-11)
+
+- **리뉴얼:** 모바일(<768px)에서 SideNav 대신 자체 하단 탭 5개(`src/components/BottomNav.tsx`)와 모바일 헤더를 렌더한다(`useMediaQuery`). 데스크톱은 SideNav 유지. Astryx `MobileNav` 드로어는 채택하지 않는다(DESIGN.md §4에 근거 기록).
+- Home을 숫자 중심 허브로 갱신: 다음 브루의 비율·물량·원두를 큰 tabular 숫자로 먼저 보여준다.

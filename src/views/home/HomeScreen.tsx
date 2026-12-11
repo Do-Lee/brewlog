@@ -14,6 +14,7 @@ import {
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { suggestNextBrew } from "../../services/next-brew-service";
+import { ratio } from "../../services/parameter-service";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("ko-KR", {
@@ -35,6 +36,13 @@ export function HomeScreen() {
   });
 
   const suggestion = data ? suggestNextBrew(data) : null;
+  const recipe =
+    suggestion?.recipeId && data
+      ? data.recipes.find((entry) => entry.id === suggestion.recipeId)
+      : undefined;
+  const bean =
+    data?.beans.find((entry) => entry.isPrimary) ?? data?.beans[0];
+  const brewRatio = recipe ? ratio(recipe.doseG, recipe.waterG) : null;
 
   return (
     <VStack gap={3}>
@@ -43,6 +51,22 @@ export function HomeScreen() {
 
       {suggestion ? (
         <VStack gap={1}>
+          <Text type="label" color="secondary">
+            다음 브루
+          </Text>
+          <Text size="4xl" weight="bold" as="p" className="num">
+            {brewRatio === null ? "첫 잔" : `1:${brewRatio}`}
+          </Text>
+          <Text type="supporting" color="secondary">
+            {recipe
+              ? `${recipe.doseG ?? "—"} g → ${recipe.waterG ?? "—"} g${recipe.isIced ? " (아이스)" : ""}`
+              : "기본 레시피로 시작해 보세요"}
+          </Text>
+          {bean ? (
+            <Text type="supporting" color="secondary">
+              {bean.name}
+            </Text>
+          ) : null}
           <Heading level={2}>{suggestion.title}</Heading>
           <Text type="supporting">{suggestion.reason}</Text>
         </VStack>

@@ -137,9 +137,10 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 |---|---|---|
 | > 1024px | SideNav + content + (필요 시) end panel 380px. 텍스트/폼은 contentWidth ~640, 혼합 콘텐츠는 ~960으로 캡 | `AppShell` + `SideNav` |
 | 768–1024px | 2영역. end panel(레시피 요약, 통계 탐색 등)은 Dialog로 이동 | `useMediaQuery('(max-width: 1024px)')`로 panel ↔ Dialog 전환 |
-| < 768px (mobile) | 1영역. 모든 화면이 단일 컬럼, 하단 고정 내비게이션 | `AppShell`의 `mobileNav` breakpoint (예: `"md"`)로 `MobileNav` swap |
+| < 768px (mobile) | 1영역. 모든 화면이 단일 컬럼, 하단 고정 탭 5개(홈·기록·타이머·레시피·원두) | `useMediaQuery('(max-width: 767px)')`로 SideNav ↔ BottomNav 전환 |
 
 - 화면이 좁아도 영역을 균등하게 찌그러뜨리지 않는다. 공간이 부족한 영역은 버리거나, 요청 시에만 열리는 Dialog/BottomSheet로 바꾼다.
+- 모바일에서는 AppShell의 SideNav를 렌더하지 않고 자체 하단 탭(`BottomNav`)을 쓴다. Astryx `MobileNav`(드로어)는 채택하지 않는다: 한 손 엄지 도달과 앱 같은 전환이 우선이다.
 - 다시 흐르는(reflow) 컬럼은 `Grid columns={{minWidth, max}}`를 쓴다(예: `{minWidth: 240, max: 4}` — 넓으면 최대 4열, 좁으면 1열). 숫자형 `columns={4}`는 모든 너비에서 4열이라 폰에서 깨지므로, 고정 행(예: 요일 행)처럼 의도적으로 고정된 경우에만 쓴다.
 - 향미 카테고리 그리드는 `Grid columns={{minWidth: 150, max: 4}}`로 reflow한다. 뒤집힌 카드의 세부 칩은 카드 안에서 줄바꿈되고 페이지 가로 스크롤을 만들지 않는다.
 - contentWidth 캡은 넓은 화면에서도 유지한다. 짧은 폼은 넓은 템플릿 프레임이나 멀티컬럼 그리드 안에서도 자기 640 컬럼을 지킨다. 넓어졌다는 이유로 정보 밀도를 자동으로 올리지 않는다(wide-screen dashboard creep 방지).
