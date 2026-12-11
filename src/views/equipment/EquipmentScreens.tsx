@@ -17,6 +17,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { equipmentRepo } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { useDraft } from "../../hooks/use-draft";
 import { newSyncFields } from "../../models/entity";
 import type { Equipment, EquipmentType } from "../../models/types";
 import { EQUIPMENT_TYPES } from "../../models/types";
@@ -114,7 +115,8 @@ export function EquipmentListScreen() {
 export function EquipmentFormScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState({
+  const isNew = id === undefined;
+  const [editForm, setEditForm] = useState({
     type: "grinder" as EquipmentType,
     name: "",
     brand: "",
@@ -122,6 +124,16 @@ export function EquipmentFormScreen() {
     notes: "",
     isPrimary: false,
   });
+  const [draftForm, setDraftForm, clearDraftForm] = useDraft("equipment-form:new", {
+    type: "grinder" as EquipmentType,
+    name: "",
+    brand: "",
+    model: "",
+    notes: "",
+    isPrimary: false,
+  });
+  const form = isNew ? draftForm : editForm;
+  const setForm = isNew ? setDraftForm : setEditForm;
   const [ready, setReady] = useState(id === undefined);
 
   useEffect(() => {
@@ -162,6 +174,7 @@ export function EquipmentFormScreen() {
       isPrimary: form.isPrimary,
     };
     await equipmentRepo.save(equipment);
+    if (isNew) clearDraftForm();
     navigate("/equipment");
   }
 

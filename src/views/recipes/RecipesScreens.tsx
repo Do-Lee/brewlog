@@ -19,6 +19,7 @@ import {
 } from "../../data/repositories";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { useDraft } from "../../hooks/use-draft";
 import { newSyncFields } from "../../models/entity";
 import type {
   BrewMethod,
@@ -247,7 +248,8 @@ export function RecipeFormScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
   const loadedSteps = useRef(new Map<string, RecipeStep>());
-  const [form, setForm] = useState({
+  const isNew = id === undefined;
+  const [editForm, setEditForm] = useState({
     name: "",
     brewMethod: "v60" as BrewMethod,
     isIced: false,
@@ -258,7 +260,24 @@ export function RecipeFormScreen() {
     grindSetting: "",
     notes: "",
   });
-  const [steps, setSteps] = useState<StepForm[]>([]);
+  const [draftForm, setDraftForm, clearDraftForm] = useDraft("recipe-form:new", {
+    name: "",
+    brewMethod: "v60" as BrewMethod,
+    isIced: false,
+    doseG: "",
+    waterG: "",
+    iceG: "",
+    waterTempC: "",
+    grindSetting: "",
+    notes: "",
+  });
+  const form = isNew ? draftForm : editForm;
+  const setForm = isNew ? setDraftForm : setEditForm;
+  const [editSteps, setEditSteps] = useState<StepForm[]>([]);
+  const [draftSteps, setDraftSteps, clearDraftSteps] =
+    useDraft<StepForm[]>("recipe-form:new-steps", []);
+  const steps = isNew ? draftSteps : editSteps;
+  const setSteps = isNew ? setDraftSteps : setEditSteps;
   const [ready, setReady] = useState(id === undefined);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -360,6 +379,7 @@ export function RecipeFormScreen() {
     }
 
     setIsSaving(false);
+    if (isNew) { clearDraftForm(); clearDraftSteps(); }
     navigate(`/recipes/${saved.id}`);
   }
 

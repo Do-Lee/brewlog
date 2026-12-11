@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -24,6 +24,7 @@ import {
   waterBrandsRepo,
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { useDraft } from "../../hooks/use-draft";
 import type { BrewLog, ChangedVariable, RecipeStep } from "../../models/types";
 import { CHANGED_VARIABLES } from "../../models/types";
 import { createLogFromRecipe, repeatFromParent } from "../../services/log-service";
@@ -164,20 +165,32 @@ export function QuickLogScreen() {
     return { beans, recipes, logs };
   });
 
-  const [beanId, setBeanId] = useState("");
-  const [recipeId, setRecipeId] = useState("");
+  // Drafts survive reload/session expiry (same pattern as the bean form):
+  // a reload mid-capture must not lose what was typed after brewing.
+  const [beanId, setBeanId, clearBeanId] = useDraft("quicklog:beanId", "");
+  const [recipeId, setRecipeId, clearRecipeId] = useDraft("quicklog:recipeId", "");
+  const appliedRecipeRef = useRef(recipeId);
   const [searchParams] = useSearchParams();
-  const [parentId, setParentId] = useState(searchParams.get("from") ?? "");
-  const [changedVariable, setChangedVariable] =
-    useState<ChangedVariable>("none");
-  const [changedValue, setChangedValue] = useState("");
-  const [changeNote, setChangeNote] = useState("");
-  const [dose, setDose] = useState("");
-  const [water, setWater] = useState("");
-  const [temp, setTemp] = useState("");
-  const [brewTime, setBrewTime] = useState("");
-  const [cup, setCup] = useState("");
-  const [notes, setNotes] = useState("");
+  const [parentId, setParentId, clearParentId] = useDraft(
+    "quicklog:parentId",
+    searchParams.get("from") ?? "",
+  );
+  const [changedVariable, setChangedVariable, clearChangedVariable] =
+    useDraft<ChangedVariable>("quicklog:changedVariable", "none");
+  const [changedValue, setChangedValue, clearChangedValue] = useDraft(
+    "quicklog:changedValue",
+    "",
+  );
+  const [changeNote, setChangeNote, clearChangeNote] = useDraft(
+    "quicklog:changeNote",
+    "",
+  );
+  const [dose, setDose, clearDose] = useDraft("quicklog:dose", "");
+  const [water, setWater, clearWater] = useDraft("quicklog:water", "");
+  const [temp, setTemp, clearTemp] = useDraft("quicklog:temp", "");
+  const [brewTime, setBrewTime, clearBrewTime] = useDraft("quicklog:brewTime", "");
+  const [cup, setCup, clearCup] = useDraft("quicklog:cup", "");
+  const [notes, setNotes, clearNotes] = useDraft("quicklog:notes", "");
   const [steps, setSteps] = useState<RecipeStep[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -216,7 +229,8 @@ export function QuickLogScreen() {
   }, [recipeId]);
 
   useEffect(() => {
-    if (!recipe) return;
+    if (!recipe || recipe.id === appliedRecipeRef.current) return;
+    appliedRecipeRef.current = recipe.id;
     setDose(recipe.doseG === null ? "" : String(recipe.doseG));
     setWater(recipe.waterG === null ? "" : String(recipe.waterG));
     setTemp(recipe.waterTempC === null ? "" : String(recipe.waterTempC));
@@ -255,6 +269,12 @@ export function QuickLogScreen() {
     }
 
     await logsRepo.save(log);
+    // Saved: drop the draft so the next capture starts clean.
+    for (const clear of [
+      clearBeanId, clearRecipeId, clearParentId, clearChangedVariable,
+      clearChangedValue, clearChangeNote, clearDose, clearWater, clearTemp,
+      clearBrewTime, clearCup, clearNotes,
+    ]) clear();
     setIsSaving(false);
     showToast({ body: "브루를 저장했어요" });
     navigate("/logs");
