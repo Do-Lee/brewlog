@@ -1,6 +1,6 @@
 # Phase 4D — 적대적 QA 반영 수정
 
-Status: Draft (2026-12-11)
+Status: 완료 (2026-12-11, 개선+적대 QA 10사이클 반복 — F-1~F-5 및 추가 공격 전부 커밋·검증됨. 전체 e2e 118 passed, doctor fail 0)
 상위: `phase-04c-design-renewal.md` (완료) · 개정 `DESIGN.md`
 증거: `tests/e2e/adversarial.spec.ts`, `docs/qa/2026-12-11-adv/`, 커밋 `6a2e37d` · `ab8cef4` · `fe60f81`
 
@@ -78,3 +78,21 @@ Status: Draft (2026-12-11)
 - 전체 e2e 통과, axe serious/critical 0, 폭 매트릭스·스크롤 예산 OVER 없음,
   `astryx doctor --built dist` fail 0.
 - 공격 결과와 증거가 `docs/qa/` run note에 남는다.
+
+## 실행 기록 (2026-12-11, 개선+적대 QA 10사이클)
+
+| 사이클 | 공격 | 결과 |
+|---|---|---|
+| C1 (F-1) | 물 브랜드 TDS 문자/음수 | 결함 증명 → 양의 유한값 게이트로 수정 |
+| C2 (F-2) | 손상·미래버전·과대 백업 파일 | 오류 처리 정상. 단 가져오기 성공 메시지가 부모 새로고침에 지워지는 결함 발견 → 메시지 상태를 부모로 승격해 수정 |
+| C3 (F-3) | 타이머 연타 토글, 20단계 클램프 | 결함 없음 |
+| C4 (F-4) | 200% 확대 향미 피커 | 헤더 겹침 발견 → flex-wrap으로 수정 |
+| C5 (F-5) | 미설정 환경 Banner | 표시 확인 (스크린샷 `docs/qa/2026-12-11-adv/signin-banner-unconfigured.png`) |
+| C6 | 검색 특수문자·지우기 버튼 | 라이브러리 내부 문자열 영어("Clear …") 발견 → Astryx ko-KR 카탈로그 배선으로 해결 |
+| C7 | 레시피 단계 문자/음수 | 통과 (toNumber 가드). 아이스 토글 원본 체크박스도 교체 |
+| C8 | 잘못된 로스팅 날짜 | 통과 (NaN 경과일 없음) |
+| C9 | 제목 위계 전수 감사 | 통과 (레벨 점프 없음) |
+| C10 | 참조 중 물 브랜드 삭제 | 통과 (고아 참조에도 화면 정상) |
+
+최종 게이트: e2e 118 passed (adversarial.spec 포함), axe serious/critical 0,
+폭 매트릭스·스크롤 예산 OVER 없음, doctor pass 26 / fail 0.
