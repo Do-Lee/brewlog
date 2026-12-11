@@ -7,17 +7,9 @@ import {
   SideNavItem,
   SideNavSection,
 } from "@astryxdesign/core/SideNav";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
-import {
-  BrowserRouter,
-  Link,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 
 import { AppLink } from "./components/AppLink";
-import { BottomNav } from "./components/BottomNav";
 import { RouteFocus } from "./components/RouteFocus";
 import { t } from "./i18n";
 import { appRoutes, navSections } from "./routes";
@@ -47,27 +39,11 @@ function AppNav() {
   );
 }
 
-function MobileHeader() {
-  return (
-    <header className="mobile-header">
-      <Link to="/" className="mobile-header__brand">
-        BrewLog
-      </Link>
-      <Link to="/settings" className="mobile-header__action">
-        설정
-      </Link>
-    </header>
-  );
-}
-
 export default function App() {
-  const isMobile = useMediaQuery("(max-width: 767px)");
-
   return (
     <BrowserRouter>
       <LinkProvider component={AppLink}>
-        <AppShell sideNav={isMobile ? undefined : <AppNav />}>
-          {isMobile ? <MobileHeader /> : null}
+        <AppShell sideNav={<AppNav />}>
           <RouteFocus />
           <Layout contentWidth={640}>
             <Routes>
@@ -80,7 +56,6 @@ export default function App() {
               ))}
             </Routes>
           </Layout>
-          {isMobile ? <BottomNav /> : null}
         </AppShell>
       </LinkProvider>
     </BrowserRouter>
