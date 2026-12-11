@@ -43,7 +43,7 @@
 
 ## 진행 기록 (2026-12-11)
 
-- **완료:** Beans 목록·상세·폼(생성/편집/삭제), Home(최근 기록·주요 CTA·Stats 경로), 데이터 계층(`src/data/repositories.ts`, `src/hooks/use-async-data.ts`, 온보딩 시드 6종 자동 삽입).
-- **미완료:** Home의 next-brew 해석, Timer, Logs 목록·Quick Log·Log 상세·Tasting, Recipes 3화면, Stats·Comparison, Equipment 2화면, Water brands, Settings·Data Management.
-- **증거:** `npm run test:e2e` → 14 passed (Beans CRUD 흐름 포함, chromium+webkit), axe serious/critical 0, 360/390/768/1280px 가로 스크롤 없음. `npx astryx doctor --built dist` → pass 26, warn 0, fail 0.
+- **완료:** Beans 목록·상세·폼(생성/편집/삭제), Home(최근 기록·주요 CTA·Stats 경로), Logs 목록, Quick Log(레시피 기록·이전 기록 반복·변수 1개), Timer(마감 시각 기반, 시작/일시정지/다음/리셋, aria-live), 데이터 계층(`src/data/repositories.ts`, `src/hooks/use-async-data.ts`, 온보딩 시드 6종 자동 삽입).
+- **미완료:** Home의 next-brew 해석, Log 상세·Tasting, Recipes 3화면, Stats·Comparison, Equipment 2화면, Water brands, Settings·Data Management.
+- **증거:** `npm run test:e2e` → 18 passed (Beans CRUD, Quick Log 저장→목록, Timer 시작/일시정지/다음 단계; chromium+webkit), axe serious/critical 0, 360/390/768/1280px 가로 스크롤 없음. `npx astryx doctor --built dist` → pass 26, warn 0, fail 0.
 - **미수행:** 1.5 viewport 실측 표, 나머지 화면의 axe/e2e.
