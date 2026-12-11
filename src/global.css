@@ -107,3 +107,23 @@ details > summary {
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+
+/* payment-form frame: the terminal confirm stays reachable while fields scroll */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2, 0.5rem);
+  padding-block: var(--spacing-3, 0.75rem);
+  padding-bottom: calc(
+    var(--spacing-3, 0.75rem) + env(safe-area-inset-bottom, 0px)
+  );
+  background: color-mix(in srgb, var(--color-background-body) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.action-bar > * {
+  flex: 1;
+}
