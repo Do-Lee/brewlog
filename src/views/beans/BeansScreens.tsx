@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
@@ -12,11 +13,23 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
-import { beansRepo } from "../../data/repositories";
+import {
+  FlavorPicker,
+  flavorHex,
+  flavorLabel,
+  type FlavorSelection,
+} from "../../components/FlavorPicker";
+import { beansRepo, flavorNotesRepo } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { useDraft } from "../../hooks/use-draft";
 import { newSyncFields } from "../../models/entity";
-import type { Bean, BeanStatus, RoastLevel } from "../../models/types";
+import { flavorCategories } from "../../models/flavor-catalog";
+import type {
+  Bean,
+  BeanStatus,
+  FlavorNote,
+  RoastLevel,
+} from "../../models/types";
 import { BEAN_STATUSES, ROAST_LEVELS } from "../../models/types";
 
 const ROAST_LABELS: Record<RoastLevel, string> = {
@@ -127,10 +140,16 @@ export function BeansListScreen() {
 export function BeanDetailScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { status, data } = useAsyncData(
-    () => (id ? beansRepo.get(id) : Promise.resolve(undefined)),
-    [id],
-  );
+  const { status, data } = useAsyncData(async () => {
+    if (!id) return null;
+    const bean = await beansRepo.get(id);
+    if (!bean) return null;
+    const all = await flavorNotesRepo.list();
+    const notes = all
+      .filter((note) => note.beanId === bean.id && note.source === "roaster")
+      .sort((a, b) => a.position - b.position);
+    return { bean, notes };
+  }, [id]);
 
   if (status === "loading") return <Text type="supporting">불러오는 중…</Text>;
   if (status === "error" || !data) {
@@ -145,7 +164,7 @@ export function BeanDetailScreen() {
     );
   }
 
-  const bean = data;
+  const { bean, notes: roasterNotes } = data;
   const rows: Array<[string, string]> = [
     ["로스터", bean.roaster ?? "—"],
     ["원산지", bean.origin ?? "—"],
@@ -174,6 +193,28 @@ export function BeanDetailScreen() {
           <Item key={label} as="li" label={label} endContent={value} />
         ))}
       </List>
+
+      <Heading level={2}>로스터 표기 향미</Heading>
+      {roasterNotes.length === 0 ? (
+        <Text type="supporting" color="secondary">
+          로스터 표기 향미가 없어요.
+        </Text>
+      ) : (
+        <div className="flavor-summary">
+          {roasterNotes.map((note) => (
+            <span
+              key={note.id}
+              className="flavor-chip flavor-chip--static"
+              style={
+                { "--flavor-color": flavorHex(note.categoryKey) } as CSSProperties
+              }
+            >
+              <span className="flavor-chip__dot" aria-hidden="true" />
+              {flavorLabel(note.categoryKey, note.detailKey)}
+            </span>
+          ))}
+        </div>
+      )}
 
       <Button
         label="편집"
@@ -208,12 +249,28 @@ export function BeanFormScreen() {
   const setForm = isNew ? setDraft : setEditForm;
   const [ready, setReady] = useState(id === undefined);
   const [isSaving, setIsSaving] = useState(false);
+  const [flavors, setFlavors] = useState<FlavorSelection>({});
+  const [existingNotes, setExistingNotes] = useState<FlavorNote[]>([]);
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
-    beansRepo.get(id).then((bean) => {
+    beansRepo.get(id).then(async (bean) => {
       if (!bean || cancelled) return;
+      const all = await flavorNotesRepo.list();
+      if (cancelled) return;
+      const notes = all
+        .filter((note) => note.beanId === bean.id && note.source === "roaster")
+        .sort((a, b) => a.position - b.position);
+      setExistingNotes(notes);
+      const selection: FlavorSelection = {};
+      for (const note of notes) {
+        selection[note.categoryKey] = [
+          ...(selection[note.categoryKey] ?? []),
+          note.detailKey,
+        ];
+      }
+      setFlavors(selection);
       setForm({
         name: bean.name,
         roaster: bean.roaster ?? "",
@@ -257,6 +314,43 @@ export function BeanFormScreen() {
       notes: form.notes || null,
     };
     const saved = await beansRepo.save(bean);
+
+    // Roaster flavors are a separate source from user evaluations: diff
+    // against this bean's existing roaster notes only.
+    const desired = flavorCategories.flatMap((category) =>
+      (flavors[category.key] ?? []).map((detailKey) => ({
+        categoryKey: category.key,
+        detailKey,
+      })),
+    );
+    const desiredKeys = new Set(
+      desired.map((entry) => `${entry.categoryKey}|${entry.detailKey}`),
+    );
+    const existingByKey = new Map(
+      existingNotes.map((note) => [
+        `${note.categoryKey}|${note.detailKey}`,
+        note,
+      ]),
+    );
+    for (const note of existingNotes) {
+      if (!desiredKeys.has(`${note.categoryKey}|${note.detailKey}`)) {
+        await flavorNotesRepo.remove(note.id);
+      }
+    }
+    for (const [position, entry] of desired.entries()) {
+      const key = `${entry.categoryKey}|${entry.detailKey}`;
+      const existing = existingByKey.get(key);
+      await flavorNotesRepo.save({
+        ...(existing ?? newSyncFields(undefined, "guest", now)),
+        beanId: saved.id,
+        tastingId: null,
+        categoryKey: entry.categoryKey,
+        detailKey: entry.detailKey,
+        source: "roaster",
+        position,
+      });
+    }
+
     if (isNew) clearDraft();
     showToast({ body: "원두를 저장했어요" });
     navigate(`/beans/${saved.id}`);
@@ -343,6 +437,19 @@ export function BeanFormScreen() {
         onChange={(value) => update("notes", value)}
         rows={3}
       />
+
+      <Heading level={2}>로스터 표기 향미</Heading>
+      <Text type="supporting" color="secondary">
+        로스터 라벨에 적힌 향미를 골라요. 내 평가와 구분해 저장돼요.
+      </Text>
+      <details>
+        <summary>
+          향미 고르기 (선택{" "}
+          {Object.values(flavors).reduce((total, keys) => total + keys.length, 0)}
+          개)
+        </summary>
+        <FlavorPicker selected={flavors} onChange={setFlavors} />
+      </details>
 
       <Button
         label={isSaving ? "저장 중…" : "저장"}
