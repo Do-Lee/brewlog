@@ -105,7 +105,7 @@ BrewLog는 외부 레퍼런스와 Astryx 템플릿을 권위가 아니라 번역
 
 목표는 따뜻한 미니멀리즘(warm minimalism), 정돈된 화이트스페이스, 네이티브가 주는 안정감이다. 차가운 기업용 관리자 패널이나 현란한 SaaS 스타일을 지양한다.
 
-**밀도 원칙 (2026-12-10 확정, 2026-12-11 개정):** 절제된 저밀도. 한 화면에 주요 행동 하나, 폼은 560 contentWidth 컬럼(내부 약 536px — 프로토타입 v5의 480 앱 전제와 대조해 데스크톱에서 행·버튼이 필요 이상 길어지지 않도록 640에서 축소), 넓은 화면에서도 960 캡을 넘겨 밀도를 올리지 않는다.
+**밀도 원칙 (2026-12-10 확정, 2026-12-11 개정):** 절제된 저밀도. 한 화면에 주요 행동 하나, 폼은 560 contentWidth 컬럼(내부 약 536px — 프로토타입 v5의 480 앱 전제와 대조해 데스크톱에서 행·버튼이 필요 이상 길어지지 않도록 640에서 축소), 넓은 화면에서도 캡을 넘겨 밀도를 올리지 않는다.
 
 **AI-스러운 디자인의 명시적 배제:** 보라색·네온 그라데이션과 글로우, 스파클·로봇·이모지 장식, 챗봇 말풍선·타이핑 모션은 금지한다. 화려함이 아니라 위계와 숫자로 개성을 만든다.
 
@@ -123,7 +123,7 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 
 - **Surface:** 컨테이너 계층은 Astryx 문법을 따른다. `Section`은 기본 단위이며 보더 없이 여백으로 구분한다. `Card`는 자기완결형 위젯·개별 항목·하드 바운디가 필요할 때만 쓴다. dense한 데이터(원두/장비/로그 목록)는 각 항목을 Card로 감싸지 않고 행(`Table`, `List`/`Item`)으로 edge-to-edge + divider로 렌더링한다. 설정 그룹은 `Section`을 쓴다.
 - **Elevation:** 그림자와 blur는 위계가 꼭 필요할 때만 사용하며, elevation은 테마 토큰으로 표현한다.
-- **Motion:** 모든 모션은 목적을 가져야 한다: 상태 이해, 진행 확인, 성공 확신, 안전한 전환. duration/easing은 테마 모션 토큰을 쓰고, `prefers-reduced-motion`에서는 동일 정보가 텍스트/상태로 전달되어야 하며, 자주 누르는 컨트롤에는 장식적 모션을 넣지 않는다. 버튼 피드백은 터치 입력 시점(`:active`/`pointerdown`)에 반응해야 하고, hover 피드백은 `@media (hover: hover) and (pointer: fine)` 뒤에 가둔다. 카드 뒤집기 같은 상태 전환은 200ms 내외로 짧게, `prefers-reduced-motion`에서는 즉시 교체한다.
+- **Motion:** 모든 모션은 목적을 가져야 한다: 상태 이해(무엇이 바뀌었는지 눈이 따라가게), 진행 확인, 성공 확신, 안전한 전환. duration은 용도로 고른다 — micro-interaction은 fast 밴드, 진입/퇴장은 medium, 퇴장은 exit 토큰(빠른 쪽 비대칭), 지속 운동만 slow. easing도 용도로 분리한다(진입 `ease-entrance`, 이동 `ease-move`, 퇴장 `ease-exit`, 상태 변화 `ease-standard`); 값은 테마 모션 토큰을 쓰고 페이지별 수치를 박지 않는다. `prefers-reduced-motion`에서는 움직임을 줄이되 없애지 않는다(200ms 상한; opacity/색상 등 의미 전달은 유지하고 동일 정보가 텍스트/상태로 전달되어야 한다) — 전역 duration 킬스위치로 모든 전환을 0에 가깝게 만드는 방식은 금지한다(라이브러리의 reduced-motion 처리와 충돌한다). 자주 누르는 컨트롤(내비게이션, 행, 토글)에는 장식적 모션을 넣지 않고, 상호작용을 막는 애니메이션은 금지한다. 버튼 피드백은 터치 입력 시점(`:active`/`pointerdown`)에 반응해야 하고, hover 피드백은 `@media (hover: hover) and (pointer: fine)` 뒤에 가둔다. 상태 전환(확장·선택 등)은 fast~medium 밴드 안에서 짧게 유지한다.
 - **Raw markup 금지:** 앱 코드에서 `<div>`/`<span>`으로 레이아웃을 짜지 않는다. AppShell/Layout/VStack/HStack/Grid 같은 Astryx 컴포넌트가 레이아웃과 간격을 소유하고, 컨테이너가 padding을 소유하며 자식은 margin을 0으로 둔다.
 
 ### 4. Responsive 계약 (Responsive Contract)
@@ -134,15 +134,16 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 
 | 너비 | 영역 구성 | 내비게이션 메커니즘 |
 |---|---|---|
-| > 1024px | SideNav + content + (필요 시) end panel 380px. 텍스트/폼은 contentWidth ~560, 혼합 콘텐츠는 ~960으로 캡 | `AppShell` + `SideNav` |
-| 768–1024px | 2영역. end panel(레시피 요약, 통계 탐색 등)은 Dialog로 이동 | `useMediaQuery('(max-width: 1024px)')`로 panel ↔ Dialog 전환 |
-| < 768px (mobile) | 1영역. 모든 화면이 단일 컬럼, 하단 고정 탭 5개(홈·기록·타이머·레시피·원두) | `useMediaQuery('(max-width: 767px)')`로 SideNav ↔ BottomNav 전환 |
+| > 1024px | SideNav + content. 모든 화면 단일 560 컬럼 (혼합 콘텐츠도 이 캡을 우선; 캡을 넓히는 것은 redesign으로 승격) | `AppShell` + `SideNav` |
+| 768–1024px | 동일 단일 컬럼. end panel/Dialog 없음 (도입이 필요해지면 redesign으로 승격해 이 계약을 개정) | `AppShell` (SideNav 유지) |
+| < 768px (mobile) | 1영역. 모든 화면이 단일 컬럼, 하단 고정 탭 5개(홈·기록·타이머·레시피·원두) | CSS 미디어 쿼리(767px)로 SideNav ↔ BottomNav 전환 (`BottomNav`는 CSS로만 렌더) |
 
 - 화면이 좁아도 영역을 균등하게 찌그러뜨리지 않는다. 공간이 부족한 영역은 버리거나, 요청 시에만 열리는 Dialog/BottomSheet로 바꾼다.
-- 모바일에서는 AppShell의 SideNav를 렌더하지 않고 자체 하단 탭(`BottomNav`)을 쓴다. Astryx `MobileNav`(드로어)는 채택하지 않는다: 한 손 엄지 도달과 앱 같은 전환이 우선이다.
+- 모바일에서는 AppShell이 SideNav를 CSS로 숨기고 자체 하단 탭(`BottomNav`)을 쓴다. Astryx `MobileNav`(드로어)는 채택하지 않는다: 한 손 엄지 도달과 앱 같은 전환이 우선이다.
 - 다시 흐르는(reflow) 컬럼은 `Grid columns={{minWidth, max}}`를 쓴다(예: `{minWidth: 240, max: 4}` — 넓으면 최대 4열, 좁으면 1열). 숫자형 `columns={4}`는 모든 너비에서 4열이라 폰에서 깨지므로, 고정 행(예: 요일 행)처럼 의도적으로 고정된 경우에만 쓴다.
-- 향미 카테고리 그리드는 `Grid columns={{minWidth: 150, max: 4}}`로 reflow한다. 뒤집힌 카드의 세부 칩은 카드 안에서 줄바꿈되고 페이지 가로 스크롤을 만들지 않는다.
+- 향미 카테고리 그리드는 `Grid columns={{minWidth: 150, max: 4}}`로 reflow한다. 열린 카드의 세부 칩은 카드 안에서 줄바꿈되고 페이지 가로 스크롤을 만들지 않는다.
 - contentWidth 캡은 넓은 화면에서도 유지한다. 짧은 폼은 넓은 템플릿 프레임이나 멀티컬럼 그리드 안에서도 자기 560 컬럼을 지킨다. 넓어졌다는 이유로 정보 밀도를 자동으로 올리지 않는다(wide-screen dashboard creep 방지).
+- 요소 길이: 넓은 화면에서 컨트롤이 컬럼 전체로 늘어나지 않는다. 기본은 hug(라벨 길이), 터미널 제출 버튼만 캡을 두고(현재 360px), 검색+추가 행은 검색 입력이 남은 너비를 채운다. 근거 실측은 `docs/qa/` evidence를 따른다.
 - Account/Auth 화면은 단일 목적 폼이다: 560 contentWidth 컬럼을 지키고, 소프트 키보드가 열려도 제출 버튼과 오류 문구가 도달 가능해야 한다.
 - 기준 검증 너비: 360px, 390–430px, 768px, 1280px. 추가로 320 CSS px / 200% 텍스트 확대 reflow를 통과해야 한다.
 
@@ -169,7 +170,7 @@ Premium identity는 장식이 아니라 tactile confidence다. 타이포그래�
 - 보조 카드, 차트, 설명, 추천, craft moment는 dominant job을 명확히 할 수 있지만, largest visual mass, first semantic read, default action, tap-path blocker가 되면 drift다.
 - 긴 KO/EN 문자열과 큰 텍스트 설정에서는 무스크롤보다 읽기 순서, 도달성, 텍스트 무절단, primary action 회복 가능성이 우선이다. 320px reflow와 200% 확대에서도 핵심 정보와 CTA가 도달 불가능해지면 실패다.
 - 라우트 이동 시 포커스는 새 화면의 제목으로 이동하고(delight가 아니라 a11y 요구), 뒤로가기 시 스크롤 위치가 복원되는 것이 기본이다.
-- **스크롤 예산:** 주요 작업 화면의 콘텐츠 높이는 360px 폭 기준 **1.5 viewport**를 넘기지 않는다. 넘으면 접기(`<details>` "고급 설정"), 단계형 폼, 또는 별도 화면으로 나눈다.
+- **스크롤 예산:** 주요 작업 화면의 콘텐츠 높이는 360px 폭 기준 **1.5 viewport**를 넘기지 않는다. 넘으면 접기(Collapsible), 단계형 폼, 또는 별도 화면으로 나눈다.
 - **CTA 상시 도달:** 저장·시작·다음 같은 주요 CTA는 스크롤 위치와 무관하게 도달 가능해야 한다. 하단 고정 액션 바는 safe-area를 패딩하고 하단 내비게이션과 겹치지 않으며, primary는 하나만 둔다.
 - **점진적 노출:** 필수 필드 먼저, 고급 파라미터·보조 설명은 접는다. 레시피 폼처럼 긴 폼만 단계형으로 나눌 수 있고, Quick Log는 마찰 때문에 단계형으로 쪼개지 않는다.
 - **측정:** 각 화면의 높이/뷰포트 비를 기록하고 1.5를 초과하는 화면을 목록화한다(뷰포트 높이 기준).
@@ -218,7 +219,7 @@ Forbidden tone:
 ### 1. Home
 - **Dominant Job:** 지금 무엇을 하면 다음 브루가 좋아지는지 알려준다.
 - **First Meaningful Viewport:** 현재 상태, 하나의 주요 행동, 낮은 무게의 Stats 경로가 순서대로 읽힌다.
-- **Primary Action Posture:** action-first. Overview와 metric card가 주요 행동을 밀어내면 drift다. 넓은 화면에서도 이 순서를 유지하되, end panel로 해석형 보조 정보만 보탤 수 있다.
+- **Primary Action Posture:** action-first. Overview와 metric card가 주요 행동을 밀어내면 drift다. 넓은 화면에서도 이 순서를 유지한다 (end panel 없음 — §4 계약).
 - **Special Risk:** dashboard creep, 과도한 장식, low-value KPI wall, 넓은 화면에서 시작되는 wide-screen dashboard creep.
 
 ### 2. Beans
@@ -241,7 +242,7 @@ Forbidden tone:
 - **Journaling Posture:** 테이스팅은 일반 폼보다 조용하고 몰입적인 회고 태세를 가진다. 보조 분석과 차트는 회고 본문을 밀어내지 않는다.
 - **Sensory Authorship:** 사용자가 감각 의미의 저자다. 시스템은 사용자가 고른 향미를 임의로 보정·생성·덮어쓰지 않고, 입력한 원문은 recoverable하게 유지한다.
 - **State Invariant:** 맛, 향, 산미, 단맛, 바디감 같은 감각 어휘는 선택/입력 모두 접근 가능해야 한다.
-- **Flavor Selection Contract:** 색상 기준 카테고리 카드 → 세부 향미의 2단계 선택. 색상은 보조 단서이며 카테고리 이름·선택 상태가 텍스트와 형태로 함께 전달된다. 선택 결과는 칩으로 요약되고 개별 제거·전체 해제가 가능하며, 키보드만으로 카테고리→세부 향미→해제까지 도달할 수 있다. 선택 결과는 "내 평가"로만 저장되고 로스터 표기 향미는 읽기 전용 별도 그룹으로 표시된다 - 두 출처를 한 목록에 섞지 않는다. 카테고리 카드는 탭 시 y축 회전(약 200ms)으로 뒤집혀 세부 향미 칩을 보여주며, 동시에 하나만 열리고 사용자가 닫을 때까지 유지된다. 구현은 접근성 disclosure 계약을 따른다: `aria-expanded`, reduced motion에서는 즉시 교체, 펼쳐진 칩으로 포커스 이동, 뒤면은 펼쳐진 뒤 접근성 트리에 노출. 카드 배경은 플레버 휠의 카테고리 hue를 쓰되 텍스트는 배경 대비를 계산해 흰/검을 자동 선택하고, 색 외에 이름·개수·체크로도 구분한다. 세부 향미 카탈로그는 휠의 9개 카테고리를 유지한 채 30-50개로 큐레이션한다.
+- **Flavor Selection Contract:** 색상 기준 카테고리 카드 → 세부 향미의 2단계 선택. 색상은 보조 단서이며 카테고리 이름·선택 상태가 텍스트와 형태로 함께 전달된다. 선택 결과는 칩으로 요약되고 개별 제거·전체 해제가 가능하며, 키보드만으로 카테고리→세부 향미→해제까지 도달할 수 있다. 선택 결과는 "내 평가"로만 저장되고 로스터 표기 향미는 읽기 전용 별도 그룹으로 표시된다 - 두 출처를 한 목록에 섞지 않는다. 카테고리 카드는 탭하면 하나만 열려 세부 향미 칩을 보여주며, 다른 카드를 열면 이전 카드는 닫히고, 사용자가 닫을 때까지 열린 상태를 유지한다. 구현은 접근성 disclosure 계약을 따른다: `aria-expanded`, 펼쳐진 칩으로 포커스 이동, 열림/닫힘 모션은 §3 Motion의 토큰 안에서만 움직이며 reduced motion에서는 즉시 교체한다. 카드 배경은 플레버 휠의 카테고리 hue를 쓰되 텍스트는 배경 대비를 계산해 흰/검을 자동 선택하고, 색 외에 이름·개수·체크로도 구분한다. 세부 향미 카탈로그는 휠의 9개 카테고리를 유지한 채 30-50개로 큐레이션한다.
 - **Special Risk:** 차트가 회고보다 튀는 것, 감각 기록이 전문가 전용처럼 보이는 것, 로스터 표기와 내 평가가 섞이는 것.
 
 ### 5. Timer
@@ -294,6 +295,7 @@ Forbidden tone:
 - **Trust Surface:** 사용자가 결과를 믿거나 적용하거나 되돌려도 되는지 판단하게 하는 표면이다. 의미론적 우선순위는 보존하되, 물리적 슬롯 순서를 강제하지 않는다. 브라우저 권한(카메라 등)과 외부 전송 여부도 trust surface에 포함한다.
 - **Destructive Action:** 안전한 액션과 파괴적 액션을 시각적/문구적으로 분리하고, 기본 포커스는 안전한 선택에 둔다.
 - **Toast / Confirmation:** 짧고 확실해야 하며, 사용자의 다음 행동을 막지 않는다. `aria-live`로 전달되고, 색상만으로 성공을 전하지 않는다.
+- **State Presentation:** 상태 표현은 표면의 지속 시간과 다음 행동 필요성으로 고른다. 첫 실행처럼 다음 행동이 필요하면 `EmptyState`, 일시적 검색 없음·여백 상태는 가벼운 텍스트, 지속 조건(미설정·오류·경고)은 `Banner`, 모양을 먼저 보여줄 로딩은 `Skeleton`, 접기는 `Collapsible`을 우선한다. 네이티브 `<details>` 등 원본 요소를 쓰는 경우 기존 primitive로 해결할 수 없는 이유를 남긴다.
 - **Timer Controls:** 멀리서 읽히고, 한 손으로 조작 가능하며, 완료 상태에서도 safe area와 브라우저 크롬을 침범하지 않는다.
 - **Badge:** 개수와 열거형 상태 전용이다. 상태 표시는 `StatusDot`/`Token` 등 상태용 표현을 쓰고, 배지를 장식으로 쓰지 않는다.
 
@@ -379,7 +381,7 @@ Forbidden:
 - 터치 타겟이 44px 미만이거나 아이콘 전용 컨트롤에 접근 가능한 이름이 없다.
 - zoom이 비활성화되어 있거나(`maximum-scale` 등), 입력 글자 크기가 작아 자동 확대를 유발한다.
 - 차트나 시각 정보에 텍스트 요약 또는 스크린 리더 대체 설명이 없다.
-- 향미 카드의 휠 색 배경 위 텍스트 대비가 WCAG AA 미달이거나, 카드 뒤집기 모션이 reduced motion에서 의미를 잃는다.
+- 향미 카드의 휠 색 배경 위 텍스트 대비가 WCAG AA 미달이거나, 카드 확장 모션이 reduced motion에서 의미를 잃는다.
 - KO/EN 길이 차이 때문에 버튼, 행, 차트 라벨이 깨진다.
 - Trust Surface에서 confidence/risk, safety boundary, next action이 다른 감각 경로로 전달되지 않는다.
 - 인증/동기화 오류가 색상만으로 전달되거나, 세션 만료 후 작성 중이던 입력 값이 사라진다.
@@ -437,7 +439,7 @@ Forbidden:
 - 새 커스텀 컴포지션이 필요하다면 기존 primitive로 해결할 수 없는 이유가 명확한가?
 
 ### 4. Responsive Contract
-- 각 영역이 너비별로 divide/reveal/resize/swap 중 무엇으로 동작하는지, 그리고 어떤 prop/hook(`mobileNav` breakpoint, `useMediaQuery`, `Grid columns={{minWidth, max}}`)이 강제하는지가 적혀 있는가?
+- 각 영역이 너비별로 divide/reveal/resize/swap 중 무엇으로 동작하는지, 그리고 어떤 prop/hook/CSS 미디어 쿼리(`Grid columns={{minWidth, max}}` 등)가 강제하는지가 적혀 있는가?
 - 360 / 390–430 / 768 / 1280px, 그리고 320px·200% 확대 reflow에서 dominant job과 CTA가 유지되는가?
 - 숫자형 Grid columns가 reflow가 필요한 곳에 쓰이지 않았는가?
 - 주요 작업 화면이 1.5 viewport 이내이고 주요 CTA가 상시 도달 가능한가?
