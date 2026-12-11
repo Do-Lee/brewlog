@@ -111,3 +111,73 @@ test("recipe form input survives reload (draft)", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("이름")).toHaveValue("초안 레시피");
 });
+
+test("volume: 25 beans and 40 logs render and summarize", async ({ page }) => {
+  await page.goto("/");
+  // Seed through the app's own repositories (dev-server module imports).
+  await page.evaluate(async () => {
+    const repos = await import("/src/data/repositories.ts");
+    const entity = await import("/src/models/entity.ts");
+    const now = new Date().toISOString();
+    for (let i = 0; i < 25; i++) {
+      await repos.beansRepo.save({
+        ...entity.newSyncFields(undefined, "guest", now),
+        name: `볼륨 원두 ${String(i).padStart(2, "0")}`,
+        roaster: "테스트 로스터",
+        origin: null,
+        process: null,
+        roastLevel: null,
+        roastDate: null,
+        openedAt: null,
+        bagSizeG: null,
+        status: "active",
+        isPrimary: i === 0,
+        notes: null,
+      });
+    }
+    const beanId = (await repos.beansRepo.list())[0].id;
+    for (let i = 0; i < 40; i++) {
+      await repos.logsRepo.save({
+        ...entity.newSyncFields(undefined, "guest", now),
+        recipeId: null,
+        beanId,
+        brewedAt: new Date(Date.now() - i * 86_400_000).toISOString(),
+        brewMethod: "v60",
+        doseG: 20,
+        waterG: 300,
+        actualCupMl: 420,
+        waterTempC: 94,
+        grinderId: null,
+        grindSetting: null,
+        grindUnit: null,
+        waterBrandId: null,
+        brewTimeS: 180,
+        tds: null,
+        extractionYield: null,
+        rating: i % 5 === 0 ? 5 : null,
+        notes: null,
+        plannedSnapshot: null,
+        snapshotVersion: 1,
+        parentLogId: null,
+        changedVariable: null,
+        changedValue: null,
+        changeNote: null,
+        isIced: false,
+        iceG: null,
+        plannedTargetCupMl: null,
+        inheritSnapshot: null,
+      });
+    }
+  });
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/logs");
+  await expect(page.getByText(/볼륨 원두/).first()).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.goto("/stats");
+  await expect(page.getByText(/기록 40개/)).toBeVisible();
+});
