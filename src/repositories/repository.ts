@@ -14,6 +14,8 @@ export interface Repository<K extends DomainStore> {
   save: (entity: EntityFor<K>) => Promise<EntityFor<K>>;
   remove: (id: string) => Promise<EntityFor<K> | undefined>;
   pendingOutbox: () => Promise<OutboxEntry[]>;
+  /** Hard-deletes this owner's rows and their queued outbox entries. */
+  purgeOwner: () => Promise<number>;
 }
 
 export interface RepositoryOptions {
@@ -129,6 +131,32 @@ export function createRepository<K extends DomainStore>(
       const db = await database;
       const entries = await db.getAllFromIndex("outbox", "by-table", store);
       return entries.sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+    },
+
+    async purgeOwner() {
+      const db = await database;
+      const tx = db.transaction([store, "outbox"], "readwrite");
+      const entityStore = tx.objectStore(store);
+      const rows = await entityStore.getAll();
+      const removedIds = new Set<string>();
+
+      for (const row of rows) {
+        const fields = syncFields(row);
+        if (fields.localOwnerId !== ownerId) continue;
+        removedIds.add(fields.id);
+        await entityStore.delete(fields.id);
+      }
+
+      const outbox = tx.objectStore("outbox");
+      const entries = await outbox.index("by-table").getAll(store);
+      for (const entry of entries) {
+        if (entry.seq !== undefined && removedIds.has(entry.recordId)) {
+          await outbox.delete(entry.seq);
+        }
+      }
+
+      await tx.done;
+      return removedIds.size;
     },
   };
 }

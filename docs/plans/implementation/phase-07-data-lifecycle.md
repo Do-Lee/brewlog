@@ -34,4 +34,5 @@
 ## 진행 기록 (2026-12-11)
 
 - **완료(부분):** 내보내기(버전드 JSON, outbox/meta 제외), 가져오기(파싱·schemaVersion 검증·추가/갱신/충돌 미리보기·확인 체크·정규화·repositories 경유로 outbox 적재), 단위 테스트.
-- **미완료:** 계정 삭제 후 로컬 정리, 세션 만료 UX(Phase 5 Auth 실제 실행 필요).
+- **완료 추가:** 계정 삭제 로컬 정리(`deleteAccount`: RPC 성공 후에만 `purgeOwner` + meta 초기화, 실패 시 무변경), 세션 만료 입력 보존(`useDraft` + 원두 생성 폼, reload e2e).
+- **미완료:** 계정 삭제 RPC 실제 실행 검증(Docker 필요), 재로그인 UX.

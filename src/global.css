@@ -47,7 +47,11 @@ details > summary {
   border: 1px solid
     color-mix(in srgb, var(--flavor-color, var(--color-border)) 45%, var(--color-border));
   border-radius: var(--radius-element, 10px);
-  background: var(--color-background-surface);
+  background: color-mix(
+    in srgb,
+    var(--flavor-color, var(--color-background-surface)) 12%,
+    var(--color-background-surface)
+  );
 }
 
 .flavor-section summary {

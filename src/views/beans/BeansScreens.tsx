@@ -12,6 +12,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { beansRepo } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
+import { useDraft } from "../../hooks/use-draft";
 import { newSyncFields } from "../../models/entity";
 import type { Bean, BeanStatus, RoastLevel } from "../../models/types";
 import { BEAN_STATUSES, ROAST_LEVELS } from "../../models/types";
@@ -148,21 +149,27 @@ export function BeanDetailScreen() {
   );
 }
 
+const EMPTY_BEAN_FORM = {
+  name: "",
+  roaster: "",
+  origin: "",
+  process: "",
+  roastLevel: "",
+  roastDate: "",
+  openedAt: "",
+  bagSizeG: "",
+  status: "active",
+  notes: "",
+};
+
 export function BeanFormScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState({
-    name: "",
-    roaster: "",
-    origin: "",
-    process: "",
-    roastLevel: "",
-    roastDate: "",
-    openedAt: "",
-    bagSizeG: "",
-    status: "active",
-    notes: "",
-  });
+  const isNew = id === undefined;
+  const [editForm, setEditForm] = useState(EMPTY_BEAN_FORM);
+  const [draft, setDraft, clearDraft] = useDraft("bean-form:new", EMPTY_BEAN_FORM);
+  const form = isNew ? draft : editForm;
+  const setForm = isNew ? setDraft : setEditForm;
   const [ready, setReady] = useState(id === undefined);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -214,6 +221,7 @@ export function BeanFormScreen() {
       notes: form.notes || null,
     };
     const saved = await beansRepo.save(bean);
+    if (isNew) clearDraft();
     navigate(`/beans/${saved.id}`);
   }
 

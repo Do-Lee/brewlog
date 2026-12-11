@@ -91,7 +91,7 @@ Source: `docs/plans/2026-12-10-implementation-plan.md`, `DESIGN.md`, `README.md`
 | FR-2 레시피 설계 | 부분 | 목록·상세·폼·단계 편집, 시드 6종 |
 | FR-3 브루 타이머 | 완료 | deadline 기반, e2e 통과 |
 | FR-4 원두 관리 | 부분 | 목록·상세·폼(CRUD). 검색·정렬 UI 미완 |
-| FR-5 향미 선택 | 부분 | Tasting 피커·출처 분리·순서 변경. 렌더 대비 실측 미완 |
+| FR-5 향미 선택 | 부분 | Tasting 피커·출처 분리·순서 변경, 렌더 대비 AA e2e |
 | FR-6 변수 1개 기록 | 완료 | 상속 스냅샷·changedVariable, 불변 테스트 |
 | FR-7 장비 관리 | 완료 | 목록·폼 |
 | FR-8 통계/인사이트 | 부분 | 요약·low-sample. 차트·탐색 모드 미완 |

@@ -29,6 +29,41 @@ test("saves a quick log and lists it", async ({ page }) => {
     .locator('details.flavor-section input[type="checkbox"]')
     .first()
     .check();
+
+  // Rendered contrast of every flavor card's text over its wheel tint.
+  const contrasts = await page.evaluate(() => {
+    const parse = (value: string): number[] => {
+      const numbers = (value.match(/[\d.]+/g) ?? []).map(Number);
+      return value.startsWith("color(srgb")
+        ? numbers.slice(0, 3).map((n) => n * 255)
+        : numbers.slice(0, 3);
+    };
+    const luminance = (rgb: number[]): number => {
+      const [r, g, b] = rgb.map((channel) => {
+        const c = channel / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a: number[], b: number[]): number => {
+      const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (high + 0.05) / (low + 0.05);
+    };
+    return [...document.querySelectorAll("details.flavor-section")].map((el) => {
+      const summary = el.querySelector("summary") ?? el;
+      const fg = getComputedStyle(summary).color;
+      const bg = getComputedStyle(el).backgroundColor;
+      return { text: summary.textContent?.trim() ?? "", fg, bg, ratio: ratio(parse(fg), parse(bg)) };
+    });
+  });
+  expect(contrasts).toHaveLength(9);
+  for (const entry of contrasts) {
+    expect(
+      entry.ratio,
+      `${entry.text} (${entry.fg} on ${entry.bg})`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+
   await page.getByRole("button", { name: "저장", exact: true }).click();
 
   await expect(page).toHaveURL(/\/logs\/[^/]+$/);
