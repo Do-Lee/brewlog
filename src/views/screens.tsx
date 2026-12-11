@@ -44,12 +44,12 @@ export {
   DataManagementScreen,
   SettingsScreen,
 } from "./settings/SettingsScreens";
-export const DeleteAccountScreen = stub("계정 삭제", "되돌릴 수 없는 삭제를 확인한다.", "7");
+export { DeleteAccountScreen } from "./sync/SyncScreens";
 export {
   PasswordResetScreen,
   SignInScreen,
   SignUpScreen,
 } from "./account/AccountScreens";
 export const GuestMigrationScreen = stub("데이터 옮기기", "이 기기의 기록을 계정으로 옮긴다.", "6");
-export const SyncConflictScreen = stub("동기화 충돌", "어떤 기록을 남길지 고른다.", "6");
+export { SyncConflictScreen } from "./sync/SyncScreens";
 export { WaterBrandsScreen } from "./settings/SettingsScreens";
