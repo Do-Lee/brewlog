@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Item } from "@astryxdesign/core/Item";
@@ -200,22 +201,21 @@ export function EquipmentFormScreen() {
         onChange={(value) => update("notes", value)}
         rows={2}
       />
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={form.isPrimary}
-          onChange={(event) => update("isPrimary", event.target.checked)}
-        />
-        이 유형의 대표 장비로 지정
-      </label>
-
-      <Button
-        label="저장"
-        variant="primary"
-        width="100%"
-        isDisabled={!form.name.trim()}
-        onClick={handleSave}
+      <CheckboxInput
+        label="이 유형의 대표 장비로 지정"
+        value={form.isPrimary}
+        onChange={(checked) => update("isPrimary", checked)}
       />
+
+      <div className="action-bar">
+        <Button
+          label="저장"
+          variant="primary"
+          width="100%"
+          isDisabled={!form.name.trim()}
+          onClick={handleSave}
+        />
+      </div>
       <Button label="취소" variant="ghost" onClick={() => navigate("/equipment")} />
       {id ? <ConfirmDeleteButton onConfirm={handleDelete} /> : null}
     </VStack>

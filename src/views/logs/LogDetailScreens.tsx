@@ -375,13 +375,15 @@ export function TastingFormScreen() {
 
       <TextArea label="메모" value={notes} onChange={setNotes} rows={3} />
 
-      <Button
-        label={isSaving ? "저장 중…" : "저장"}
-        variant="primary"
-        width="100%"
-        isLoading={isSaving}
-        onClick={handleSave}
-      />
+      <div className="action-bar">
+        <Button
+          label={isSaving ? "저장 중…" : "저장"}
+          variant="primary"
+          width="100%"
+          isLoading={isSaving}
+          onClick={handleSave}
+        />
+      </div>
       <Button
         label="취소"
         variant="ghost"

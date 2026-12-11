@@ -189,6 +189,12 @@ Contract(244행)의 대상이라 폴리싱이 아니라 계약 위반 복원이�
 - 대상: Quick Log(현재 스크롤 1.42x 최대), Bean 폼, Recipe 폼, Equipment 폼, Water brands 폼.
 - sticky 액션 바는 P0-1의 하단 탭 오프셋을 따른다. 고급 파라미터는 접힌 상태가 기본.
 - 수락: 폼별 스크린샷 + 스크롤 예산 1.5 이내 유지.
+- 템플릿 diff 기록 (2026-12-11, `contact-form`/`payment-form` 스캐폴드 대조):
+  채택 — 스티키 액션 바에 터미널 제출 버튼 배치(기존 `.action-bar` CSS가 선언만 있고
+  어떤 폼에도 연결되지 않아 미사용 상태였음), 필드 오류 상태 표기 패턴은 Astryx `status` prop으로 유지.
+  기각 — `Section maxWidth=800`+2열 그리드: 640 단일 컬럼 계약(`DESIGN.md` §4)과 충돌.
+  payment-form의 스티키 요약 사이드바: Quick Log의 계획 요약은 이미 접힌 `<details>`로 존재해 중복.
+  Water brands 폼은 설정 화면 안의 짧은 폼이라 스티키 바를 적용하지 않고 전체 폭 제출만 유지.
 
 ### P2-2. 나머지 화면을 P1 문법으로
 

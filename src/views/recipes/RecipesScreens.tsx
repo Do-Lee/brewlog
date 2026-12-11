@@ -439,13 +439,16 @@ export function RecipeFormScreen() {
 
       <TextInput label="메모" value={form.notes} onChange={(value) => update("notes", value)} />
 
-      <Button
-        label={isSaving ? "저장 중…" : "저장"}
-        variant="primary"
-        isLoading={isSaving}
-        isDisabled={!form.name.trim()}
-        onClick={handleSave}
-      />
+      <div className="action-bar">
+        <Button
+          label={isSaving ? "저장 중…" : "저장"}
+          variant="primary"
+          width="100%"
+          isLoading={isSaving}
+          isDisabled={!form.name.trim()}
+          onClick={handleSave}
+        />
+      </div>
       <Button
         label="취소"
         variant="ghost"
