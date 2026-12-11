@@ -35,6 +35,7 @@ function toEquipmentType(value: string | null): EquipmentType {
 
 export function EquipmentListScreen() {
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
   const { status, data } = useAsyncData(() => equipmentRepo.list());
 
   return (
@@ -44,6 +45,14 @@ export function EquipmentListScreen() {
         label="장비 추가"
         variant="primary"
         onClick={() => navigate("/equipment/new")}
+      />
+      <TextInput
+        label="장비 검색"
+        isLabelHidden
+        hasClear
+        placeholder="장비 검색"
+        value={query}
+        onChange={setQuery}
       />
 
       {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
@@ -59,7 +68,11 @@ export function EquipmentListScreen() {
       ) : null}
       {status === "ready" && data.length > 0 ? (
         <List hasDividers>
-          {data.map((equipment) => (
+          {data
+            .filter((equipment) =>
+              equipment.name.toLowerCase().includes(query.trim().toLowerCase()),
+            )
+            .map((equipment) => (
             <Item
               key={equipment.id}
               as="li"
@@ -186,6 +199,7 @@ export function EquipmentFormScreen() {
       <Button
         label="저장"
         variant="primary"
+        width="100%"
         isDisabled={!form.name.trim()}
         onClick={handleSave}
       />
