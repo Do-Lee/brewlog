@@ -21,10 +21,12 @@ function stub(title: string, job: string, phase: string): ComponentType {
   };
 }
 
-export const HomeScreen = stub("홈", "지금 무엇을 하면 다음 브루가 좋아지는지 안내한다.", "4");
-export const BeansListScreen = stub("원두", "원두 라이브러리를 탐색한다.", "4");
-export const BeanDetailScreen = stub("원두 상세", "원두 상태와 향미 맥락을 관리한다.", "4");
-export const BeanFormScreen = stub("원두 편집", "원두를 등록하거나 수정한다.", "4");
+export { HomeScreen } from "./home/HomeScreen";
+export {
+  BeanDetailScreen,
+  BeanFormScreen,
+  BeansListScreen,
+} from "./beans/BeansScreens";
 export const RecipesListScreen = stub("레시피", "레시피를 찾고 기본 레시피에서 시작한다.", "4");
 export const RecipeDetailScreen = stub("레시피 상세", "레시피 의도와 추출 순서를 확인한다.", "4");
 export const RecipeFormScreen = stub("레시피 편집", "레시피와 단계를 설계한다.", "4");

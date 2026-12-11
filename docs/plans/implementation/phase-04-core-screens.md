@@ -40,3 +40,10 @@
 - 접근성 스모크(axe serious/critical 0)가 화면별로 통과한다.
 - `astryx doctor --built dist`는 빌드 전체에 한 번 실행해 실패 0. 화면별 판정은 axe·e2e 증거로 한다.
 - 1.5 viewport를 넘는 화면은 실패로 본다: 접기·단계화·분리로 해결하거나, 예외는 DESIGN.md에 근거를 남겨 승인받은 경우만 허용한다.
+
+## 진행 기록 (2026-12-11)
+
+- **완료:** Beans 목록·상세·폼(생성/편집/삭제), Home(최근 기록·주요 CTA·Stats 경로), 데이터 계층(`src/data/repositories.ts`, `src/hooks/use-async-data.ts`, 온보딩 시드 6종 자동 삽입).
+- **미완료:** Home의 next-brew 해석, Timer, Logs 목록·Quick Log·Log 상세·Tasting, Recipes 3화면, Stats·Comparison, Equipment 2화면, Water brands, Settings·Data Management.
+- **증거:** `npm run test:e2e` → 14 passed (Beans CRUD 흐름 포함, chromium+webkit), axe serious/critical 0, 360/390/768/1280px 가로 스크롤 없음. `npx astryx doctor --built dist` → pass 26, warn 0, fail 0.
+- **미수행:** 1.5 viewport 실측 표, 나머지 화면의 axe/e2e.
