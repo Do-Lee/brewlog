@@ -71,7 +71,7 @@ test("mobile chrome text meets AA contrast", async ({ page }, testInfo) => {
 
     return [
       ...document.querySelectorAll(
-        ".bottom-nav__link, .mobile-header__brand, .mobile-header__action",
+        "p, a, button",
       ),
     ].map((element) => {
       let bgElement: Element | null = element;

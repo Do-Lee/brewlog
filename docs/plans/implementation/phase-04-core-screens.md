@@ -84,3 +84,4 @@
 - 템플릿 목록은 `astryx template --list`의 일부만 확인한 것이다. 각 화면 착수 시 `astryx build`로 최신 최적 템플릿을 다시 확인한다.
 - Supabase 의존 화면(21-25)은 Phase 5-6 이후에 적용한다.
 - 완료 판정: 해당 라우트가 템플릿 프레임을 유지하고, axe serious/critical 0, 폭 매트릭스 통과, 스크롤 예산 1.5 이내(예외는 DESIGN.md 승인).
+- **전체 스위트 재검증(2026-12-11):** 66 passed (chromium+webkit). 폭 매트릭스 320/360/390/768/1280px 전 라우트 가로 스크롤 0. Scroll budget 최대 1.42x (`/logs/new`), 나머지 1.00-1.12x (예산 1.5). axe serious/critical 0. 하단 탭 제거 후 남아 있던 대비 테스트를 현재 화면 텍스트(`p, a, button`)로 재지정.
