@@ -188,26 +188,29 @@ export function LogDetailScreen() {
           ))}
         </List>
       ))}
-      <List hasDividers>
-        {roasterNotes.length > 0 ? (
-          <Item
-            as="li"
-            label="로스터 표기"
-            description={roasterNotes
-              .map((note) => `${note.categoryKey} · ${note.detailKey}`)
-              .join(", ")}
-          />
-        ) : null}
-        {userNotes.length > 0 ? (
-          <Item
-            as="li"
-            label="내 평가"
-            description={userNotes
-              .map((note) => `${note.categoryKey} · ${note.detailKey}`)
-              .join(", ")}
-          />
-        ) : null}
-      </List>
+      <details open>
+        <summary>향미 요약</summary>
+        <List hasDividers>
+          {roasterNotes.length > 0 ? (
+            <Item
+              as="li"
+              label="로스터 표기"
+              description={roasterNotes
+                .map((note) => `${note.categoryKey} · ${note.detailKey}`)
+                .join(", ")}
+            />
+          ) : null}
+          {userNotes.length > 0 ? (
+            <Item
+              as="li"
+              label="내 평가"
+              description={userNotes
+                .map((note) => `${note.categoryKey} · ${note.detailKey}`)
+                .join(", ")}
+            />
+          ) : null}
+        </List>
+      </details>
       <Button
         label="한 가지만 바꿔 다시"
         onClick={() => navigate(`/logs/new?from=${log.id}`)}
