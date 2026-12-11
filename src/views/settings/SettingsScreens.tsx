@@ -85,6 +85,7 @@ export function SettingsScreen() {
 
           <Heading level={2}>관리</Heading>
           <List hasDividers>
+            <Item as="li" label="장비" endContent="관리" href="/equipment" />
             <Item as="li" label="물 브랜드" endContent="관리" href="/settings/water-brands" />
             <Item as="li" label="데이터 관리" endContent="내보내기" href="/settings/data" />
             <Item as="li" label="동기화 충돌" endContent="Phase 6" href="/sync/conflict" />

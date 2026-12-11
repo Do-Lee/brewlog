@@ -93,12 +93,11 @@ test("timer starts, pauses and moves to the next step", async ({ page, browserNa
     // WebKit does not reflect the SVG attribute update in the DOM read;
     // the visual check happens on iPhone Safari.
     const before = await readTimer();
-    await page.waitForTimeout(900);
-    const after = await readTimer();
-    expect(
-      Number(after.ring),
-      JSON.stringify({ before, after }),
-    ).toBeGreaterThan(Number(before.ring));
+    // Poll instead of a fixed sleep: under parallel load the 200ms tick can
+    // be delayed well past 900ms, which made this assertion flaky.
+    await expect
+      .poll(async () => Number((await readTimer()).ring), { timeout: 10_000 })
+      .toBeGreaterThan(Number(before.ring));
   }
 
   await page.getByRole("button", { name: "일시정지" }).click();

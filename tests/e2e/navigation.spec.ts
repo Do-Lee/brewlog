@@ -20,7 +20,9 @@ test.describe("navigation shell by width", () => {
 
     // Settings stays reachable on mobile via the top bar shortcut.
     await expect(
-      page.getByRole("link", { name: /설정|Settings/ }).first(),
+      page
+        .getByRole("navigation", { name: "Top navigation" })
+        .getByRole("link", { name: /설정|Settings/ }),
     ).toBeVisible();
   });
 
