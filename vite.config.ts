@@ -14,6 +14,7 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            { name: "theme", test: /(?:@astryxdesign\/(?:core\/dist\/theme|theme-stone)|src\/theme)\// },
             { name: "react", test: /node_modules\/(?:react|react-dom|scheduler|react-router|react-router-dom)\// },
             { name: "motion", test: /@astryxdesign\/core\/dist\/(?:motion|gestures|Layer)\// },
           ],
