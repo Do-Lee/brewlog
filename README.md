@@ -1,6 +1,6 @@
 # BrewLog
 
-**BrewLog**는 아날로그 브루잉 과정에서 사용자가 기억에 의존하던 레시피, 추출 결과, 맥락 정보를 빠르게 기록하고 다시 꺼내 보며, 다음 브루잉 행동으로 연결할 수 있게 해주는 **반응형 모바일 웹 앱**입니다. 스마트폰 브라우저에서 바로 열리며, 설치 없이도 핵심 흐름이 동작하는 것을 목표로 합니다. 기록은 기기에 즉시 저장되고, 계정으로 로그인하면 Postgres 기반 서버에 영구 보관되어 여러 기기에서 이어 쓸 수 있습니다(로컬/셀프호스트 실행 기준).
+**BrewLog**는 아날로그 브루잉 과정에서 사용자가 기억에 의존하던 레시피, 추출 결과, 맥락 정보를 빠르게 기록하고 다시 꺼내 보며, 다음 브루잉 행동으로 연결할 수 있게 해주는 **반응형 모바일 웹 앱**입니다. 스마트폰 브라우저에서 바로 열리며, 설치 없이도 핵심 흐름이 동작하는 것을 목표로 합니다. 기록은 브라우저의 IndexedDB에 저장하도록 설계했습니다. 기기 기록의 계정 이전과 여러 기기에서의 동기화는 설계 범위에 포함되며 서버 연동은 미검증입니다.
 
 > 플랫폼 전환 (2026-12-10): 기존 iOS(SwiftUI/SwiftData) 기획은 폐기하고 모바일 우선 반응형 웹으로 전환했습니다. 아래 "iOS → Web 번역표"가 옛 기획 개념이 웹에서 어떻게 대응하는지 정리합니다.
 
@@ -11,6 +11,8 @@
 - **인사이트 기반 의사결정** — 로그/원두/통계가 다음 브루 행동으로 이어지게 만든다.
 
 ## 주요 기능
+
+아래는 제품이 목표로 하는 동작입니다. 현재 구현과 검증 범위는 [개발 현황](#개발-현황)을 참고하세요.
 
 ### 1. Beans / Inventory
 - 원두 등록(수동 입력), 상태 관리, primary bean 지정
@@ -39,7 +41,7 @@
 - 빠른 기록과 상세 기록 흐름 분리
 - brew log와 tasting capture를 같은 도메인 안에서 다룸
 - recipe-linked logging, tasting capture, rating, notes, TDS / 추출수율 / 실제 컵 용량 / 물 정보 기록
-- 향미 선택: 색상 기준 카테고리 카드 → 세부 향미의 2단계 피커. 선택은 '내 평가'로만 저장되고 로스터 표기 향미는 별도 그룹으로 분리 표시 (색상은 보조 단서, 칩 개별 제거 가능)
+- 향미 선택: 플레이버 휠 또는 카테고리 목록 → 세부 향미의 2단계 피커. 선택은 '내 평가'로만 저장되고 로스터 표기 향미는 별도 그룹으로 분리 표시 (색상은 보조 단서, 칩 개별 제거 가능)
 - destructive action confirmation + success toast 정책 적용
 
 ### 5. Stats / Comparison
@@ -71,22 +73,24 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 
 - **Platform**: Mobile-first responsive web (modern mobile browsers: iOS Safari, Chrome Android; tablet/desktop은 같은 라우트로 확장)
 - **UI**: React 19 + TypeScript (TSX)
+- 평점과 감각 점수에 [shadcn/ui Toggle](src/components/ui/toggle.tsx)을 사용한다. `components.json`은 기존 Vite 경로를 사용하며, 스타일은 Astryx 테마 토큰에 맞췄다. 삭제 확인은 [shadcn/ui Alert Dialog](src/components/ui/alert-dialog.tsx)로 대상을 알리고 취소에 초점을 둔다. 두 컴포넌트는 개별 Radix 패키지를 사용하며 Tailwind 전역 초기화는 필요 없다.
 - **Design System**: Astryx 0.7.22 — `@astryxdesign/core` (178 components, prebuilt stylesheets), `@stylexjs/stylex` (peer; 자체 `stylex.create()`를 쓸 때만 bundler 플러그인 추가), `@astryxdesign/theme-stone` (시작 테마), `@astryxdesign/cli` (템플릿/테마/doctor 도구)
 - **Persistence**: IndexedDB (로컬 우선 작업 저장소, 오프라인 쓰기 유지) + Supabase Postgres (계정 영구 저장·동기화 대상, RLS로 사용자별 접근 제어, 버전드 마이그레이션)
-- **Backend**: Supabase (Postgres + Auth + Studio + Inbucket). 로컬 개발은 Supabase CLI + Docker로 실행하고, 환경 변수만 바꾸면 호스팅 인스턴스로 전환 가능. 클라우드 배포는 별도 결정
-- **Auth**: Supabase Auth 이메일 + 비밀번호. 비밀번호 재설정/인증 메일은 로컬 Inbucket으로 검증
+- **Backend / Auth** — Supabase Postgres와 이메일·비밀번호 인증을 사용하도록 설계했습니다. 클라우드 배포는 별도 결정입니다.
 - **Architecture**: feature-oriented views + services/repositories 분리. 컴포넌트는 presentation만 담당하고, 도메인 규칙은 services, 저장은 repositories가 소유
 - **Routing**: URL 주소 지정(History API, 상세 화면 딥링크·새로고침·뒤로가기 지원). 앱 내 링크는 Astryx `LinkProvider`/`useLinkComponent()` 경유
 - **Localization**: Korean / English (i18n 메시지 키, `<html lang>` 동기화)
 - **Design asset tooling**: Astryx built-in icon meaning 우선, 부족하면 Lucide 경로를 인라인 SVG로 추출. 아이콘만으로 의미를 전달하지 않음
 
-### 현재 설치 상태 (정직한 현황)
+### 개발 현황
 
-- ✅ 설치 완료: `@astryxdesign/core`, `@stylexjs/stylex`, `@astryxdesign/theme-stone`, `@astryxdesign/cli` (모두 0.7.22, `package-lock.json`에 고정)
-- ✅ 에이전트 문서 완료: `npx @astryxdesign/cli init` 실행 → `AGENTS.md`에 Astryx 블록 생성, `GEMINI.md` 생성
-- ✅ 테마 연결 완료: `npx astryx theme add stone` → 생성 모듈 `src/astryx-themes.js` (기본 테마 `stone`, 2026-12-11 Neutral에서 전환). BrewLog 커스텀 테마(`src/theme/brewlog-theme.ts`)는 Stone을 확장하고 `theme build`로 빌드됨
-- 🟡 Supabase 부분 진행: CLI(npm devDependency)·`@supabase/supabase-js`·`supabase/config.jsonc`·9개 테이블 마이그레이션(RLS 포함)·Auth 3화면(로그인/가입/재설정)이 준비됨. **Docker 미설치**로 로컬 스택 실행·RLS 검증·동기화는 아직 미완료입니다.
-- ✅ 앱 스캐폴드 완료: React 19 + Vite + TypeScript, `src/main.tsx`(reset → astryx CSS → `<Theme>`) → `AppShell`, React Router 25개 화면(일부는 Phase 5-7 스텁), Vitest·Playwright 테스트 구성.
+- 설정에서 한국어와 영어를 바꿀 수 있습니다. 선택은 이 브라우저에 저장되며 직접 입력한 기록은 번역하지 않습니다.
+- 레시피와 단계, 원두와 로스터 향미, 테이스팅과 평가 향미는 각각 대기열과 함께 저장합니다. 백업은 v1의 9개 테이블별 필드와 종속 관계를 검사하고, 충돌하면 전체 복원을 중단합니다.
+- 이미 열린 탭에서 원두·레시피·기록·타이머를 오프라인으로 사용할 수 있도록 핵심 화면을 먼저 불러옵니다. 설정·계정·장비·통계 화면은 처음 열 때 연결이 필요할 수 있습니다.
+
+- React 19, Vite, TypeScript와 React Router 기반의 [화면 경로](src/routes.tsx), [BrewLog 테마](src/theme/brewlog-theme.ts), KO/EN 메시지가 있습니다.
+- [저장소](src/repositories/)와 [서비스](src/services/)에서 로컬 기록, 백업, 추출 시간, 통계, 동기화 충돌 판정 등을 다룹니다.
+- Supabase 설정·[RLS 마이그레이션](supabase/migrations/)·클라이언트·인증 화면은 준비되어 있습니다. **Docker 없이 개발**하며 로컬 Supabase 실행, Auth 런타임, RLS 적용, 네트워크 동기화는 검증 범위에서 제외합니다.
 
 ## iOS → Web 번역표
 
@@ -121,13 +125,9 @@ Recipe는 의도값(`brew ratio / 목표 컵 / 기본 물 브랜드`)을, Log는
 - Astryx 실무 문서: `npx astryx docs getting-started|layout|principles|tokens|use-a-theme` (오프라인 CLI 문서가 권위)
 - 컴포넌트 prop 확인: `npx astryx component <Name>` (추측해서 prop을 지어내지 않음)
 
-## 현재 QA / Evidence 운영 (예정)
+## 검증
 
-- 스캐폴드 전까지 검증 증거는 패키지 설치·CLI 초기화·테마 연결 결과(`npx astryx doctor` 출력)로 한정합니다.
-- UI 검증 기준선은 `docs/qa/` 아래에 두며, 너비 매트릭스(360 / 390–430 / 768 / 1280px)와 320px·200% 확대 reflow, iPhone Safari(확정) + Chrome Android(선택) 실기기 스폿 체크(키보드/safe-area/타이머)를 증거로 남깁니다.
-- 에뮬레이션 스크린샷만으로 터치·키보드·카메라 거동을 닫지 않습니다. 런타임 증거는 실제 브라우저/기기에서 확보합니다.
-- 인증/동기화 QA는 일회용 로컬 Supabase 인스턴스와 테스트 계정으로만 수행하고, 실제 자격 증명·개인 데이터를 저장소에 커밋하지 않습니다.
-- 빌드 산출물은 배달 전에 `npx astryx doctor --built <dir>` 게이트를 통과해야 합니다.
+[변경별 검증 절차](AGENTS.md#변경별-검증)와 [디자인 기준](DESIGN.md)을 따릅니다. [QA 기록](docs/qa/)은 실행 당시의 결과입니다. 실기기 확인과 브라우저 에뮬레이션을 구분하고 실제 자격 증명과 개인 데이터는 커밋하지 않습니다.
 
 ## 시작하기
 
@@ -138,13 +138,9 @@ npm run build
 npm run typecheck
 npm run lint
 npm test             # Vitest
-npm run test:e2e     # Playwright
+npm run test:e2e     # Playwright 개발 서버 검사
+npm run test:preview # 빌드한 dist의 화면 이동·오프라인 저장 검사
 npx astryx doctor --built dist
-
-# 백엔드 (Docker 필요 - 현재 환경에는 미설치)
-npx supabase start
-npx supabase status
-npx supabase db reset
 ```
 
 새 페이지를 만들 때는 손으로 짜지 않고 Astryx 워크플로를 따릅니다:
@@ -154,13 +150,3 @@ npx astryx build "원두 목록 화면"     # 맞는 템플릿 이름과 부족�
 npx astryx template <name> <path>   # 템플릿 scaffold 후 프레임/gap/padding 유지, 콘텐츠만 교체
 npx astryx component <Name>         # 사용 전 prop 확인
 ```
-
-## 현재 상태 요약
-
-- 플랫폼을 iOS에서 모바일 우선 반응형 웹(React + Astryx)으로 전환했고, 지침(`AGENTS.md`)·디자인 기준(`DESIGN.md`)·이 문서(`README.md`)를 그에 맞게 개정함
-- 제품 도메인(Beans/Recipes/Logs·Tasting/Timer/Stats/Equipment/Data Management)과 핵심 불변조건(레시피 의도값 vs 로그 결과값 provenance, quick log, interpretation-first stats, 향미 출처 분리)은 그대로 보존하고, 구현 방식만 웹으로 번역함
-- Astryx 0.7.22 패키지 4종 설치, `init`으로 에이전트 문서 생성(AGENTS.md 블록 + GEMINI.md), 테마는 Neutral에서 Stone으로 전환 완료(2026-12-11)
-- 계정 기반 영구 저장·동기화를 기획에 반영: 게스트 우선 사용 + 가입 시 로컬 데이터 마이그레이션(미리보기·확인), IndexedDB 로컬 우선 + Supabase Postgres 동기화, 충돌 표면화. Supabase 백엔드는 아직 미구현
-- 앱 스캐폴드·셸·라우터·i18n 구축 완료. Phase 4에서 Home·Beans·Logs·Quick Log·Timer·Recipes·Log 상세·Tasting·Stats·Comparison·Equipment·Water brands·Settings·Data Management 구현
-- 테스트: Vitest 46, Playwright 54 통과 (2026-12-11). Supabase 로컬 스택·RLS는 Docker 미설치로 미검증
-- 테마 커스터마이즈는 `:root` 오버라이드가 아닌 `defineTheme({extends: stoneTheme, ...})` 확장으로만 수행하기로 고정

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrewLog · v2 화면 비교</title>
+<style>
+body{margin:auto;max-width:50rem;padding:1rem;background:#f5f3ec;color:#24291d;font:1rem/1.6 system-ui;word-break:keep-all}
+header,nav,section{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+header{justify-content:space-between}h1{font-size:1.5rem;letter-spacing:-.04em}
+a{color:#405f27}button{font:inherit;cursor:pointer;color:inherit;background:none;min-height:2.8rem;padding:.45rem 1rem;border:1px solid #73786b;border-radius:2rem}
+button[aria-pressed=true]{color:white;background:#395827}p{min-height:3.3rem}
+figure{margin:0;flex:1;min-width:min(16rem,100%)}figcaption{font-weight:bold;margin-bottom:.5rem}
+img{display:block;width:100%;max-width:360px;box-shadow:0 4px 16px #30281014;border:1px solid #deded8}
+small{display:block;margin-block:1rem}
+</style>
+<header><h1>BrewLog · 화면 비교</h1><a href="../../../ui/renewal/">v2 체험하기 ↗</a></header>
+<nav aria-label="화면"></nav><p aria-live="polite"></p>
+<section>
+<figure><figcaption>기존 앱</figcaption><img alt="기존 앱"></figure>
+<figure><figcaption>v2 프로토타입</figcaption><img alt="v2"></figure>
+</section>
+<small>Chromium · 360 × 800 · 한국어 · 실제 렌더링 화면. 조작 수는 자동화한 경로 기준이며 사용자 선호도와 과업 시간은 측정하지 않았습니다. <a href="run-note.md">검증 기록</a></small>
+<script>
+const rows=[
+['홈','home','두 잔의 날짜와 레시피가 같습니다. v2는 수온과 실측 컵을 각각 표시하고 최근 두 잔의 비교로 바로 연결합니다.'],
+['타이머','timer','첫 목표는 60g입니다. v2는 현재 지시와 다음 목표를 함께 보여 줍니다. 두 번째 단계는 75초에서 30초로 바로잡았습니다.'],
+['빠른 기록','quick','4:6 Kasuya에서 진입했습니다. 기존 화면에서는 다른 레시피가 선택됐습니다. v2는 레시피를 유지하며 계획량과 빈 실측란을 구분합니다.'],
+['테이스팅','taste','레몬만 선택한 뒤 기존 앱에서는 점수 7개가 모두 3으로 저장됐습니다. v2에서는 점수가 비어 있고 첫 화면에서 향미를 고를 수 있습니다.'],
+['비교 진입','compare','홈에서 기존 앱은 통계와 비교를 거쳐 두 잔을 직접 선택합니다. v2는 이전 잔과 비교를 누르면 바로 결과를 엽니다.'],
+['비교 결과','result','기존 화면에서 목록 아래쪽에 있던 수온을 v2는 변화량과 함께 먼저 표시합니다. 두 잔의 목표 컵과 실측량을 구분합니다.']]
+const nav=document.querySelector('nav')
+for(const [title,key,desc] of rows){
+ const b=document.createElement('button');b.textContent=title;nav.append(b)
+ b.onclick=()=>{
+  for(const a of nav.children)a.setAttribute('aria-pressed',a===b)
+  document.querySelector('p').textContent=desc
+  document.querySelectorAll('img').forEach((img,i)=>{
+   img.src=i?'new-'+(key==='result'?'compare':key)+'.png':'old-'+key+'.png'
+   img.alt=(i?'v2 ':'기존 ')+title+' 화면'
+  })
+ }
+}
+nav.firstChild.click()
+</script></html>

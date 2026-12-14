@@ -1,0 +1,309 @@
+@layer demo {
+  .demo {
+    font-size: 1rem;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    padding-bottom: 2rem;
+    --rule: thin solid var(--color-border);
+  }
+  .demo,
+  .demo form,
+  .demo article,
+  .demo fieldset,
+  .demo .dial {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .demo :is(h1, h2, strong, b) {
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.025em;
+  }
+  .demo h1 {
+    font-size: 1.8rem;
+  }
+  .demo h2 {
+    font-size: 1.2rem;
+  }
+  .demo p,
+  .demo small {
+    color: var(--color-text-secondary);
+  }
+  .demo small {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .demo a {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .demo .brand,
+  .demo .buttons,
+  .demo .pair,
+  .demo .entry,
+  .demo .scale {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .demo .brand {
+    justify-content: space-between;
+    padding-bottom: 0.6rem;
+    border-bottom: var(--rule);
+  }
+  .demo .brand a {
+    font-size: 1.35rem;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .demo .brand small {
+    letter-spacing: normal;
+  }
+  .demo article,
+  .demo .dial {
+    border-radius: var(--radius-element, 1rem);
+    border: var(--rule);
+    padding: 1.2rem;
+    background: var(--color-background-surface);
+  }
+  .demo .hero,
+  .demo .dial {
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 7%,
+      var(--color-background-surface)
+    );
+    position: relative;
+  }
+  .demo .hero {
+    gap: 0.45rem;
+  }
+  .demo .hero h2 {
+    font-size: 1.55rem;
+    max-width: 72%;
+  }
+  .demo .hero button {
+    margin-top: 0.7rem;
+  }
+  .demo .hero svg {
+    position: absolute;
+    right: 4%;
+    top: 8%;
+    width: 23%;
+    stroke: var(--color-accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform: rotate(-25deg);
+  }
+  .demo .entry {
+    padding-block: 0.85rem;
+    border-bottom: var(--rule);
+  }
+  .demo .entry strong {
+    flex: 1;
+    min-width: 5rem;
+  }
+  .demo .entry b {
+    text-align: end;
+  }
+  .demo .entry small {
+    margin-top: 0.2rem;
+  }
+  .demo .dial {
+    text-align: center;
+    align-items: center;
+  }
+  .demo time {
+    font-size: clamp(2.2rem, 16vw, 4.7rem);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .demo progress {
+    width: 100%;
+    height: 0.6rem;
+    accent-color: var(--color-accent);
+  }
+  .demo .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    gap: 0.8rem;
+  }
+  .demo label,
+  .demo legend {
+    font-weight: 600;
+  }
+  .demo :is(input[type="number"], input:not([type]), select, .scale button) {
+    display: block;
+    color: inherit;
+    background: var(--color-background-surface);
+    border: var(--rule);
+    border-radius: var(--radius-element, 0.65rem);
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.7rem;
+    margin-top: 0.25rem;
+    min-width: 0;
+  }
+  .demo :is(button, summary, select, input:not([type="checkbox"])) {
+    min-height: 2.75rem;
+    max-width: 100%;
+    touch-action: manipulation;
+  }
+  .demo summary {
+    cursor: pointer;
+    padding-block: 0.65rem;
+    font-weight: 600;
+  }
+  .demo details {
+    border-block: var(--rule);
+  }
+  .demo details[open] > *:not(summary) {
+    margin-block: 0.6rem;
+  }
+  .demo .scale button {
+    width: 2.75rem;
+    cursor: pointer;
+  }
+  .demo .scale button[aria-pressed="true"] {
+    outline: 0.16rem solid var(--color-accent);
+    font-weight: 800;
+  }
+  .demo table {
+    width: 100%;
+    table-layout: fixed;
+    text-align: end;
+  }
+  .demo :is(th, td) {
+    padding-block: 0.8rem;
+    border-bottom: var(--rule);
+  }
+  .demo th:first-child {
+    text-align: start;
+  }
+  .demo .save {
+    position: sticky;
+    bottom: calc(
+      var(--brew-bottom-nav-height, 4rem) + env(safe-area-inset-bottom, 0px)
+    );
+    background: var(--color-background-body);
+    padding-block: 0.5rem;
+    z-index: 3;
+  }
+  .demo :focus-visible {
+    outline: 0.16rem solid var(--color-accent);
+    outline-offset: 0.15rem;
+  }
+  .demo :is(button, a, summary):active {
+    opacity: 0.75;
+  }
+  @media (min-width: 768px) {
+    .demo .save {
+      bottom: 0;
+    }
+    .demo button {
+      align-self: flex-start;
+    }
+  }
+}
+@layer demo {
+  .demo {
+    padding: max(0.6rem, env(safe-area-inset-top)) 1rem 1.2rem;
+  }
+  .demo .dial {
+    gap: 0.7rem;
+  }
+  .demo .hero svg {
+    stroke-width: 2.4;
+  }
+  .demo .hero h2:only-of-type {
+    max-width: 100%;
+  }
+  .demo .hero svg ~ h2 {
+    max-width: 72%;
+  }
+  .demo .entry small {
+    margin: 0;
+  }
+  .demo .brand {
+    padding-bottom: 0.35rem;
+  }
+  .demo progress {
+    appearance: none;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  .demo progress::-webkit-progress-bar {
+    background: var(--color-border);
+  }
+  .demo progress::-webkit-progress-value {
+    background: var(--color-accent);
+  }
+}
+@layer demo {
+  .demo :has(> .flavor-card) {
+    gap: 0.45rem;
+  }
+  .demo .flavor-card__header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.2rem 0.45rem;
+    text-align: start;
+  }
+  .demo .flavor-card__header [data-type="supporting"] {
+    grid-column: 2;
+    font-size: 0.8rem;
+  }
+  .demo .flavor-card__header::after {
+    grid-row: 1/3;
+    grid-column: 3;
+  }
+  .demo .flavor-card__name {
+    word-break: keep-all;
+  }
+  .demo .save button {
+    width: 100%;
+    max-width: 22.5rem;
+  }
+  .demo button {
+    white-space: normal;
+    height: auto;
+  }
+  .demo input,
+  .demo select {
+    box-sizing: border-box;
+  }
+  .demo label {
+    min-width: 0;
+  }
+}
+@layer demo {
+  .bottom-nav .bottom-nav__link {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+    padding-inline: 0;
+  }
+  .demo .save {
+    bottom: var(--tab-space, 0rem);
+  }
+  .mobile-nav-spacer.mobile-nav-spacer {
+    height: var(--tab-space, 0rem);
+  }
+  .demo :is(button, input, summary, select) {
+    scroll-margin-bottom: calc(var(--tab-space, 0rem) + 4rem);
+  }
+}

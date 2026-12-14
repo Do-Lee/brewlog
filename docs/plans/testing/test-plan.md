@@ -3,6 +3,10 @@
 Status: Draft (2026-12-10)
 관련: `docs/requirements.md`, `docs/data-model.md`, `docs/plans/implementation/README.md`
 
+[v2 테스트 계획과 출시 판정](../testing/renewal-v2.md)
+
+[UI 통일성 개선 단계별 테스트](ui-consistency.md)
+
 ## 1. 목표와 원칙
 
 - 요구 사항(FR/DR/SR)을 관찰 가능한 검증으로 번역한다.
@@ -94,3 +98,7 @@ Status: Draft (2026-12-10)
 - Lighthouse 수치 예산: 잠정 확정 (Performance ≥ 90, LCP < 2.5s, INP < 200ms, CLS < 0.1, 초기 JS < 200KB gzip). 첫 측정으로 기준선을 기록하고 재실행으로 판정.
 - 실기기: iPhone Safari로 확정. Android Chrome은 기기 확보 시 추가.
 - 향미 휠 색상값: 공식 자료에서 추출된 hue를 사용한다. 남은 일은 텍스트 대비 AA 실측(Phase 3에서 자동 검사).
+
+[v2 단계별 구현](../implementation/v2-rollout.md) · [v2 단계별 테스트](../testing/v2-rollout.md)
+
+[v2 페이지별 구현](../implementation/v2-pages.md) · [페이지별 테스트 및 체크리스트](../testing/v2-pages.md)

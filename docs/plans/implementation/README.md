@@ -5,13 +5,23 @@ Status: Draft (2026-12-10)
 테스트 계획: `docs/plans/testing/test-plan.md`
 요구 사항: `docs/requirements.md` · 데이터 모델: `docs/data-model.md` · 디자인: `DESIGN.md`
 
+## 제품 리뉴얼
+
+[UI 통일성 검토와 단계별 개선](ui-consistency.md) · [단계별 검증](../testing/ui-consistency.md) · 2026-12-14 제안
+
+[복합 맛 평가 개선 계획](taste-profile.md) · 2026-12-14 제안. 빠른 기록에서 만족도와 맛의 강도를 구분하고 향미와 다음 추출 비교로 연결한다.
+
+[v2 테스트 계획과 출시 판정](../testing/renewal-v2.md)
+
+[BrewLog v2 UI/UX 개선 계획](renewal-v2.md) · 2026-12-14 제안. 첫 기록, 레시피와 타이머 연결, 평가의 정확성, 반복 비교 순으로 진행한다. 기존 단계별 이력과 구분한다.
+
 ## 사용 규칙
 
 - 각 단계는 자기 파일의 **종료 조건**을 모두 통과해야 다음 단계로 간다.
 - 체크리스트는 진행하면서 갱신한다. 완료한 항목은 증거(명령, 테스트, 스크린샷 경로)를 함께 남긴다.
 - 실행 증거는 `docs/qa/` run note에 남긴다. 아직 `docs/qa/`가 없으면 만들 때 같이 만든다.
 - "계획"과 "완료"는 구분한다. 코드가 생기기 전 문서의 체크박스는 전부 미완료다.
-- 스택 결정: React 19 + Vite SPA, Supabase, Prisma 미도입. 로컬 개발은 Supabase CLI + Docker.
+- 스택 결정: React 19 + Vite SPA, Supabase, Prisma 미도입. 현재 로컬 개발은 Docker 없이 진행한다. Supabase 실행이 필요한 과거 단계는 보류한다.
 
 ## 단계 목록
 
@@ -30,3 +40,7 @@ Status: Draft (2026-12-10)
 | 7 | 데이터 관리·계정 | 내보내기/가져오기, 세션 만료, 계정 삭제 | [phase-07-data-lifecycle.md](phase-07-data-lifecycle.md) |
 | 8 | 경화·QA | 접근성, 폭 매트릭스, 실기기, 성능 | [phase-08-hardening-qa.md](phase-08-hardening-qa.md) |
 | 9 | 문서·릴리스 | 문서 동기화, run note, 로컬 실행 가이드 | [phase-09-docs-release.md](phase-09-docs-release.md) |
+
+[v2 단계별 구현](../implementation/v2-rollout.md) · [v2 단계별 테스트](../testing/v2-rollout.md)
+
+[v2 페이지별 구현](../implementation/v2-pages.md) · [페이지별 테스트 및 체크리스트](../testing/v2-pages.md)
