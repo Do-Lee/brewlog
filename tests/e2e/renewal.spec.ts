@@ -47,7 +47,7 @@ test("A B C C1 · timed plan survives reload and only accepted time is logged", 
     }
     else if(i===2) await expect(page.locator(".digital-value")).toHaveText("01:45");
     else await expect(page.locator(".digital-value")).toHaveText(/^03:4[6-9]$/);
-    await expect(button(page, "다음 단계")).toHaveCount(0);
+    await expect(button(page, "현재 단계 건너뛰기")).toHaveCount(0);
   }
   await button(page, "추출 종료 및 기록").click();
   await expect(page.getByText("시간 미적용")).toBeVisible();

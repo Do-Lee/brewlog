@@ -1,3 +1,4 @@
+import { BrewDescription } from "../../components/BrewDescription";
 import { brewPreferences } from "../../services/preferences";
 import { IntensityPicker, QuickFlavors } from "../../components/TasteInputs";
 import { intensityKeys, newestBrewFirst, prepareTaste, restoreTaste, tasteHistory, tasteWrites } from "../../services/taste-service";
@@ -12,7 +13,7 @@ import { validWeight } from "../../services/weight";
 import { displayPlan, displayRecipe, icedPlan } from "../../services/recipe-display";
 import { localeTag, t } from "../../i18n";
 import { Banner } from "@astryxdesign/core/Banner";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
@@ -29,7 +30,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 
 import {
   beansRepo,
@@ -120,7 +121,17 @@ function FirstCup({ saved }: { saved: (id: string) => void }) {
   </>;
 }
 
+function SavedNotice() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setVisible(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, []);
+  return visible ? <Text role="status">{t("logs.brew-saved")}</Text> : null;
+}
+
 export function LogsListScreen() {
+  const navigationType = useNavigationType();
   const navigate = useNavigate();
   const [filter] = useSearchParams();
   const {state} = useLocation();
@@ -183,8 +194,8 @@ export function LogsListScreen() {
       </>}
       {!draft&&!filter.has("bean")&&latest?.recipeId&&data?.recipes.some(r=>r.id===latest.recipeId)&&
         <Button variant="ghost" label={t("pour.last")} onClick={()=>navigate("/timer?recipe="+latest.recipeId)}/>}
-      {saved && data?.logs.some((log) => log.id === saved) && (
-        <Text role="status">{t("logs.brew-saved")}</Text>
+      {navigationType !== "POP" && saved && data?.logs.some((log) => log.id === saved) && (
+        <SavedNotice key={saved} />
       )}
       {filter.has("bean") && (
         <Button
@@ -196,6 +207,7 @@ export function LogsListScreen() {
         log.id === (saved ?? latest?.id) && !filter.has("bean") && log.parentLogId ? (
           <Button
             key={log.id}
+            variant="ghost"
             label={t("v2.compare")}
             onClick={() =>
               navigate(`/compare?base=${log.parentLogId}&candidate=${log.id}`)
@@ -244,7 +256,8 @@ export function LogsListScreen() {
                 label={
                   bean?.name ?? t("home.brew-log")
                 }
-                description={[
+                labelLines={2}
+                description={<BrewDescription notes={log.notes} summary={[
                   displayPlan(log.plannedSnapshot)?.name,
                   waterBrand?.name,
                   formatDate(log.brewedAt, (data.minuteCount.get(log.beanId + log.brewedAt.slice(0,16)) ?? 0)>1), log.doseG && log.doseG + " g", log.waterTempC && log.waterTempC + " °C",
@@ -252,7 +265,7 @@ export function LogsListScreen() {
                   tasteSummary(data.history, log.id, 2),
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(" · ")} />}
                 endContent={
                   log.rating === null
                     ? undefined

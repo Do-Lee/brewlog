@@ -128,18 +128,19 @@ export function LogDetailScreen() {
       {tasted && <Text role="status">{t("tasting.tasting-saved")}</Text>}
       {log.notes && <Text>{log.notes}</Text>}
       <Button
-        label={t("tasting.repeat-with-one-change")}
-        onClick={() => navigate(`/logs/new?from=${log.id}`)}
-      />
-      <Button
         label={t("tasting.add-tasting")}
         onClick={() => navigate(`/logs/${log.id}/tasting`)}
+      />
+      <Button
+        variant="ghost"
+        label={t("tasting.repeat-with-one-change")}
+        onClick={() => navigate(`/logs/new?from=${log.id}`)}
       />
 
       {log.parentLogId && (
         <Button
           label={t("v2.compare")}
-          variant="secondary"
+          variant="ghost"
           onClick={() =>
             navigate(`/compare?base=${log.parentLogId}&candidate=${log.id}`)
           }

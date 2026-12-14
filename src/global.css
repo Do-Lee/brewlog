@@ -286,8 +286,7 @@ details > summary {
   padding-bottom: calc(
     var(--spacing-3, 0.75rem) + env(safe-area-inset-bottom, 0px)
   );
-  background: color-mix(in srgb, var(--color-background-body) 92%, transparent);
-  backdrop-filter: blur(12px);
+  background: var(--color-background-body);
 }
 
 .action-bar > * {
@@ -329,8 +328,7 @@ details > summary {
     display: flex;
     justify-content: space-around;
     padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: color-mix(in srgb, var(--color-background-body) 92%, transparent);
-    backdrop-filter: blur(12px);
+    background: var(--color-background-body);
     border-top: 1px solid var(--color-border);
   }
 
@@ -532,7 +530,7 @@ details > summary {
   padding-inline: calc(var(--brew-gutter) - var(--spacing-2));
 }
 .brew-screen :is(button,[role="combobox"],input:not([type="checkbox"]):not([type="radio"])) {
-  min-height: 2.75rem;
+  min-height: var(--brew-control);
   max-width: 100%;
   scroll-margin-bottom: calc(var(--tab-space, 0rem) + 4rem);
 }
@@ -549,6 +547,8 @@ details > summary {
 @media (max-width:767px) {
   #app .mobile-nav-spacer {height:var(--tab-space,4.25rem)}
   .brew-screen :is(.action-bar,.timer-action-bar) {bottom:var(--tab-space,4.25rem)}
+  .brew-screen .action-bar {padding-bottom:var(--spacing-3);border-top:1px solid var(--color-border)}
+  html[data-keyboard] .mobile-nav-spacer {display:none}
 }
 }
 
@@ -745,7 +745,9 @@ body:has(.digital-timer.focused) :is(.bottom-nav,.mobile-nav-spacer,.mobile-topb
 @container timer (min-width:17rem) {
   .digital-timer.ready .timer-recipe > :first-child:not(:only-child){flex:1 1 10rem}
 }
+.digital-timer.ready .digital-target b,
 .pour-readout[data-upcoming=true] .digital-target b {font-size:clamp(1.26rem,6.6cqi,1.7rem);line-height:1;color:var(--color-accent)}
+.digital-timer.ready .scale-value,
 .pour-readout[data-upcoming=true] .scale-value {font-size:clamp(1.1rem,5.4cqi,1.5rem)}
 .batch-ingredients{font-variant-numeric:tabular-nums;font-weight:600;font-size:.94rem}
 .brew-screen > .brew-home{row-gap:var(--spacing-2)}
@@ -766,6 +768,17 @@ body:has(.digital-timer.focused) :is(.bottom-nav,.mobile-nav-spacer,.mobile-topb
   padding-inline: 0;
 }
 .star-rating{align-items:center}
+@media (prefers-reduced-motion:no-preference) {
+  .bottom-nav__link, .flavor-chip, .brew-screen .brew-toggle {
+    transition:
+      transform var(--duration-fast) var(--ease-standard,ease-out),
+      color var(--duration-fast-max) ease,
+      background-color var(--duration-fast-max) ease,
+      border-color var(--duration-fast-max) ease;
+  }
+  .brew-screen .brew-toggle:active:not(:focus-visible):enabled {transform:scale(.97)}
+  :is(.bottom-nav__link,.flavor-chip,.brew-toggle):focus-visible {transition:none;transform:none}
+}
 .star-row{width:min(100%,14.5rem);max-width:100%;flex-wrap:nowrap}
 .brew-screen .rating-star.brew-toggle {
   display:grid;place-items:center;flex:1;min-inline-size:0;

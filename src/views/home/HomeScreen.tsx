@@ -1,3 +1,4 @@
+import { BrewDescription } from "../../components/BrewDescription";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -71,8 +72,9 @@ export function HomeScreen() {
         </HStack>
         <List>
           <Item as="li" href={`/logs/${last.id}`} label={bean?.name ?? t("home.brew-log")}
-            description={[displayPlan(last.plannedSnapshot)?.name,
-              new Date(last.brewedAt).toLocaleString(localeTag(), {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})].filter(Boolean).join(" · ")}
+            labelLines={2}
+            description={<BrewDescription notes={last.notes} summary={[displayPlan(last.plannedSnapshot)?.name,
+              new Date(last.brewedAt).toLocaleString(localeTag(), {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})].filter(Boolean).join(" · ")} />}
             endContent={last.rating ? t("home.rating-0",last.rating) : undefined} />
         </List>
         {last.plannedSnapshot && !last.doseG && !last.waterG && last.plannedSnapshot.doseG && last.plannedSnapshot.waterG && (
@@ -97,7 +99,7 @@ export function HomeScreen() {
         <List hasDividers>
           {data.shortcuts.map(r => <Item key={r.id} as="li" href={brewLink(r.id)} label={r.name}
             description={[r.doseG && t("brew.coffee",r.doseG),r.waterG && t("brew.water",r.waterG)].filter(Boolean).join(" · ")}
-            endContent={t("home.prepare")} />)}
+            labelLines={2} descriptionLines={2} endContent={t("home.prepare")} />)}
         </List>
       </>}
       {!!data?.active.length && <>

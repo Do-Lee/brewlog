@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>BrewLog Drip</title>
+  <rect width="32" height="32" rx="8" fill="#321c13"/>
+  <path fill="#fff9eb" d="M5 6h22q2 0 1 2L20 18h-8L4 8Q3 6 5 6Z"/>
+  <path fill="#ffbd52" d="M16 20q3.2 3.6 3.2 5a3.2 3.2 0 0 1-6.4 0q0-1.4 3.2-5Z"/>
+</svg>

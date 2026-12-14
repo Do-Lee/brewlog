@@ -101,6 +101,6 @@ test("timer starts, pauses and moves to the next step", async ({ page }) => {
 
   await page.getByRole("button", { name: "일시정지" }).click();
 
-  await page.getByRole("button", { name: "다음 단계" }).click();
+  await page.getByRole("button", { name: "현재 단계 건너뛰기" }).click();
   await expect(page.getByText(/단계로 이동했어요/)).toBeVisible();
 });

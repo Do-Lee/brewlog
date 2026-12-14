@@ -12,7 +12,7 @@ import {POUR_PATTERNS,type PourPattern} from "../../models/types";
 import { Collapsible } from "@astryxdesign/core/Collapsible";
 import { WeightInput } from "../../components/WeightInput";
 import { validWeight } from "../../services/weight";
-import { displayRecipe, displayStep } from "../../services/recipe-display";
+import { displayRecipe, displayStep, recipeDuration } from "../../services/recipe-display";
 import { saveTogether } from "../../data/repositories";
 import { put, remove, type Write } from "../../repositories/repository";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -106,7 +106,11 @@ export function RecipesListScreen({ forBrewing = false }: { forBrewing?: boolean
       durations.set(step.recipeId,(durations.get(step.recipeId) ?? 0) + (step.durationS ?? 0));
     }
     const sorted = forBrewing ? orderedRecipes(recipes, await logsRepo.list(), pins) : recipes;
-    return sorted.map(r=>({...displayRecipe(r),seconds:durations.get(r.id) ?? 0}));
+    return sorted.map(r => ({
+      ...displayRecipe(r),
+      seconds: durations.get(r.id) ?? 0,
+      brewRatio: ratio(r.doseG, r.waterG),
+    }));
   });
 
   const nameCounts = new Map<string, number>();
@@ -178,21 +182,20 @@ export function RecipesListScreen({ forBrewing = false }: { forBrewing?: boolean
               key={recipe.id}
               as="li"
               label={recipe.name}
+              labelLines={2}
+              descriptionLines={3}
               description={[
                 forBrewing && pins.includes(recipe.id) && t("next.pinTag"),
                 METHOD_LABELS[recipe.brewMethod],
                 recipe.isIced ? t("recipes.iced") : t("recipes.hot"),
                 recipe.doseG && (forBrewing ? t("brew.coffee", recipe.doseG) : recipe.doseG+" g"), recipe.waterG && (forBrewing ? t("brew.water", recipe.waterG) : recipe.waterG+" g"),
-                recipe.seconds ? Math.floor(recipe.seconds/60)+":"+String(recipe.seconds%60).padStart(2,"0") : null,
+                recipeDuration(recipe.seconds),
+                !forBrewing && recipe.brewRatio != null && `${t("logs.ratio")} 1:${recipe.brewRatio}`,
                 (nameCounts.get(recipe.name) ?? 0) > 1 ? recipe.attribution ?? new Date(recipe.updatedAt).toLocaleDateString() : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
-              endContent={
-                forBrewing ? "›" : ratio(recipe.doseG, recipe.waterG) === null
-                  ? undefined
-                  : `1:${ratio(recipe.doseG, recipe.waterG)}`
-              }
+              endContent={forBrewing ? "›" : undefined}
               className="num"
               href={forBrewing ? brewLink(recipe.id,beanId) : `/recipes/${recipe.id}`}
             />

@@ -341,17 +341,17 @@ test("timer: 20-step recipe ends once without restarting", async ({ page }) => {
 
   await page.goto(`/timer?recipe=${recipeId}`);
   await expect(page.getByText("1 / 20")).toBeVisible();
-  await expect(page.getByRole("button",{name:"다음 단계"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"현재 단계 건너뛰기"})).toHaveCount(0);
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now()+3000));
   await page.getByRole("button", { name: "시작",exact:true }).click();
   await page.clock.fastForward(1000);
   await page.getByRole("button", { name: "일시정지" }).click();
   for (let i = 0; i < 19; i++) {
-    await page.getByRole("button", { name: "다음 단계" }).click();
+    await page.getByRole("button", { name: "현재 단계 건너뛰기" }).click();
   }
   await expect(page.getByText("20 / 20")).toBeVisible();
-  await expect(page.getByRole("button",{name:"다음 단계"})).toHaveCount(0);
+  await expect(page.getByRole("button",{name:"현재 단계 건너뛰기"})).toHaveCount(0);
   await page.getByRole("button",{name:"추출 완료"}).click();
   await expect(page.getByRole("heading",{name:"추출 완료"})).toBeVisible();
   await expect(page.locator(".digital-value")).toHaveText("00:01");

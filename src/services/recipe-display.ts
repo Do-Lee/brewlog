@@ -5,6 +5,14 @@ import type { PlannedSnapshot, Recipe, RecipeStep } from "../models/types";
 
 const english = starterRecipes("en");
 
+export function recipeDuration(seconds: number) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return [
+    seconds >= 60 && t("recipe.minutes", Math.floor(seconds / 60)),
+    seconds % 60 !== 0 && t("recipe.seconds", seconds % 60),
+  ].filter(Boolean).join(" ");
+}
+
 // Only localize untouched seed fields. User edits and stored snapshots are immutable.
 export function displayRecipe(recipe: Recipe): Recipe {
   if (!recipe.seedKey || getLocale() === "ko") return recipe;

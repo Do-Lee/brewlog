@@ -1,4 +1,6 @@
 {
+  "recipe.minutes": "{0} min",
+  "recipe.seconds": "{0} sec",
   "taste.intensity": "Taste intensity",
   "taste.more": "Aroma and aftertaste",
   "taste.flavors": "Choose flavors",
@@ -577,7 +579,7 @@
   "timer.elapsed-time-is-updated-when-you-return": "Elapsed time is updated when you return to the app.",
   "timer.first-pour": "First pour",
   "timer.moved-to-0": "Moved to {0}.",
-  "timer.next-step": "Next step",
+  "timer.next-step": "Skip current step",
   "timer.pause": "Pause",
   "timer.reset": "Reset",
   "timer.resume": "Resume",
