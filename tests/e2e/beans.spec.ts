@@ -25,7 +25,8 @@ test("creates a bean, opens its detail and deletes it", async ({ page }) => {
   await expect(page.getByText("과일 · 레몬")).toBeVisible();
   await page.getByRole("button", { name: "과일 · 레몬 제거" }).click();
   await page.getByRole("button", { name: "저장" }).click();
-  await expect(page.getByText("로스터 표기 향미가 없어요.")).toBeVisible();
+  await expect(page.getByText("로스터 표기 향미",{exact:true})).toHaveCount(0);
+  await expect(page.getByText(/레몬/)).toHaveCount(0);
 
   await page.getByRole("button", { name: "삭제" }).click();
   await page.getByRole("button", { name: "정말 삭제" }).click();

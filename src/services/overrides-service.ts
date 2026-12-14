@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { BrewLog, PlannedSnapshot } from "../models/types";
 
 export interface OverrideRow {
@@ -9,10 +10,10 @@ export interface OverrideRow {
 }
 
 const LABELS = {
-  dose: "원두",
-  water: "물",
-  temperature: "수온",
-  grind: "분쇄",
+  get dose() { return t("common.beans"); },
+  get water() { return t("tasting.water"); },
+  get temperature() { return t("logs.temperature"); },
+  get grind() { return t("logs.grind"); },
 } as const;
 
 function format(value: number | string | null, unit = ""): string | null {
@@ -43,6 +44,6 @@ export function diffPlannedActual(
     label: LABELS[key],
     planned: planned[key],
     actual: actual[key],
-    changed: planned[key] !== actual[key],
+    changed: planned[key] != null && actual[key] != null && planned[key] !== actual[key],
   }));
 }

@@ -11,14 +11,24 @@ export function RouteFocus() {
   const navigationType = useNavigationType();
 
   useEffect(() => {
-    if (navigationType !== "POP") {
-      window.scrollTo(0, 0);
-    }
-    const heading = document.querySelector<HTMLElement>("main h1");
-    if (heading) {
+    if (navigationType === "POP") return;
+    window.scrollTo(0, 0);
+    document.querySelector(".astryx-layout-content")?.scrollTo(0,0);
+    const main = document.querySelector("main, [role=main]");
+    if (!main) return;
+    function focusTitle() {
+      const heading = main?.querySelector<HTMLElement>('h1, [role="heading"][aria-level="1"]');
+      if (!heading) return false;
       heading.setAttribute("tabindex", "-1");
       heading.focus({ preventScroll: true });
+      return true;
     }
+    if (focusTitle()) return;
+    const observer = new MutationObserver(() => {
+      if (focusTitle()) observer.disconnect();
+    });
+    observer.observe(main, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, [location.pathname, navigationType]);
 
   return null;

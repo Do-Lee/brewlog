@@ -1,44 +1,65 @@
+import { t } from "../i18n";
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Text } from "@astryxdesign/core/Text";
+import {
+  AlertDialog, AlertDialogTrigger, AlertDialogContent,
+  AlertDialogCancel, AlertDialogTitle, AlertDialogDescription,
+} from "./ui/alert-dialog";
 import { VStack } from "@astryxdesign/core/VStack";
 
 interface ConfirmDeleteButtonProps {
   label?: string;
+  subject: string;
+  description?: string;
   onConfirm: () => void | Promise<void>;
 }
 
-/**
- * Agency: an irreversible delete asks once, inline, before it acts.
- * A slip gets an easy way out (Cancel); the destructive action is never default.
- */
 export function ConfirmDeleteButton({
-  label = "삭제",
+  subject,
+  description = t("controls.deletion-is-permanent"),
+  label = t("settings.delete"),
   onConfirm,
 }: ConfirmDeleteButtonProps) {
-  const [isConfirming, setIsConfirming] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState("");
 
-  if (!isConfirming) {
-    return (
-      <Button
-        label={label}
-        variant="destructive"
-        onClick={() => setIsConfirming(true)}
-      />
-    );
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setFailed("");
+    try {
+      await onConfirm();
+      setOpen(false);
+    } catch (error) {
+      setFailed(t(error instanceof Error && error.message==="Record changed since it was loaded" ? "review.stale" : "review.removeFailed"));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <VStack gap={1}>
-      <Text type="supporting" color="secondary">
-        삭제하면 되돌릴 수 없어요.
-      </Text>
-      <Button label="취소" onClick={() => setIsConfirming(false)} />
-      <Button
-        label="정말 삭제"
-        variant="destructive"
-        onClick={() => void onConfirm()}
-      />
-    </VStack>
+    <AlertDialog open={open} onOpenChange={next => {
+      if (!busy) {
+        setOpen(next);
+        setFailed("");
+      }
+    }}>
+      <AlertDialogTrigger asChild>
+        <Button label={label} variant="destructive" />
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <VStack gap={3}>
+          <AlertDialogTitle>{t("review.remove",subject)}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+          {failed && <p role="alert">{failed}</p>}
+          <AlertDialogCancel asChild>
+            <Button label={t("common.cancel")} isDisabled={busy} />
+          </AlertDialogCancel>
+          <Button label={t("controls.confirm-deletion")} variant="destructive"
+            isLoading={busy} isDisabled={busy} onClick={remove} />
+        </VStack>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

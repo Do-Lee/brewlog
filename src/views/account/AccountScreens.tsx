@@ -1,3 +1,5 @@
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { t } from "../../i18n";
 import { useState } from "react";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -9,24 +11,22 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useNavigate } from "react-router-dom";
 
-import { supabase } from "../../services/supabase/client";
+import { accountAuth } from "../../services/supabase/auth";
 
-const NOT_CONFIGURED =
-  "로컬 Supabase가 설정되지 않았어요. .env.local에 VITE_SUPABASE_URL과 VITE_SUPABASE_ANON_KEY를 넣어 주세요.";
-const GENERIC_SIGN_IN_ERROR = "이메일 또는 비밀번호가 맞지 않아요.";
+
 
 /** Auth error codes we can explain without revealing whether an account exists. */
 function signUpErrorText(code: string | undefined): string {
   switch (code) {
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return "요청이 너무 잦아요. 잠시 후 다시 시도해 주세요.";
+      return t("account.too-many-requests-try-again-shortly");
     case "weak_password":
-      return "비밀번호가 너무 약해요. 8자 이상으로 더 길고 복잡하게 입력해 주세요.";
+      return t("account.use-a-stronger-password-with-at-least");
     case "email_address_invalid":
-      return "이메일 주소를 확인해 주세요.";
+      return t("account.check-your-email-address");
     default:
-      return "가입을 완료하지 못했어요. 입력한 이메일을 확인하거나 로그인해 보세요.";
+      return t("account.could-not-create-an-account-check-your");
   }
 }
 
@@ -34,8 +34,7 @@ function SetupNotice() {
   return (
     <Banner
       status="warning"
-      title="로컬 Supabase가 설정되지 않았어요"
-      description=".env.local에 VITE_SUPABASE_URL과 VITE_SUPABASE_ANON_KEY를 넣어 주세요."
+      title={t("auth.unavailable")}
     />
   );
 }
@@ -49,44 +48,44 @@ export function SignInScreen() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    if (!supabase) {
-      setError(NOT_CONFIGURED);
+    if (!accountAuth) {
+      setError(t("auth.unavailable"));
       return;
     }
     setBusy(true);
     setError(null);
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error: authError } = await accountAuth.signIn(email, password);
     setBusy(false);
     if (authError) {
       // Never reveal whether the account exists.
-      setError(GENERIC_SIGN_IN_ERROR);
+      setError(t("account.the-email-or-password-is-incorrect"));
       return;
     }
-    showToast({ body: "로그인했어요." });
+    showToast({ body: t("account.signed-in") });
     navigate("/");
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>로그인</Heading>
+      <Heading level={1}>{t("account.sign-in")}</Heading>
       <Card>
         <VStack gap={3}>
-          <Text type="supporting">기록을 영구 보관하고 여러 기기에서 이어 쓰세요.</Text>
-      {!supabase ? <SetupNotice /> : null}
+          <Text type="supporting">{t("auth.local")}</Text>
+      {!accountAuth ? <SetupNotice /> : null}
       <TextInput
-        label="이메일"
+        label={t("account.email")}
         type="email"
+        htmlName="email"
+        hasSpellCheck={false}
         inputMode="email"
         autoComplete="email"
         value={email}
         onChange={setEmail}
       />
       <TextInput
-        label="비밀번호"
+        label={t("account.password")}
         type="password"
+        htmlName="password"
         autoComplete="current-password"
         value={password}
         onChange={setPassword}
@@ -97,24 +96,24 @@ export function SignInScreen() {
         </Text>
       ) : null}
       <Button
-        label={busy ? "로그인 중…" : "로그인"}
+        label={busy ? t("account.signing-in") : t("account.sign-in")}
         variant="primary"
-        width="min(100%, 360px)"
+        width="min(100%, var(--brew-submit-width))"
         isLoading={busy}
-        isDisabled={!email || !password}
+        isDisabled={!accountAuth || !email || !password}
         onClick={submit}
       />
       <Button
-        label="비밀번호 재설정"
+        label={t("account.reset-password")}
         variant="ghost"
         onClick={() => navigate("/auth/reset")}
       />
       <Button
-        label="계정 만들기"
+        label={t("account.create-account")}
         variant="ghost"
         onClick={() => navigate("/auth/sign-up")}
       />
-      <Button label="게스트로 계속" variant="ghost" onClick={() => navigate("/")} />
+      <Button label={t("account.continue-as-guest")} variant="ghost" onClick={() => navigate("/")} />
         </VStack>
       </Card>
     </VStack>
@@ -130,16 +129,13 @@ export function SignUpScreen() {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    if (!supabase) {
-      setError(NOT_CONFIGURED);
+    if (!accountAuth) {
+      setError(t("auth.unavailable"));
       return;
     }
     setBusy(true);
     setError(null);
-    const { data, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    const { data, error: authError } = await accountAuth.signUp(email, password);
     setBusy(false);
     if (authError) {
       setError(signUpErrorText(authError.code));
@@ -147,35 +143,38 @@ export function SignUpScreen() {
     }
     if (data.session) {
       // Email confirmation is off: the account is signed in right away.
-      showToast({ body: "가입하고 로그인했어요." });
+      showToast({ body: t("account.account-created-youre-signed-in") });
       navigate("/");
       return;
     }
     // No session (confirmation required): the account exists, so send them to sign in.
-    showToast({ body: "가입했어요. 로그인해 주세요." });
+    showToast({ body: t("account.account-created-please-sign-in") });
     navigate("/auth/sign-in");
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>계정 만들기</Heading>
+      <Heading level={1}>{t("account.create-account")}</Heading>
       <Card>
         <VStack gap={3}>
       <Text type="supporting">
-        가입하면 이 기기의 기록을 계정으로 옮길 수 있어요.
+        {t("auth.local")}
       </Text>
-      {!supabase ? <SetupNotice /> : null}
+      {!accountAuth ? <SetupNotice /> : null}
       <TextInput
-        label="이메일"
+        label={t("account.email")}
         type="email"
+        htmlName="email"
+        hasSpellCheck={false}
         inputMode="email"
         autoComplete="email"
         value={email}
         onChange={setEmail}
       />
       <TextInput
-        label="비밀번호 (8자 이상)"
+        label={t("account.password-8-characters-or-more")}
         type="password"
+        htmlName="password"
         autoComplete="new-password"
         value={password}
         onChange={setPassword}
@@ -186,15 +185,15 @@ export function SignUpScreen() {
         </Text>
       ) : null}
       <Button
-        label={busy ? "가입 중…" : "가입하기"}
+        label={busy ? t("account.creating-account") : t("account.sign-up")}
         variant="primary"
-        width="min(100%, 360px)"
+        width="min(100%, var(--brew-submit-width))"
         isLoading={busy}
-        isDisabled={!email || password.length < 8}
+        isDisabled={!accountAuth || !email || password.length < 8}
         onClick={submit}
       />
       <Button
-        label="이미 계정이 있나요? 로그인"
+        label={t("account.already-have-an-account-sign-in")}
         variant="ghost"
         onClick={() => navigate("/auth/sign-in")}
       />
@@ -214,93 +213,97 @@ export function PasswordResetScreen() {
   const [busy, setBusy] = useState(false);
 
   async function request() {
-    if (!supabase) {
-      setMessage(NOT_CONFIGURED);
+    if (!accountAuth) {
+      setMessage(t("auth.unavailable"));
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset`,
-    });
+    const { error } = await accountAuth.reset(email);
     setBusy(false);
     setSent(true);
     setMessage(
       error
-        ? "메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요."
-        : "메일을 보냈어요. 받은 편지함을 확인해 주세요.",
+        ? t("account.could-not-send-the-email-try-again")
+        : t("account.email-sent-check-your-inbox"),
     );
   }
 
   async function update() {
-    if (!supabase) {
-      setMessage(NOT_CONFIGURED);
+    if (!accountAuth) {
+      setMessage(t("auth.unavailable"));
       return;
     }
     if (password !== confirm) {
-      setMessage("두 비밀번호가 달라요.");
+      setMessage(t("account.the-passwords-dont-match"));
       return;
     }
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await accountAuth.changePassword(password);
     setBusy(false);
     setMessage(
-      error ? "비밀번호를 바꾸지 못했어요. 링크가 만료됐을 수 있어요." : "비밀번호를 바꿨어요.",
+      error ? t("account.could-not-change-the-password-the-link") : t("account.password-changed"),
     );
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>비밀번호 재설정</Heading>
+      <Heading level={1}>{t("account.reset-password")}</Heading>
       <Card>
         <VStack gap={3}>
-      {!supabase ? <SetupNotice /> : null}
+      {!accountAuth ? <SetupNotice /> : null}
 
-      <Heading level={2}>1) 재설정 메일 요청</Heading>
+      <Heading level={2}>{t("account.1-request-a-reset-email")}</Heading>
       <TextInput
-        label="이메일"
+        label={t("account.email")}
         type="email"
+        htmlName="email"
+        hasSpellCheck={false}
         inputMode="email"
         autoComplete="email"
         value={email}
         onChange={setEmail}
       />
       <Button
-        label={busy ? "보내는 중…" : "재설정 메일 보내기"}
+        label={busy ? t("account.sending") : t("account.send-reset-email")}
         isLoading={busy}
-        isDisabled={!email}
+        isDisabled={!accountAuth || !email}
         onClick={request}
       />
       {sent ? (
         <Text type="supporting" color="secondary">
-          가입 여부와 무관하게 같은 안내를 보여줘요.
+          {t("account.youll-see-the-same-message-whether-or")}
         </Text>
       ) : null}
 
-      <Heading level={2}>2) 메일 링크로 돌아온 뒤</Heading>
+      <Collapsible defaultIsOpen={new URLSearchParams(window.location.search).has("code") || window.location.hash.includes("type=recovery")} trigger={t("account.2-after-following-the-email-link")}>
+      <VStack gap={2}>
       <TextInput
-        label="새 비밀번호"
+        label={t("account.new-password")}
         type="password"
+        htmlName="password"
         autoComplete="new-password"
         value={password}
         onChange={setPassword}
       />
       <TextInput
-        label="새 비밀번호 확인"
+        label={t("account.confirm-new-password")}
         type="password"
+        htmlName="confirmPassword"
         autoComplete="new-password"
         value={confirm}
         onChange={setConfirm}
       />
       <Button
-        label="비밀번호 변경"
+        label={t("account.change-password")}
         variant="primary"
-        width="min(100%, 360px)"
-        isDisabled={password.length < 8 || !confirm}
+        width="min(100%, var(--brew-submit-width))"
+        isDisabled={!accountAuth || password.length < 8 || !confirm}
         onClick={update}
       />
+      </VStack></Collapsible>
 
       {message ? <Text type="supporting">{message}</Text> : null}
-      <Button label="로그인으로" variant="ghost" onClick={() => navigate("/auth/sign-in")} />
+      <Button label={t("account.back-to-sign-in")} variant="ghost" onClick={() => navigate("/auth/sign-in")} />
         </VStack>
       </Card>
     </VStack>

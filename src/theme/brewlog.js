@@ -219,6 +219,18 @@ export const brewlogTheme = {
     "--shadow-inset-warning": "inset 0 0 0 2px #84848930",
     "--shadow-inset-error": "inset 0 0 0 2px #84848930",
     "--color-track": "light-dark(#A6AE9D, #42493A)",
+    "--rating-filled": "light-dark(#a56109, #ffbd52)",
+    "--bed-light": "#825335",
+    "--bed-dark": "#321c13",
+    "--bed-paper": "#efe7d6",
+    "--bed-clay": "#b3ad9b",
+    "--bed-guide": "#fff9eb",
+    "--bed-water": "#88e9ff",
+    "--brew-control": "2.75rem",
+    "--brew-gutter": "clamp(1rem, calc(10vw - 1rem), 2rem)",
+    "--brew-block": "clamp(1.5rem, 6vw, 2.5rem)",
+    "--brew-stack": "clamp(1rem, 5vw, 1.5rem)",
+    "--brew-panel": "clamp(1rem, 4.5vw, 1.5rem)",
     "--focus-outline-color": "var(--color-accent)"
   },
   components: {

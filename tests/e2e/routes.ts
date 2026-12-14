@@ -1,6 +1,8 @@
 /** Parameterless routes reachable without setup data. Shared by e2e specs. */
 export const APP_ROUTES = [
   "/",
+  "/brew",
+  "/my",
   "/beans",
   "/beans/new",
   "/recipes",
@@ -18,4 +20,7 @@ export const APP_ROUTES = [
   "/auth/sign-in",
   "/auth/sign-up",
   "/auth/reset",
+  "/auth/migrate",
+  "/sync/conflict",
+  "/settings/account/delete",
 ] as const;

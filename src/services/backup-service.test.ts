@@ -40,6 +40,9 @@ function backupText(overrides: Record<string, unknown> = {}): string {
         {
           id: "bean-1",
           name: "가져온 원두",
+          status: "active", isPrimary: false, bagSizeG: null, notes: null,
+          roaster: null, origin: null, process: null, roastLevel: null,
+          roastDate: null, openedAt: null,
           userId: "other-user",
           localOwnerId: "other-owner",
           createdAt: NOW,
@@ -113,5 +116,35 @@ describe("import", () => {
     expect(saved?.localOwnerId).toBe("guest");
     expect(saved?.deletedAt).toBeNull();
     expect(saved?.version).toBe(0);
+  });
+});
+
+describe("v1 field and relationship validation", () => {
+  test.each([
+    { status: "unknown" }, { isPrimary: "yes" }, { bagSizeG: -1 },
+    { roastDate: "2026-02-30" }, { id: "../x" }, { notes: {} },
+    { updatedAt: "2020" }, { version: 1.5 }, { unexpected: true },
+  ])("rejects malformed bean %o", (change) => {
+    const backup = JSON.parse(backupText());
+    Object.assign(backup.tables.beans[0], change);
+    expect(parseBackup(JSON.stringify(backup)).ok).toBe(false);
+  });
+
+  test("rejects duplicate ids and mismatched or orphan flavor sources", () => {
+    const backup = JSON.parse(backupText());
+    const bean = backup.tables.beans[0];
+    const { id, userId, localOwnerId, version, createdAt, updatedAt, deletedAt } = bean;
+    const note = {
+      id: "note", userId, localOwnerId, version, createdAt, updatedAt, deletedAt,
+      source: "roaster", categoryKey: "fruity", detailKey: "lemon",
+      position: 0, beanId: id, tastingId: null,
+    };
+    backup.tables.flavor_notes = [note];
+    expect(parseBackup(JSON.stringify(backup)).ok).toBe(true);
+    for (const change of [{ detailKey: "bad" }, { source: "user" }, { beanId: "missing" }]) {
+      backup.tables.flavor_notes = [{ ...note, ...change }];
+      expect(parseBackup(JSON.stringify(backup)).ok).toBe(false);
+    }
+    expect(parseBackup(backupText({ tables: { beans: [bean, bean] } })).ok).toBe(false);
   });
 });

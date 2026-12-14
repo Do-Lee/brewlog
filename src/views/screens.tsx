@@ -1,55 +1,51 @@
-import type { ComponentType } from "react";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
+import { lazy } from "react";
 
-/**
- * Route stubs for Phase 2. Each one is replaced by its real feature screen in
- * Phase 4-7. They exist so every route is reachable and testable now.
- */
-function stub(title: string, job: string, phase: string): ComponentType {
-  return function StubScreen() {
-    return (
-      <VStack gap={2}>
-        <Heading level={1}>{title}</Heading>
-        <Text type="supporting">{job}</Text>
-        <Text type="supporting" color="secondary">
-          Phase {phase}에서 구현됩니다.
-        </Text>
-      </VStack>
-    );
-  };
-}
-
+// Keep capture, recipe, tasting and timer available when a loaded tab goes offline.
 export { HomeScreen } from "./home/HomeScreen";
-export {
-  BeanDetailScreen,
-  BeanFormScreen,
-  BeansListScreen,
-} from "./beans/BeansScreens";
-export {
-  RecipeDetailScreen,
-  RecipeFormScreen,
-  RecipesListScreen,
-} from "./recipes/RecipesScreens";
+export { BeanDetailScreen, BeanFormScreen, BeansListScreen } from "./beans/BeansScreens";
+export { RecipeDetailScreen, RecipeFormScreen, RecipesListScreen } from "./recipes/RecipesScreens";
 export { LogsListScreen, QuickLogScreen } from "./logs/LogsScreens";
-export {
-  LogDetailScreen,
-  TastingFormScreen,
-} from "./logs/LogDetailScreens";
+export { LogDetailScreen, TastingFormScreen } from "./logs/LogDetailScreens";
 export { TimerScreen } from "./timer/TimerScreen";
-export { ComparisonScreen, StatsScreen } from "./stats/StatsScreens";
-export { EquipmentFormScreen, EquipmentListScreen } from "./equipment/EquipmentScreens";
-export {
-  DataManagementScreen,
-  SettingsScreen,
-} from "./settings/SettingsScreens";
-export { DeleteAccountScreen } from "./sync/SyncScreens";
-export {
-  PasswordResetScreen,
-  SignInScreen,
-  SignUpScreen,
-} from "./account/AccountScreens";
-export const GuestMigrationScreen = stub("데이터 옮기기", "이 기기의 기록을 계정으로 옮긴다.", "6");
-export { SyncConflictScreen } from "./sync/SyncScreens";
-export { WaterBrandsScreen } from "./settings/SettingsScreens";
+export const ComparisonScreen = lazy(() =>
+  import("./stats/StatsScreens").then(module => ({ default: module.ComparisonScreen })),
+);
+export const StatsScreen = lazy(() =>
+  import("./stats/StatsScreens").then(module => ({ default: module.StatsScreen })),
+);
+export const EquipmentFormScreen = lazy(() =>
+  import("./equipment/EquipmentScreens").then(module => ({ default: module.EquipmentFormScreen })),
+);
+export const EquipmentListScreen = lazy(() =>
+  import("./equipment/EquipmentScreens").then(module => ({ default: module.EquipmentListScreen })),
+);
+export const DataManagementScreen = lazy(() =>
+  import("./settings/SettingsScreens").then(module => ({ default: module.DataManagementScreen })),
+);
+export const MyScreen = lazy(() =>
+  import("./settings/SettingsScreens").then(module => ({ default: module.MyScreen })),
+);
+export const SettingsScreen = lazy(() =>
+  import("./settings/SettingsScreens").then(module => ({ default: module.SettingsScreen })),
+);
+export const DeleteAccountScreen = lazy(() =>
+  import("./sync/SyncScreens").then(module => ({ default: module.DeleteAccountScreen })),
+);
+export const PasswordResetScreen = lazy(() =>
+  import("./account/AccountScreens").then(module => ({ default: module.PasswordResetScreen })),
+);
+export const SignInScreen = lazy(() =>
+  import("./account/AccountScreens").then(module => ({ default: module.SignInScreen })),
+);
+export const SignUpScreen = lazy(() =>
+  import("./account/AccountScreens").then(module => ({ default: module.SignUpScreen })),
+);
+export const GuestMigrationScreen = lazy(() =>
+  import("./sync/SyncScreens").then(module => ({ default: module.GuestMigrationScreen })),
+);
+export const SyncConflictScreen = lazy(() =>
+  import("./sync/SyncScreens").then(module => ({ default: module.SyncConflictScreen })),
+);
+export const WaterBrandsScreen = lazy(() =>
+  import("./settings/SettingsScreens").then(module => ({ default: module.WaterBrandsScreen })),
+);

@@ -9,6 +9,18 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules\/(?:react|react-dom|scheduler|react-router|react-router-dom)\// },
+            { name: "motion", test: /@astryxdesign\/core\/dist\/(?:motion|gestures|Layer)\// },
+          ],
+        },
+      },
+    },
+  },
   server: {
     host: true,
   },

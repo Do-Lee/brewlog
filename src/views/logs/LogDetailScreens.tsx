@@ -1,3 +1,12 @@
+import {formatDuration} from "../../services/timer-service";
+import { StarRating } from "../../components/ui/toggle";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { validRating } from "../../services/log-service";
+import { displayPlan, icedPlan } from "../../services/recipe-display";
+import { HStack } from "@astryxdesign/core/HStack";
+import { saveTogether } from "../../data/repositories";
+import { put, type Write } from "../../repositories/repository";
+import { localeTag, t } from "../../i18n";
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -5,16 +14,15 @@ import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
-import { TextInput } from "@astryxdesign/core/TextInput";
+
 import { VStack } from "@astryxdesign/core/VStack";
 import { useToast } from "@astryxdesign/core/Toast";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
-import {
-  FlavorPicker,
-  flavorLabel,
-} from "../../components/FlavorPicker";
+import { IntensityPicker, QuickFlavors } from "../../components/TasteInputs";
+import { intensityKeys, tasteHistory, type IntensityValues } from "../../services/taste-service";
+import { flavorLabel } from "../../components/FlavorPicker";
 import {
   beansRepo,
   flavorNotesRepo,
@@ -24,37 +32,14 @@ import {
 import { useAsyncData } from "../../hooks/use-async-data";
 import { newSyncFields } from "../../models/entity";
 import { flavorCategories } from "../../models/flavor-catalog";
-import type { ChangedVariable, Tasting } from "../../models/types";
+import type { Tasting } from "../../models/types";
 import { groupFlavorNotes } from "../../services/flavor-service";
 import { diffPlannedActual } from "../../services/overrides-service";
 
-const CHANGED_LABELS: Record<ChangedVariable, string> = {
-  none: "변경 없음",
-  grind: "분쇄",
-  dose: "원두량",
-  ratio: "비율",
-  temperature: "수온",
-  filter: "필터",
-  pouring: "푸어링",
-  water: "물",
-  time: "시간",
-  other: "기타",
-};
-
-const RATING_FIELDS = [
-  ["acidity", "산미"],
-  ["sweetness", "단맛"],
-  ["bitterness", "쓴맛"],
-  ["body", "바디"],
-  ["aroma", "향"],
-  ["aftertaste", "여운"],
-  ["overall", "종합"],
-] as const;
-
-type RatingKey = (typeof RATING_FIELDS)[number][0];
+const ratingKeys = [...intensityKeys, "overall"] as const;
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("ko-KR", {
+  return new Date(iso).toLocaleString(localeTag(), {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -62,13 +47,14 @@ function formatDate(iso: string): string {
   });
 }
 
-function clampRating(value: string): number | null {
+function clampRating(value?: string): number | null {
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > 5) return null;
   return parsed;
 }
 
 export function LogDetailScreen() {
+  const tasted = useLocation().state?.tasted;
   const { id } = useParams();
   const navigate = useNavigate();
   const { status, data } = useAsyncData(async () => {
@@ -79,7 +65,7 @@ export function LogDetailScreen() {
       tastingsRepo.list(),
       flavorNotesRepo.list(),
     ]);
-    if (!log) return null;
+    if (!log || log.deletedAt) return null;
     const logTastings = tastings.filter((tasting) => tasting.brewLogId === id);
     const tastingIds = new Set(logTastings.map((tasting) => tasting.id));
     return {
@@ -98,151 +84,138 @@ export function LogDetailScreen() {
     };
   }, [id]);
 
-  if (status === "loading") return <Text type="supporting">불러오는 중…</Text>;
+  if (status === "loading")
+    return <Text type="supporting">{t("common.loading")}</Text>;
   if (status === "error" || !data) {
     return (
       <VStack gap={2}>
-        <Heading level={1}>기록 상세</Heading>
+        <Heading level={1}>{t("tasting.log-details")}</Heading>
         <Text type="supporting" color="secondary">
-          기록을 찾을 수 없어요.
+          {t("tasting.could-not-find-this-log")}
         </Text>
-        <Button label="목록으로" onClick={() => navigate("/logs")} />
+        <Button
+          label={t("common.back-to-list")}
+          onClick={() => navigate("/logs")}
+        />
       </VStack>
     );
   }
 
   const { log, bean, tastings, beanNotes, tastingNotes } = data;
-  const diff = diffPlannedActual(log.plannedSnapshot, log);
+  const diff = diffPlannedActual(displayPlan(log.plannedSnapshot), log);
   const byPosition = (a: { position: number }, b: { position: number }) =>
     a.position - b.position;
-  const roasterNotes = [...groupFlavorNotes(beanNotes).roaster].sort(byPosition);
+  const roasterNotes = [...groupFlavorNotes(beanNotes).roaster].sort(
+    byPosition,
+  );
   const userNotes = [...groupFlavorNotes(tastingNotes).user].sort(byPosition);
 
   async function handleDelete() {
-    await logsRepo.remove(log.id);
+    await logsRepo.remove(log.id,log.version);
     navigate("/logs");
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>{log.plannedSnapshot?.name ?? "브루 기록"}</Heading>
+      <Heading level={1}>
+        {bean?.name ?? displayPlan(log.plannedSnapshot)?.name ?? t("home.brew-log")}
+      </Heading>
       <Text type="supporting">
-        {[formatDate(log.brewedAt), bean?.name].filter(Boolean).join(" · ")}
+        {[formatDate(log.brewedAt), displayPlan(log.plannedSnapshot)?.name].filter(Boolean).join(" · ")}
       </Text>
 
-      <List hasDividers>
-        <Item as="li" label="원두량" endContent={`${log.doseG ?? "—"} g`} />
-        <Item as="li" label="물" endContent={`${log.waterG ?? "—"} g`} />
-        <Item as="li" label="실제 컵" endContent={`${log.actualCupMl ?? "—"} ml`} />
-        <Item as="li" label="TDS" endContent={log.tds ?? "—"} />
-        <Item as="li" label="추출수율" endContent={log.extractionYield === null ? "—" : `${log.extractionYield}%`} />
-        <Item as="li" label="시간" endContent={log.brewTimeS === null ? "—" : `${log.brewTimeS}s`} />
-        <Item as="li" label="브루 평점" endContent={log.rating ?? "—"} />
-      </List>
+      {icedPlan(log.plannedSnapshot) && <Text type="supporting">{icedPlan(log.plannedSnapshot)}</Text>}
+      {tasted && <Text role="status">{t("tasting.tasting-saved")}</Text>}
+      {log.notes && <Text>{log.notes}</Text>}
+      <Button
+        label={t("tasting.repeat-with-one-change")}
+        onClick={() => navigate(`/logs/new?from=${log.id}`)}
+      />
+      <Button
+        label={t("tasting.add-tasting")}
+        onClick={() => navigate(`/logs/${log.id}/tasting`)}
+      />
 
-      <Heading level={2}>계획 vs 실제</Heading>
+      {log.parentLogId && (
+        <Button
+          label={t("v2.compare")}
+          variant="secondary"
+          onClick={() =>
+            navigate(`/compare?base=${log.parentLogId}&candidate=${log.id}`)
+          }
+        />
+      )}
       <List hasDividers>
-        {diff.map((row) => (
-          <Item
-            key={row.key}
-            as="li"
-            label={row.label}
-            description={`계획 ${row.planned ?? "—"}`}
-            endContent={`${row.actual ?? "—"}${row.changed ? " · 다름" : ""}`}
-          />
-        ))}
+        {log.doseG != null && <Item as="li" label={t("tasting.dose")} endContent={log.doseG+" g"} />}
+        {log.waterG != null && <Item as="li" label={t(log.isIced ? "recipes.total-water-including-ice" : "tasting.water")} endContent={log.waterG+" g"} />}
+        {log.waterTempC != null && <Item as="li" label={t("logs.temperature")} endContent={log.waterTempC+"°C"} />}
+        {log.plannedTargetCupMl != null && <Item as="li" label={t("log.target")} endContent={log.plannedTargetCupMl+" ml"} />}
+        {log.actualCupMl != null && <Item as="li" label={t("tasting.actual-cup")} endContent={log.actualCupMl+" ml"} />}
+        {log.beverageG != null && <Item as="li" label={t("brew.mass")} endContent={log.beverageG+" g"} />}
+        {log.grindSetting && <Item as="li" label={t("logs.grind")} endContent={log.grindSetting} />}
+        {log.tds != null && <Item as="li" label="TDS" endContent={log.tds+"%"} />}
+        {log.extractionYield != null && <Item as="li" label={t("tasting.extraction-yield")} endContent={log.beverageG ? log.extractionYield+"%" : t("brew.estimate",log.extractionYield)} />}
+        {log.brewTimeS != null && <Item as="li" label={t("tasting.time")} endContent={Number.isInteger(log.brewTimeS)?formatDuration(log.brewTimeS*1000):log.brewTimeS+"s"} />}
+        {log.rating != null && <Item as="li" label={t("tasting.brew-rating")} endContent={log.rating} />}
       </List>
-
-      <Heading level={2}>이번에 바꾼 것</Heading>
+      {log.plannedSnapshot && diff.some(row => row.changed) && <Collapsible defaultIsOpen trigger={t("tasting.planned-vs-actual")}>
+        <List hasDividers>
+          {diff.filter(row=>row.changed).map(row => <Item key={row.key} as="li" label={row.key === "water" && log.isIced ? t("recipes.total-water-including-ice") : row.label}
+            description={t("tasting.planned-0",row.planned ?? "")}
+            endContent={`${row.actual ?? "—"}${row.changed ? t("tasting.different") : ""}`} />)}
+        </List>
+      </Collapsible>}
       {log.changedVariable ? (
         <>
           <Text>
-            {CHANGED_LABELS[log.changedVariable]}
+            {t(`change.${log.changedVariable}`)}
             {log.changedValue ? ` · ${log.changedValue}` : ""}
           </Text>
-          {log.changeNote ? <Text type="supporting">{log.changeNote}</Text> : null}
+          {log.changeNote ? (
+            <Text type="supporting">{log.changeNote}</Text>
+          ) : null}
         </>
-      ) : (
-        <Text type="supporting" color="secondary">
-          변수 변경 없이 기록했어요.
-        </Text>
-      )}
+      ) : null}
       {log.parentLogId ? (
         <Button
-          label="부모 기록 열기"
+          label={t("tasting.open-original-log")}
           variant="ghost"
           onClick={() => navigate(`/logs/${log.parentLogId}`)}
         />
       ) : null}
 
-      <Heading level={2}>테이스팅</Heading>
-      {tastings.length === 0 ? (
-        <Text type="supporting" color="secondary">
-          아직 테이스팅이 없어요.
-        </Text>
-      ) : null}
-      {tastings.map((tasting) => (
-        <List key={tasting.id} hasDividers>
-          {RATING_FIELDS.map(([key, label]) => (
-            <Item
-              key={key}
-              as="li"
-              label={label}
-              endContent={tasting[key] ?? "—"}
-            />
-          ))}
-        </List>
+      {tastings.length>0 && <Heading level={2}>{t("tasting.tasting")}</Heading>}
+      {tastings.map(tasting => (
+        <VStack key={tasting.id} gap={1}>
+          <Text type="supporting">{formatDate(tasting.tastedAt)}</Text>
+          {tasting.notes && <Text>{tasting.notes}</Text>}
+          {ratingKeys.filter(key => tasting[key] != null).map(key =>
+            <Text key={key}>{t(`tasting.${key}`)} · {tasting[key]}</Text>)}
+          {userNotes.some(n=>n.tastingId===tasting.id) && <>
+            <Text type="label">{t("tasting.my-evaluation")}</Text>
+            {userNotes.filter(n=>n.tastingId===tasting.id).map(n=><Text key={n.id}>{flavorLabel(n.categoryKey,n.detailKey)}</Text>)}
+          </>}
+        </VStack>
       ))}
-      <Heading level={3}>향미</Heading>
-      {roasterNotes.length === 0 && userNotes.length === 0 ? (
-        <Text type="supporting" color="secondary">
-          아직 향미 기록이 없어요.
-        </Text>
-      ) : null}
       {roasterNotes.length > 0 ? (
         <VStack gap={1}>
           <Text type="label" color="secondary">
-            로스터 표기 (읽기 전용)
+            {t("tasting.roasters-notes-read-only")}
           </Text>
-          <div className="flavor-summary">
+          <HStack wrap="wrap" gap={2} className="flavor-summary">
             {roasterNotes.map((note) => (
-              <span
+              <Text
+                as="span"
                 key={note.id}
                 className="flavor-chip flavor-chip--static"
               >
                 {flavorLabel(note.categoryKey, note.detailKey)}
-              </span>
+              </Text>
             ))}
-          </div>
+          </HStack>
         </VStack>
       ) : null}
-      {userNotes.length > 0 ? (
-        <VStack gap={1}>
-          <Text type="label" color="secondary">
-            내 평가
-          </Text>
-          <div className="flavor-summary">
-            {userNotes.map((note) => (
-              <span
-                key={note.id}
-                className="flavor-chip flavor-chip--static"
-              >
-                {flavorLabel(note.categoryKey, note.detailKey)}
-              </span>
-            ))}
-          </div>
-        </VStack>
-      ) : null}
-      <Button
-        label="한 가지만 바꿔 다시"
-        onClick={() => navigate(`/logs/new?from=${log.id}`)}
-      />
-      <Button
-        label="테이스팅 추가"
-        onClick={() => navigate(`/logs/${log.id}/tasting`)}
-      />
-
-      <ConfirmDeleteButton onConfirm={handleDelete} />
+      <ConfirmDeleteButton label={t("review.deleteLog")} description={t("review.deleteScope")} subject={[bean?.name,formatDate(log.brewedAt)].filter(Boolean).join(" · ")} onConfirm={handleDelete} />
     </VStack>
   );
 }
@@ -251,127 +224,143 @@ export function TastingFormScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
   const showToast = useToast();
-  const [ratings, setRatings] = useState<Record<RatingKey, string>>({
-    acidity: "3",
-    sweetness: "3",
-    bitterness: "3",
-    body: "3",
-    aroma: "3",
-    aftertaste: "3",
-    overall: "3",
-  });
+  const [ratings, setRatings] = useState<IntensityValues>({});
+  const [overall, setOverall] = useState("");
   const [selected, setSelected] = useState<Record<string, string[]>>({});
   const [notes, setNotes] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   // The bean's roaster flavors are read-only context here; they never merge
   // into the user's own evaluation below.
-  const { data: roasterData } = useAsyncData(async () => {
-    if (!id) return [];
+  const [prompt,ask]=useState(0);
+  const { data: roasterData, status: logStatus } = useAsyncData(async () => {
+    if (!id) return null;
     const log = await logsRepo.get(id);
-    if (!log || log.beanId === null) return [];
-    const all = await flavorNotesRepo.list();
-    return all
-      .filter((note) => note.beanId === log.beanId && note.source === "roaster")
-      .sort((a, b) => a.position - b.position);
+    if (!log || log.deletedAt) return null;
+
+    const [logs, tastings, all] = await Promise.all([
+      logsRepo.list(), tastingsRepo.list(), flavorNotesRepo.list(),
+    ]);
+    const { recent } = tasteHistory(logs, tastings, all, log.localOwnerId);
+    return {recent, roaster:all
+      .filter((note) => log.beanId && note.beanId === log.beanId && note.source === "roaster")
+      .sort((a, b) => a.position - b.position)};
   }, [id]);
-  const roasterNotes = roasterData ?? [];
+  if (logStatus === "loading") return <Text>{t("common.loading")}</Text>;
+  if (!roasterData) return (
+    <VStack gap={2}>
+      <Heading level={1}>{t("v2.missing")}</Heading>
+      <Button label={t("common.back-to-list")} onClick={() => navigate("/logs")} />
+    </VStack>
+  );
+  const {roaster:roasterNotes,recent} = roasterData;
 
+  const invalid = !validRating(overall) || Object.values(ratings).some((v) => !validRating(v));
+  const empty =
+    !overall &&
+    !notes.trim() &&
+    !Object.values(selected).flat().length &&
+    !Object.values(ratings).some(Boolean);
   async function handleSave() {
-    if (!id || isSaving) return;
+    if (!id || isSaving || invalid || empty) return;
     setIsSaving(true);
-    const now = new Date().toISOString();
-    const tasting: Tasting = {
-      ...newSyncFields(undefined, "guest", now),
-      brewLogId: id,
-      tastedAt: now,
-      acidity: clampRating(ratings.acidity),
-      sweetness: clampRating(ratings.sweetness),
-      bitterness: clampRating(ratings.bitterness),
-      body: clampRating(ratings.body),
-      aroma: clampRating(ratings.aroma),
-      aftertaste: clampRating(ratings.aftertaste),
-      overall: clampRating(ratings.overall),
-      notes: notes || null,
-    };
-    const saved = await tastingsRepo.save(tasting);
+    try {
+      const now = new Date().toISOString();
+      const tasting: Tasting = {
+        ...newSyncFields(undefined, "guest", now),
+        brewLogId: id,
+        tastedAt: now,
+        acidity: clampRating(ratings.acidity),
+        sweetness: clampRating(ratings.sweetness),
+        bitterness: clampRating(ratings.bitterness),
+        body: clampRating(ratings.body),
+        aroma: clampRating(ratings.aroma),
+        aftertaste: clampRating(ratings.aftertaste),
+        overall: clampRating(overall),
+        notes: notes || null,
+      };
+      const writes: Write[] = [put("tastings", tasting)];
 
-    // Catalog order matches the picker's summary order.
-    let position = 0;
-    for (const category of flavorCategories) {
-      for (const detailKey of selected[category.key] ?? []) {
-        await flavorNotesRepo.save({
-          ...newSyncFields(undefined, "guest", now),
-          beanId: null,
-          tastingId: saved.id,
-          categoryKey: category.key,
-          detailKey,
-          source: "user",
-          position,
-        });
-        position += 1;
+      // Catalog order matches the picker's summary order.
+      let position = 0;
+      for (const category of flavorCategories) {
+        for (const detailKey of selected[category.key] ?? []) {
+          writes.push(
+            put("flavor_notes", {
+              ...newSyncFields(undefined, "guest", now),
+              beanId: null,
+              tastingId: tasting.id,
+              categoryKey: category.key,
+              detailKey,
+              source: "user",
+              position,
+            }),
+          );
+          position += 1;
+        }
       }
+      await saveTogether(writes);
+    } catch {
+      setIsSaving(false);
+      showToast({ body: t("log.failed") });
+      return;
     }
-
     setIsSaving(false);
-    showToast({ body: "테이스팅을 저장했어요" });
-    navigate(`/logs/${id}`);
+    navigate(`/logs/${id}`,{replace:true,state:{tasted:true}});
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>테이스팅</Heading>
+      <Heading level={1}>{t("tasting.tasting")}</Heading>
 
-      {RATING_FIELDS.map(([key, label]) => (
-        <TextInput
-          key={key}
-          label={`${label} (1-5)`}
-          value={ratings[key]}
-          onChange={(value) =>
-            setRatings((previous) => ({ ...previous, [key]: value }))
-          }
-          inputMode="numeric"
-        />
-      ))}
-
-      <Heading level={2}>향미</Heading>
       {roasterNotes.length > 0 ? (
-        <VStack gap={1}>
-          <Text type="label" color="secondary">
-            로스터 표기 (읽기 전용)
-          </Text>
-          <div className="flavor-summary">
+        <Collapsible defaultIsOpen={false} trigger={t("tasting.roasters-notes-read-only")}>
+          <HStack wrap="wrap" gap={2} className="flavor-summary">
             {roasterNotes.map((note) => (
-              <span
+              <Text
+                as="span"
                 key={note.id}
                 className="flavor-chip flavor-chip--static"
               >
                 {flavorLabel(note.categoryKey, note.detailKey)}
-              </span>
+              </Text>
             ))}
-          </div>
-        </VStack>
+          </HStack>
+        </Collapsible>
       ) : null}
 
-      <Heading level={3}>내 평가</Heading>
-      <FlavorPicker selected={selected} onChange={setSelected} />
+      <Heading level={2}>{t("tasting.my-evaluation")}</Heading>
+      <StarRating label={t("tasting.overall")} value={overall} onChange={setOverall} />
+      <IntensityPicker standalone value={ratings} onChange={setRatings} />
+      <Collapsible defaultIsOpen={false} trigger={t("pour.taste")}>
+        <Text aria-live="polite">{prompt+1}/3 · {t((["pour.smell","pour.sip","pour.finish"] as const)[prompt])}</Text>
+        <Button label={t(prompt===2?"pour.replay":"pour.next")} onClick={()=>ask((prompt+1)%3)}/>
+      </Collapsible>
+      <QuickFlavors standalone value={selected} onChange={setSelected} recent={recent} />
+      <TextArea
+        label={t("common.notes")}
+        value={notes}
+        onChange={setNotes}
+        rows={2}
+      />
+
       <Text type="supporting" color="secondary">
-        저장하면 "내 평가"로만 기록돼요.
+        {t("tasting.saved-only-to-my-evaluation")}
       </Text>
 
-      <TextArea label="메모" value={notes} onChange={setNotes} rows={3} />
-
-      <div className="action-bar">
+      {invalid && <Text role="alert">{t("v2.invalid")}</Text>}
+      <HStack className="action-bar">
         <Button
-          label={isSaving ? "저장 중…" : "저장"}
+          label={isSaving ? t("common.saving") : t("common.save")}
           variant="primary"
-          width="min(100%, 360px)"
+          width="min(100%, var(--brew-submit-width))"
           isLoading={isSaving}
+          isDisabled={invalid || empty}
           onClick={handleSave}
         />
-      </div>
+      </HStack>
       <Button
-        label="취소"
+        label={t("common.cancel")}
         variant="ghost"
         onClick={() => navigate(id ? `/logs/${id}` : "/logs")}
       />

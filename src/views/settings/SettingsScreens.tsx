@@ -1,3 +1,10 @@
+import { Selector } from "@astryxdesign/core/Selector";
+import { brewPreferences, saveBrewPreferences } from "../../services/preferences";
+import {Presets} from "../../components/SupplyPicker";
+import {waterOptions} from "../../services/supply-options";
+import { validWeight } from "../../services/weight";
+import { version } from "../../../package.json";
+import { getLocale, setLocale, t } from "../../i18n";
 import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
@@ -9,14 +16,13 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Item } from "@astryxdesign/core/Item";
 import { List } from "@astryxdesign/core/List";
 import { Section } from "@astryxdesign/core/Section";
-import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useToast } from "@astryxdesign/core/Toast";
 import { VStack } from "@astryxdesign/core/VStack";
-import { useNavigate } from "react-router-dom";
 
 import {
+  importBackup,
   beansRepo,
   equipmentRepo,
   flavorNotesRepo,
@@ -29,48 +35,82 @@ import {
 } from "../../data/repositories";
 import { useAsyncData } from "../../hooks/use-async-data";
 import { useAuthSession } from "../../hooks/use-auth-session";
-import {
-  getShowAdvancedParameters,
-  setShowAdvancedParameters,
-} from "../../services/preferences";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { newSyncFields } from "../../models/entity";
 import {
-  applyImport,
+  buildBackup,
   parseBackup,
   previewImport,
   restoreTarget,
   type BackupPayload,
   type ImportCounts,
 } from "../../services/backup-service";
-import { supabase } from "../../services/supabase/client";
+import { accountAuth } from "../../services/supabase/auth";
+
+export function MyScreen() {
+  const [defaults, update] = useState(brewPreferences);
+  const [failed, setFailed] = useState(false);
+  function select(key: "water" | "grinder", value: string | null) {
+    const next = saveBrewPreferences({[key]:value ?? ""});
+    if (next) update(next);
+    setFailed(!next);
+  }
+  const { data, status } = useAsyncData(async () => {
+    const [equipment, water] = await Promise.all([equipmentRepo.list(), waterBrandsRepo.list()]);
+    return { equipment, water };
+  });
+  return (
+    <VStack gap={3}>
+      <Heading level={1}>{t("nav.my")}</Heading>
+      <List hasDividers>
+        <Item as="li" href="/equipment" label={t("nav.equipment")}
+          description={data?.equipment.find(item => item.isPrimary)?.name ?? data?.equipment[0]?.name ?? t("my.gear")}
+          endContent={data ? String(data.equipment.length) : undefined} />
+        <Item as="li" href="/settings/water-brands" label={t("settings.water-brands")}
+          description={data?.water[0]?.name ?? t("my.water")}
+          endContent={data ? String(data.water.length) : undefined} />
+      </List>
+      {data && (data.equipment.some(e => e.type === "grinder") || data.water.length > 0) && <>
+        <Heading level={2}>{t("next.supplies")}</Heading>
+        <Text type="supporting">{t("next.defaults")}</Text>
+        {(["grinder","water"] as const).map(key => {
+          const items = key === "grinder" ? data.equipment.filter(e => e.type === "grinder") : data.water;
+          return items.length ? <Selector key={key} hasClear label={t(key === "grinder" ? "next.gear" : "next.water")}
+            options={items.map(row => ({label:row.name,value:row.id}))} placeholder={t("next.choose")}
+            value={items.some(row => row.id === defaults[key]) ? defaults[key] : null}
+            onChange={value => select(key,value)} /> : null;
+        })}
+        {failed && <Text role="alert">{t("next.prefsFailed")}</Text>}
+      </>}
+      {status === "error" && <Text role="alert">{t("my.error")}</Text>}
+    </VStack>
+  );
+}
 
 export function SettingsScreen() {
   const session = useAuthSession();
   const showToast = useToast();
-  const navigate = useNavigate();
-  const [showAdvanced, setShowAdvanced] = useState(getShowAdvancedParameters);
 
   async function signOut() {
-    await supabase?.auth.signOut();
-    showToast({ body: "로그아웃했어요." });
+    const result = await accountAuth?.signOut().catch(() => null);
+    showToast({ body: t(result && !result.error ? "auth.out" : "auth.failed") });
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>설정</Heading>
+      <Heading level={1}>{t("settings.settings")}</Heading>
 
       <Section>
         <VStack gap={2}>
-          <Heading level={2}>계정</Heading>
+          <Heading level={2}>{t("settings.account")}</Heading>
+          <Text type="supporting" color="secondary">{t("auth.local")}</Text>
           {session ? (
             <List hasDividers>
               <Item
                 as="li"
-                label={session.user.email ?? "로그인됨"}
-                description="로그인됨"
+                label={session.user.email ?? t("settings.signed-in")}
                 endContent={
-                  <Button label="로그아웃" size="sm" onClick={signOut} />
+                  <Button label={t("settings.sign-out")} size="sm" onClick={signOut} />
                 }
               />
             </List>
@@ -78,11 +118,10 @@ export function SettingsScreen() {
             <List hasDividers>
               <Item
                 as="li"
-                label="로그인"
-                description="기록을 계정에 보관하고 여러 기기에서 이어 쓰기"
+                label={t("account.sign-in")}
                 href="/auth/sign-in"
               />
-              <Item as="li" label="계정 만들기" href="/auth/sign-up" />
+              <Item as="li" label={t("account.create-account")} href="/auth/sign-up" />
             </List>
           )}
         </VStack>
@@ -90,58 +129,41 @@ export function SettingsScreen() {
 
       <Section>
         <VStack gap={2}>
-          <Heading level={2}>관리</Heading>
+          <Heading level={2}>{t("settings.manage")}</Heading>
           <List hasDividers>
-            <Item as="li" label="장비" endContent="관리" href="/equipment" />
-            <Item as="li" label="물 브랜드" endContent="관리" href="/settings/water-brands" />
-            <Item as="li" label="데이터 관리" endContent="내보내기" href="/settings/data" />
+            <Item as="li" label={t("equipment.equipment")} href="/equipment" />
+            <Item as="li" label={t("settings.water-brands")} href="/settings/water-brands" />
+            <Item as="li" label={t("settings.data-management")} href="/settings/data" />
           </List>
         </VStack>
       </Section>
 
       <Section>
         <VStack gap={2}>
-          <Heading level={2}>환경</Heading>
+          <Heading level={2}>{t("settings.preferences")}</Heading>
           <List hasDividers>
             <Item
               as="li"
-              label="고급 파라미터 표시"
+              label={t("settings.language")}
               endContent={
-                <Switch
-                  label="고급 파라미터 표시"
-                  isLabelHidden
-                  value={showAdvanced}
-                  onChange={(checked) => {
-                    setShowAdvanced(checked);
-                    setShowAdvancedParameters(checked);
-                  }}
+                <Button
+                  label={t("settings.otherLocale")}
+                  size="sm"
+                  onClick={() => setLocale(getLocale() === "ko" ? "en" : "ko")}
                 />
               }
             />
-            <Item as="li" label="버전" endContent="0.1.0" />
+            <Item as="li" label={t("settings.version")} endContent={version} />
           </List>
         </VStack>
       </Section>
 
-      <Section>
-        <VStack gap={2}>
-          <Heading level={2}>위험 구역</Heading>
-          <Text type="supporting" color="secondary">
-            계정을 삭제하면 되돌릴 수 없어요.
-          </Text>
-          <Button
-            label="계정 삭제"
-            variant="destructive"
-            onClick={() => navigate("/settings/account/delete")}
-          />
-        </VStack>
-      </Section>
+
     </VStack>
   );
 }
 
 export function DataManagementScreen() {
-  const navigate = useNavigate();
   const [message, setMessage] = useState<string | null>(null);
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -164,21 +186,7 @@ export function DataManagementScreen() {
   async function handleExport() {
     if (!data) return;
     // outbox and meta are deliberately excluded from a backup.
-    const payload = {
-      schemaVersion: 1,
-      exportedAt: new Date().toISOString(),
-      tables: {
-        beans: data.beans,
-        recipes: data.recipes,
-        recipe_steps: data.recipeSteps,
-        brew_logs: data.logs,
-        brew_log_events: data.events,
-        tastings: data.tastings,
-        flavor_notes: data.flavors,
-        equipment: data.equipment,
-        water_brands: data.water,
-      },
-    };
+    const payload = buildBackup(data);
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
@@ -188,48 +196,41 @@ export function DataManagementScreen() {
     anchor.download = `brewlog-backup-${new Date().toISOString().slice(0, 10)}.json`;
     anchor.click();
     URL.revokeObjectURL(url);
-    setMessage("JSON으로 내보냈어요.");
+    setMessage(t("settings.exported-as-json"));
   }
 
-  if (status === "loading") return <Text type="supporting">불러오는 중…</Text>;
+  if (status === "loading") return <Text type="supporting">{t("common.loading")}</Text>;
   if (status === "error" || !data) {
     return (
       <VStack gap={2}>
-        <Heading level={1}>데이터 관리</Heading>
-        <Banner status="error" title="데이터를 읽지 못했어요." />
+        <Heading level={1}>{t("settings.data-management")}</Heading>
+        <Banner status="error" title={t("settings.could-not-read-the-data")} />
+        <Button label={t("v2.retry")} onClick={()=>setRefreshKey(v=>v+1)}/>
       </VStack>
     );
   }
 
   const counts: Array<[string, number]> = [
-    ["원두", data.beans.length],
-    ["레시피", data.recipes.length],
-    ["레시피 단계", data.recipeSteps.length],
-    ["기록", data.logs.length],
-    ["푸어 이벤트", data.events.length],
-    ["테이스팅", data.tastings.length],
-    ["향미 노트", data.flavors.length],
-    ["장비", data.equipment.length],
-    ["물 브랜드", data.water.length],
+    [t("common.beans"), data.beans.length],
+    [t("logs.recipes"), data.recipes.length],
+    [t("settings.recipe-steps"), data.recipeSteps.length],
+    [t("logs.logs"), data.logs.length],
+    [t("settings.pour-events"), data.events.length],
+    [t("tasting.tasting"), data.tastings.length],
+    [t("settings.flavor-notes"), data.flavors.length],
+    [t("equipment.equipment"), data.equipment.length],
+    [t("settings.water-brands"), data.water.length],
   ];
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>데이터 관리</Heading>
+      <Heading level={1}>{t("settings.data-management")}</Heading>
 
-      <Collapsible trigger="데이터 현황">
-        <List hasDividers>
-        {counts.map(([label, count]) => (
-          <Item key={label} as="li" label={label} endContent={count} />
-        ))}
-        </List>
-      </Collapsible>
-
-      <Heading level={2}>내보내기</Heading>
+      <Heading level={2}>{t("settings.export")}</Heading>
       <Text type="supporting" color="secondary">
-        백업을 JSON 파일로 내려받아요. 동기화 대기열과 커서는 포함하지 않아요.
+        {t("settings.download-a-json-backup-the-sync-queue")}
       </Text>
-      <Button label="JSON으로 내보내기" onClick={handleExport} />
+      <Button label={t("settings.export-json")} onClick={handleExport} />
       {message ? <Text type="supporting">{message}</Text> : null}
 
       <ImportPanel
@@ -238,12 +239,15 @@ export function DataManagementScreen() {
         setMessage={setImportMessage}
       />
 
-      <Heading level={2}>위험 구역</Heading>
-      <Button
-        label="계정 삭제"
-        variant="destructive"
-        onClick={() => navigate("/settings/account/delete")}
-      />
+      <Collapsible defaultIsOpen={false} trigger={t("settings.data-overview")}>
+        <List hasDividers>
+        {counts.filter(([,count])=>count>0).map(([label, count]) => (
+          <Item key={label} as="li" label={label} endContent={count} />
+        ))}
+        </List>
+      </Collapsible>
+
+
     </VStack>
   );
 }
@@ -262,6 +266,11 @@ function ImportPanel({
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
 
+  const tableLabels: Record<string, string> = {
+    beans: t("common.beans"), equipment: t("equipment.equipment"), water_brands: t("settings.water-brands"),
+    recipes: t("logs.recipes"), recipe_steps: t("settings.recipe-steps"), brew_logs: t("logs.logs"),
+    brew_log_events: t("settings.pour-events"), tastings: t("tasting.tasting"), flavor_notes: t("settings.flavor-notes"),
+  };
   const targets = {
     beans: restoreTarget(beansRepo),
     equipment: restoreTarget(equipmentRepo),
@@ -274,41 +283,60 @@ function ImportPanel({
     flavor_notes: restoreTarget(flavorNotesRepo),
   };
 
+  const [busy, setBusy] = useState(false);
+  const blocked = counts && Object.values(counts).some((count) => count.conflicts > 0);
+
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    if (!file) return;
-    const parsed = parseBackup(await file.text());
+    if (!file || busy) return;
+    event.target.value = "";
+    setBusy(true);
     setConfirmed(false);
     setMessage(null);
-    if (!parsed.ok) {
-      setError(parsed.error);
-      setPayload(null);
-      setCounts(null);
-      return;
-    }
     setError(null);
-    setPayload(parsed.payload);
-    setCounts(await previewImport(parsed.payload, targets));
+    setPayload(null);
+    setCounts(null);
+    try {
+      const parsed = parseBackup(await file.text());
+      if (!parsed.ok) {
+        setError(parsed.error === "invalidRow" ? t("backup.row") : parsed.error);
+        return;
+      }
+      setCounts(await previewImport(parsed.payload, targets));
+      setPayload(parsed.payload);
+    } catch {
+      setError(t("backup.failed"));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleApply() {
-    if (!payload) return;
-    const result = await applyImport(payload, targets);
-    setMessage(`${result.applied}개를 가져왔어요.`);
-    setPayload(null);
-    setCounts(null);
-    setConfirmed(false);
-    onImported();
+    if (!payload || busy || !confirmed || blocked) return;
+    setBusy(true);
+    try {
+      const result = await importBackup(payload);
+      setMessage(t("settings.imported-0-records", result.applied));
+      onImported();
+    } catch (error) {
+      setError(t(error instanceof Error && error.message === "Backup conflict" ? "review.conflict" : "backup.failed"));
+    } finally {
+      setPayload(null);
+      setCounts(null);
+      setConfirmed(false);
+      setBusy(false);
+    }
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={2}>가져오기</Heading>
-      <Field label="백업 파일" inputID="import-file">
+      <Heading level={2}>{t("settings.import")}</Heading>
+      <Field label={t("settings.backup-file")} inputID="import-file">
         <input
           id="import-file"
           type="file"
           accept="application/json,.json"
+          disabled={busy}
           onChange={handleFile}
         />
       </Field>
@@ -323,22 +351,24 @@ function ImportPanel({
             <Item
               key={table}
               as="li"
-              label={table}
-              description={`추가 ${count.added} · 갱신 ${count.updated} · 충돌 ${count.conflicts}`}
+              label={tableLabels[table]}
+              description={t("settings.add-0-update-1-conflicts-2", count.added, count.updated, count.conflicts)}
             />
           ))}
         </List>
       ) : null}
-      {payload ? (
+      {blocked ? <Banner status="warning" title={t("backup.conflict")} /> : null}
+      {payload && !blocked ? (
         <>
           <CheckboxInput
-            label="덮어쓰기를 이해했어요"
+            label={t("settings.i-understand-that-records-may-be-overwritten")}
             value={confirmed}
             onChange={(checked) => setConfirmed(checked)}
           />
           <Button
-            label="가져오기"
+            label={t("settings.import")}
             variant="primary"
+            isLoading={busy}
             isDisabled={!confirmed}
             onClick={handleApply}
           />
@@ -356,83 +386,51 @@ export function WaterBrandsScreen() {
     [refreshKey],
   );
   const [form, setForm] = useState({ name: "", tds: "", notes: "" });
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Awaited<ReturnType<typeof waterBrandsRepo.get>>>();
+  const editingId = editing?.id;
+  const invalidTds = !validWeight(form.tds.trim());
+  const [saving, setSaving] = useState(false);
+  const showToast = useToast();
 
   async function handleSave() {
-    if (!form.name.trim()) return;
-    const existing = editingId ? await waterBrandsRepo.get(editingId) : undefined;
+    if (saving || invalidTds || !form.name.trim()) return;
+    setSaving(true);
+    const existing = editing;
     const now = new Date().toISOString();
-    await waterBrandsRepo.save({
-      ...(existing ?? newSyncFields(undefined, "guest", now)),
-      name: form.name.trim(),
-      tdsPpm: (() => {
-        const parsed = Number(form.tds);
-        return form.tds && Number.isFinite(parsed) && parsed > 0
-          ? parsed
-          : null;
-      })(),
-      notes: form.notes || null,
-    });
+    try {
+      await waterBrandsRepo.save({
+        ...(existing ?? newSyncFields(undefined, "guest", now)),
+        name: form.name.trim(),
+        tdsPpm: form.tds.trim() ? Number(form.tds) : null,
+        notes: form.notes || null,
+      });
+    } catch {
+      showToast({ body: t("log.failed") });
+      return;
+    } finally {
+      setSaving(false);
+    }
     setForm({ name: "", tds: "", notes: "" });
-    setEditingId(null);
+    setEditing(undefined);
     setRefreshKey((key) => key + 1);
   }
 
-  async function handleDelete(id: string) {
-    await waterBrandsRepo.remove(id);
+  async function handleDelete(id: string, version:number) {
+    await waterBrandsRepo.remove(id,version);
+    if (id === editingId) {
+      setEditing(undefined);
+      setForm({ name: "", tds: "", notes: "" });
+    }
     setRefreshKey((key) => key + 1);
   }
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>물 브랜드</Heading>
-      <Text type="supporting" color="secondary">
-        레시피의 기본 물과 기록의 실제 물에 사용돼요.
-      </Text>
-
-      <TextInput
-        label="이름"
-        value={form.name}
-        onChange={(value) => setForm((previous) => ({ ...previous, name: value }))}
-        isRequired
-      />
-      <TextInput
-        label="TDS (ppm)"
-        value={form.tds}
-        onChange={(value) => setForm((previous) => ({ ...previous, tds: value }))}
-        inputMode="decimal"
-      />
-      <TextInput
-        label="메모"
-        value={form.notes}
-        onChange={(value) => setForm((previous) => ({ ...previous, notes: value }))}
-      />
-      <Button
-        label={editingId ? "수정 저장" : "브랜드 추가"}
-        variant="primary"
-        width="min(100%, 360px)"
-        isDisabled={!form.name.trim()}
-        onClick={handleSave}
-      />
-      {editingId ? (
-        <Button
-          label="편집 취소"
-          variant="ghost"
-          onClick={() => {
-            setEditingId(null);
-            setForm({ name: "", tds: "", notes: "" });
-          }}
-        />
-      ) : null}
-
-      <Heading level={2}>등록된 브랜드</Heading>
-      {status === "loading" ? <Text type="supporting">불러오는 중…</Text> : null}
-      {status === "ready" && data.length === 0 ? (
-        <Text type="supporting" color="secondary">
-          아직 등록된 브랜드가 없어요.
-        </Text>
-      ) : null}
-      {status === "ready" && data.length > 0 ? (
+      <Heading level={1}>{t("settings.water-brands")}</Heading>
+      {status === "loading" && <Text role="status">{t("common.loading")}</Text>}
+      {status === "error" && <Button label={t("v2.retry")} onClick={()=>setRefreshKey(v=>v+1)}/>}
+      {!editing && data && data.length>0 && <>
+        <Heading level={2}>{t("settings.saved-brands")}</Heading>
         <List hasDividers>
           {data.map((brand) => (
             <Item
@@ -445,10 +443,10 @@ export function WaterBrandsScreen() {
               endContent={
                 <>
                   <Button
-                    label="편집"
+                    label={t("common.edit")}
                     size="sm"
                     onClick={() => {
-                      setEditingId(brand.id);
+                      setEditing(brand);
                       setForm({
                         name: brand.name,
                         tds: brand.tdsPpm === null ? "" : String(brand.tdsPpm),
@@ -456,16 +454,58 @@ export function WaterBrandsScreen() {
                       });
                     }}
                   />
-                  <ConfirmDeleteButton
-                    label="삭제"
-                    onConfirm={() => handleDelete(brand.id)}
+                  <ConfirmDeleteButton subject={brand.name}
+                    label={t("settings.delete")}
+                    onConfirm={() => handleDelete(brand.id,brand.version)}
                   />
                 </>
               }
             />
           ))}
         </List>
+      </>}
+
+      <Presets label={t("supply.water")} names={waterOptions} value={form.name}
+        choose={name=>setForm(prev=>({...prev,name:name||(!waterOptions.includes(prev.name)?prev.name:"")}))}/>
+      <TextInput
+        label={t("common.name")}
+        value={form.name}
+        onChange={(value) => setForm((previous) => ({ ...previous, name: value }))}
+        isRequired
+      />
+      <TextInput
+        label="TDS (ppm)"
+        status={invalidTds ? {type:"error",message:t("review.invalid")} : undefined}
+        value={form.tds}
+        onChange={(value) => setForm((previous) => ({ ...previous, tds: value }))}
+        inputMode="decimal"
+      />
+      <TextInput
+        label={t("common.notes")}
+        value={form.notes}
+        onChange={(value) => setForm((previous) => ({ ...previous, notes: value }))}
+      />
+      <VStack className="action-bar">
+        <Button
+          label={editingId ? t("settings.save-changes") : t("settings.add-brand")}
+          variant="primary"
+          width="min(100%, var(--brew-submit-width))"
+          isLoading={saving}
+          isDisabled={saving || invalidTds || !form.name.trim()}
+          onClick={handleSave}
+        />
+      </VStack>
+      {editingId ? (
+        <Button
+          label={t("settings.cancel-editing")}
+          variant="ghost"
+          onClick={() => {
+            setEditing(undefined);
+            setForm({ name: "", tds: "", notes: "" });
+          }}
+        />
       ) : null}
+
     </VStack>
   );
 }

@@ -4,21 +4,30 @@ import "@astryxdesign/core/astryx.css";
 import "@fontsource-variable/figtree";
 import "./global.css";
 
-import { StrictMode } from "react";
+import { StrictMode, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { Theme } from "@astryxdesign/core/theme";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
 import koKR from "@astryxdesign/core/locales/ko-KR.generated.js";
 
 // Base theme stylesheet and fonts from the generated module.
-// The active look comes from the built BrewLog theme (Neutral extended, olive accent).
+// The active look comes from the built BrewLog theme (Stone extended, olive accent).
 import "./astryx-themes";
 import { brewlogTheme } from "./theme/brewlog";
 import "./theme/brewlog.css";
-import { getLocale, setLocale } from "./i18n";
+import { getLocale, localeTag, subscribeLocale } from "./i18n";
 import App from "./App";
 
-setLocale(getLocale());
+document.documentElement.lang = getLocale();
+
+function LocalizedApp() {
+  const locale = useSyncExternalStore(subscribeLocale, getLocale);
+  return (
+    <InternationalizationProvider locale={localeTag()} messages={{ "ko-KR": koKR }}>
+      <App key={locale} />
+    </InternationalizationProvider>
+  );
+}
 
 const rootElement = document.getElementById("app");
 if (!rootElement) {
@@ -28,9 +37,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <Theme theme={brewlogTheme} mode="system">
-      <InternationalizationProvider locale="ko-KR" messages={{ "ko-KR": koKR }}>
-        <App />
-      </InternationalizationProvider>
+      <LocalizedApp />
     </Theme>
   </StrictMode>,
 );

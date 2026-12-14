@@ -10,7 +10,7 @@ test("reports scroll height per route against the 1.5 viewport budget", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium", "measure once");
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 360, height: 800 });
 
   const rows: string[] = [];
   for (const route of ROUTES) {
@@ -33,12 +33,12 @@ test("reports scroll height per route against the 1.5 viewport budget", async ({
     });
     const ratio = height / viewport;
     rows.push(
-      `${ratio >= 1.5 ? "OVER" : "ok  "} ${ratio.toFixed(2)}x ${height}px ${route} · ${heading}`,
+      `${ratio > 1.5 ? "OVER" : "ok  "} ${ratio.toFixed(2)}x ${height}px ${route} · ${heading}`,
     );
   }
 
   console.log(
-    `\nScroll budget (390x844, budget ${Math.round(844 * 1.5)}px)\n${rows.join("\n")}`,
+    `\nScroll budget (360x800, budget ${Math.round(800 * 1.5)}px)\n${rows.join("\n")}`,
   );
   expect(rows).toHaveLength(ROUTES.length);
 });

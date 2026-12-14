@@ -11,6 +11,7 @@ import {
   EquipmentListScreen,
   GuestMigrationScreen,
   HomeScreen,
+  MyScreen,
   LogDetailScreen,
   LogsListScreen,
   PasswordResetScreen,
@@ -33,9 +34,11 @@ export interface AppRoute {
   element: ReactNode;
 }
 
-/** 25 screens across 28 routes. Order is for readability, React Router ranks paths. */
+/** App screens. Order is for readability, React Router ranks paths. */
 export const appRoutes: AppRoute[] = [
   { path: "/", element: <HomeScreen /> },
+  { path: "/my", element: <MyScreen /> },
+  { path: "/brew", element: <RecipesListScreen forBrewing /> },
   { path: "/beans", element: <BeansListScreen /> },
   { path: "/beans/new", element: <BeanFormScreen /> },
   { path: "/beans/:id", element: <BeanDetailScreen /> },
@@ -80,16 +83,16 @@ export const navSections: NavSection[] = [
     title: "nav.brew",
     items: [
       { path: "/", label: "nav.home" },
-      { path: "/logs", label: "nav.logs" },
-      { path: "/timer", label: "nav.timer" },
+      { path: "/brew", label: "nav.recipes" },
+      { path: "/logs", label: "journal.title" },
     ],
   },
   {
-    title: "nav.library",
+    title: "settings.manage",
     items: [
       { path: "/beans", label: "nav.beans" },
-      { path: "/recipes", label: "nav.recipes" },
-      { path: "/equipment", label: "nav.equipment" },
+      { path: "/recipes", label: "brew.manage" },
+      { path: "/my", label: "nav.my" },
     ],
   },
   {

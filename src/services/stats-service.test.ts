@@ -99,3 +99,31 @@ describe("diffPlannedActual", () => {
     expect(changed).toEqual(["temperature", "grind"]);
   });
 });
+
+test("independent sample sizes exclude deleted logs and retain zero error", () => {
+  for (const n of [0, 1, 4, 5]) {
+    for (const cups of [0, 1, 4, 5]) {
+      const data = Array.from({ length: 10 }, (_, i) =>
+        log({
+          rating: i < n ? 3 : null,
+          actualCupMl: i < cups ? 250 : null,
+          plannedTargetCupMl: 250,
+          waterG: i < 4 ? 300 : null,
+        }),
+      );
+      data.push(
+        log({
+          deletedAt: NOW,
+          rating: 5,
+          plannedTargetCupMl: 300,
+          actualCupMl: 50,
+        }),
+      );
+      expect(summarizeLogs(data)).toMatchObject({
+        samples: { rating: n, cup: cups, ratio: 4 },
+        cupAccuracyMl: cups ? 0 : null,
+        count: 10,
+      });
+    }
+  }
+});

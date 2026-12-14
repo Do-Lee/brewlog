@@ -1,3 +1,6 @@
+import type { Bean, BrewLog, BrewLogEvent, Equipment, FlavorNote, Recipe, RecipeStep, Tasting, WaterBrand } from "../models/types";
+import { t } from "../i18n";
+import { validBackupRow, validRelations, timestamp } from "./backup-validation";
 import type { SyncFields } from "../models/types";
 
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -35,39 +38,48 @@ export function parseBackup(text: string): ParseBackupResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: "JSON을 읽을 수 없어요." };
+    return { ok: false, error: t("backup.could-not-read-the-json") };
   }
-  if (!isRow(raw)) return { ok: false, error: "백업 형식이 아니에요." };
+  if (!isRow(raw)) return { ok: false, error: t("backup.invalid-backup-format") };
 
   const version = raw.schemaVersion;
   if (typeof version !== "number") {
-    return { ok: false, error: "schemaVersion이 없어요." };
+    return { ok: false, error: t("backup.missing-schemaversion") };
   }
   if (version > BACKUP_SCHEMA_VERSION) {
-    return { ok: false, error: `지원하지 않는 버전이에요 (v${version}).` };
+    return { ok: false, error: t("backup.unsupported-version-v-0", version) };
   }
   if (version !== BACKUP_SCHEMA_VERSION) {
-    return { ok: false, error: `마이그레이션이 필요한 버전이에요 (v${version}).` };
+    return { ok: false, error: t("backup.migration-required-v-0", version) };
   }
 
   const tables = raw.tables;
-  if (!isRow(tables)) return { ok: false, error: "tables가 없어요." };
+  if (!isRow(tables)) return { ok: false, error: t("backup.missing-tables") };
 
   const clean: BackupPayload["tables"] = {};
   for (const table of BACKUP_TABLES) {
     const rows = tables[table];
     if (rows === undefined) continue;
     if (!Array.isArray(rows)) {
-      return { ok: false, error: `${table}이 배열이 아니에요.` };
+      return { ok: false, error: t("backup.0-must-be-an-array", table) };
     }
+    const ids = new Set<string>();
     for (const row of rows) {
       if (!isRow(row) || typeof row.id !== "string") {
-        return { ok: false, error: `${table}에 id가 없는 행이 있어요.` };
+        return { ok: false, error: t("backup.a-row-in-0-has-no-id", table) };
       }
+      if (ids.has(row.id) || !validBackupRow(table, row)) {
+        return { ok: false, error: "invalidRow" };
+      }
+      ids.add(row.id);
     }
     clean[table] = rows as Array<Record<string, unknown>>;
   }
 
+  if (!timestamp(raw.exportedAt) || !Object.keys(tables).length ||
+      Object.keys(tables).some(key => !Object.hasOwn(clean, key)) || !validRelations(clean)) {
+    return { ok: false, error: "invalidRow" };
+  }
   return {
     ok: true,
     payload: {
@@ -102,6 +114,11 @@ export interface ImportCounts {
   conflicts: number;
 }
 
+function conflicts(row: Record<string, unknown>, existing: SyncFields) {
+  return existing.deletedAt !== null || row.deletedAt !== null ||
+    typeof row.updatedAt !== "string" || !(Date.parse(row.updatedAt) >= Date.parse(existing.updatedAt));
+}
+
 export async function previewImport(
   payload: BackupPayload,
   targets: RestoreTargets,
@@ -115,10 +132,7 @@ export async function previewImport(
       const existing = await targets[table].get(String(row.id));
       if (!existing) {
         counts.added += 1;
-      } else if (
-        typeof row.updatedAt === "string" &&
-        row.updatedAt < existing.updatedAt
-      ) {
+      } else if (conflicts(row, existing)) {
         counts.conflicts += 1;
       } else {
         counts.updated += 1;
@@ -149,8 +163,10 @@ export async function applyImport(
     if (!rows) continue;
     for (const row of rows) {
       const existing = await targets[table].get(String(row.id));
+      if (existing && conflicts(row, existing)) throw new Error("Backup conflict");
       const normalized = {
         ...row,
+        createdAt: existing?.createdAt ?? row.createdAt,
         userId: null,
         localOwnerId: existing?.localOwnerId ?? ownerId,
         deletedAt: typeof row.deletedAt === "string" ? row.deletedAt : null,
@@ -162,4 +178,33 @@ export async function applyImport(
   }
 
   return { applied };
+}
+
+export function buildBackup(data: {
+  beans: Bean[]; equipment: Equipment[]; water: WaterBrand[];
+  recipes: Recipe[]; recipeSteps: RecipeStep[]; logs: BrewLog[];
+  events: BrewLogEvent[]; tastings: Tasting[]; flavors: FlavorNote[];
+}) {
+  const beans = new Set(data.beans.map(row => row.id));
+  const recipes = new Set(data.recipes.map(row => row.id));
+  const logs = new Set(data.logs.map(row => row.id));
+  const tastings = data.tastings.filter(row => logs.has(row.brewLogId));
+  const tastingIds = new Set(tastings.map(row => row.id));
+  return {
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    tables: {
+      beans: data.beans,
+      recipes: data.recipes,
+      recipe_steps: data.recipeSteps.filter(row => recipes.has(row.recipeId)),
+      brew_logs: data.logs,
+      brew_log_events: data.events.filter(row => logs.has(row.logId)),
+      tastings,
+      flavor_notes: data.flavors.filter(row => row.source === "user"
+        ? row.tastingId && tastingIds.has(row.tastingId)
+        : row.beanId && beans.has(row.beanId)),
+      equipment: data.equipment,
+      water_brands: data.water,
+    },
+  };
 }

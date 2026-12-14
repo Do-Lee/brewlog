@@ -1,5 +1,7 @@
+import { restoreBackup } from "../repositories/restore";
+import type { BackupPayload } from "../services/backup-service";
 import { openBrewLogDb } from "../repositories/db";
-import { createRepository } from "../repositories/repository";
+import { createRepository, commitWrites, put, type Write } from "../repositories/repository";
 import { seedOnboardingRecipes } from "../services/recipe-service";
 
 /**
@@ -27,8 +29,20 @@ export function ensureOnboardingRecipes(): Promise<number> {
       const recipes = await recipesRepo.list();
       return recipes.some((recipe) => recipe.seedKey === seedKey);
     },
-    saveRecipe: (recipe) => recipesRepo.save(recipe),
-    saveStep: (step) => recipeStepsRepo.save(step),
+    saveRecipe: (recipe, steps) => saveTogether([
+      put("recipes", recipe), ...steps.map((step) => put("recipe_steps", step)),
+    ]),
+  }).catch((error) => {
+    seedPromise = null;
+    throw error;
   });
   return seedPromise;
+}
+
+export async function importBackup(payload: BackupPayload) {
+  return restoreBackup(await database, payload);
+}
+
+export async function saveTogether(writes: Write[]) {
+  return commitWrites(await database, writes);
 }

@@ -28,7 +28,11 @@ export function useDraft<T>(
   }, [key, value]);
 
   const clear = () => {
-    sessionStorage.removeItem(key);
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      // A blocked storage API must not turn a committed save into a retry.
+    }
     setValue(initial);
   };
 

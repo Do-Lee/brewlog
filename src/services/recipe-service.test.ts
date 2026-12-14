@@ -1,3 +1,4 @@
+import { prepareBrew, daysSince } from "./brew-workflow";
 import { describe, expect, test } from "vitest";
 
 import { newSyncFields } from "../models/entity";
@@ -23,12 +24,10 @@ function memorySeedRepository(): SeedRepository & {
     async hasSeed(seedKey) {
       return seeds.has(seedKey);
     },
-    async saveRecipe(recipe) {
+    async saveRecipe(recipe, children) {
       if (recipe.seedKey) seeds.add(recipe.seedKey);
       recipes.push(recipe);
-    },
-    async saveStep(step) {
-      steps.push(step);
+      steps.push(...children);
     },
   };
 }
@@ -46,7 +45,9 @@ describe("seedOnboardingRecipes", () => {
       "hot-hoffmann-v60",
     );
     expect(repo.recipes.filter((recipe) => recipe.isIced)).toHaveLength(3);
-    expect(repo.recipes.every((recipe) => recipe.attribution !== null)).toBe(true);
+    expect(repo.recipes.every((recipe) => recipe.attribution !== null)).toBe(
+      true,
+    );
   });
 });
 
@@ -90,4 +91,42 @@ describe("buildPlannedSnapshot", () => {
     expect(snapshot.steps.map((entry) => entry.order)).toEqual([1, 2]);
     expect(snapshot.steps[0].targetWaterG).toBe(100);
   });
+});
+
+test("all six starters use durations, not cumulative timestamps", async () => {
+  const repo = memorySeedRepository();
+  await seedOnboardingRecipes(repo);
+  expect(
+    repo.recipes.map((recipe) =>
+      repo.steps
+        .filter((s) => s.recipeId === recipe.id)
+        .map((s) => s.durationS),
+    ),
+  ).toEqual([
+    [45, 30, 30, 105],
+    [45, 45, 40, 30, 50],
+    [30, 30, 90],
+    [45, 20, 100],
+    [30, 30, 30, 90],
+    [35, 25, 30],
+  ]);
+});
+
+test("portion changes scale only the new plan, including ice and cumulative targets", async () => {
+  const repo = memorySeedRepository();
+  await seedOnboardingRecipes(repo, {now: NOW});
+  const recipe = repo.recipes.find(r=>r.isIced)!;
+  const steps = repo.steps.filter(s=>s.recipeId===recipe.id);
+  const before = structuredClone({recipe,steps});
+  const batch = prepareBrew(recipe,steps,"bean",2);
+  expect(batch.recipe.iceG).toBe(Number(recipe.iceG)*2);
+  expect(batch.recipe.waterG).toBe(Number(recipe.waterG)*2);
+  expect(batch.recipe.doseG).toBe(Number(recipe.doseG)*2);
+  expect(batch.beanId).toBe("bean");
+  expect(batch.steps.map(s=>s.durationS)).toEqual(steps.map(s=>s.durationS));
+  expect(batch.steps.map(s=>s.targetWaterG)).toEqual(steps.map(s=>s.targetWaterG == null ? null : s.targetWaterG*2));
+  expect({recipe,steps}).toEqual(before);
+  expect(prepareBrew(recipe,steps,"",-1).factor).toBe(1);
+  expect(daysSince("2026-02-28","2026-03-01")).toBe(1);
+  expect(daysSince("2026-03-02","2026-03-01")).toBeNull();
 });

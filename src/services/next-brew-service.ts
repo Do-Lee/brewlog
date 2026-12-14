@@ -1,3 +1,5 @@
+import { displayPlan } from "./recipe-display";
+import { localeTag, t } from "../i18n";
 import type { Bean, BrewLog, Recipe } from "../models/types";
 
 export interface NextBrewSuggestion {
@@ -7,16 +9,16 @@ export interface NextBrewSuggestion {
 }
 
 const CHANGED_LABELS: Record<string, string> = {
-  none: "변경 없음",
-  grind: "분쇄",
-  dose: "원두량",
-  ratio: "비율",
-  temperature: "수온",
-  filter: "필터",
-  pouring: "푸어링",
-  water: "물",
-  time: "시간",
-  other: "기타",
+  get none() { return t("suggest.no-change"); },
+  get grind() { return t("logs.grind"); },
+  get dose() { return t("tasting.dose"); },
+  get ratio() { return t("logs.ratio"); },
+  get temperature() { return t("logs.temperature"); },
+  get filter() { return t("equipment.filter"); },
+  get pouring() { return t("suggest.pouring"); },
+  get water() { return t("tasting.water"); },
+  get time() { return t("tasting.time"); },
+  get other() { return t("equipment.other"); },
 };
 
 /**
@@ -29,13 +31,12 @@ export function suggestNextBrew(input: {
   beans: Bean[];
 }): NextBrewSuggestion {
   const { logs, recipes, beans } = input;
-  const primaryBean = beans.find((bean) => bean.isPrimary);
   const latest = [...logs].sort((a, b) => b.brewedAt.localeCompare(a.brewedAt))[0];
 
   if (!latest) {
     return {
-      title: "첫 브루를 기록해 보세요",
-      reason: "기본 V60 레시피 6종이 준비되어 있어요. 하나로 시작하면 돼요.",
+      title: t("suggest.record-your-first-brew"),
+      reason: t("suggest.try-one-of-six-built-in-v60"),
       recipeId: recipes[0]?.id ?? null,
     };
   }
@@ -43,21 +44,22 @@ export function suggestNextBrew(input: {
   const recipe = latest.recipeId
     ? recipes.find((entry) => entry.id === latest.recipeId)
     : undefined;
-  const name = recipe?.name ?? latest.plannedSnapshot?.name ?? "지난 브루";
-  const beanText = primaryBean ? ` · ${primaryBean.name}` : "";
+  const name = displayPlan(latest.plannedSnapshot)?.name ?? recipe?.name ?? t("suggest.previous-brew");
+  const bean = beans.find((entry) => entry.id === latest.beanId);
+  const beanText = bean ? ` · ${bean.name}` : "";
 
   if (latest.rating !== null && latest.rating >= 4) {
     return {
-      title: `${name} 한 번 더`,
-      reason: `지난 기록 평점 ${latest.rating}${beanText}. 같은 조건으로 재현해 보세요.`,
+      title: t("suggest.brew-0-again", name),
+      reason: t("suggest.last-rating-0-1-try-the-same", latest.rating, beanText),
       recipeId: recipe?.id ?? null,
     };
   }
 
   if (latest.rating !== null && latest.rating <= 2) {
     return {
-      title: "한 번에 변수 하나만 바꿔 보세요",
-      reason: `지난 기록 평점 ${latest.rating}${beanText}. 분쇄부터 조정하는 걸 권해요.`,
+      title: t("suggest.change-one-variable-at-a-time"),
+      reason: t("suggest.last-rating-0-1-try-adjusting-the", latest.rating, beanText),
       recipeId: recipe?.id ?? null,
     };
   }
@@ -65,15 +67,15 @@ export function suggestNextBrew(input: {
   if (latest.changedVariable && latest.changedVariable !== "none") {
     const label = CHANGED_LABELS[latest.changedVariable] ?? latest.changedVariable;
     return {
-      title: `${label} 실험 이어가기`,
-      reason: `지난번에 ${label}을(를) 바꿨어요${beanText}. 결과를 비교해 보세요.`,
+      title: t("suggest.continue-your-0-experiment", label),
+      reason: t("suggest.last-time-you-changed-0-1-compare", label, beanText),
       recipeId: recipe?.id ?? null,
     };
   }
 
   return {
-    title: "지난 기록 이어가기",
-    reason: `${name}${beanText} · ${new Date(latest.brewedAt).toLocaleDateString("ko-KR")}`,
+    title: t("suggest.continue-from-your-last-brew"),
+    reason: `${name}${beanText} · ${new Date(latest.brewedAt).toLocaleDateString(localeTag())}`,
     recipeId: recipe?.id ?? null,
   };
 }

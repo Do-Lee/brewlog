@@ -4,6 +4,7 @@ import { ratio } from "./parameter-service";
 export const LOW_SAMPLE_THRESHOLD = 5;
 
 export interface StatsSummary {
+  samples:{rating:number;ratio:number;cup:number};
   count: number;
   lowSample: boolean;
   averageRating: number | null;
@@ -40,6 +41,7 @@ export function summarizeLogs(logs: BrewLog[]): StatsSummary {
   );
 
   return {
+    samples:{rating:ratings.length,ratio:ratios.length,cup:accuracy.length},
     count: active.length,
     lowSample: active.length < LOW_SAMPLE_THRESHOLD,
     averageRating: average(ratings),

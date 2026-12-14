@@ -15,7 +15,7 @@ test("saves a quick log and lists it", async ({ page }) => {
   await page.getByLabel("실제 컵 (ml)").fill("420");
   await page.getByRole("button", { name: "저장" }).click();
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("기록");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("일지");
   await expect(page.getByText("아직 기록이 없어요")).toHaveCount(0);
 
   // Open the saved log and add a tasting with one flavor.
@@ -35,6 +35,8 @@ test("saves a quick log and lists it", async ({ page }) => {
   await expect(page.getByText("과일 · 레몬")).toHaveCount(0);
   await page.getByLabel("레몬").check();
 
+  await page.getByRole("button", {name:"목록 보기"}).click();
+  await expect(page.getByRole("checkbox", {name:"레몬"})).toBeChecked();
   // Rendered contrast of every flavor card's text over its wheel tint.
   const contrasts = await page.evaluate(() => {
     const parse = (value: string): number[] => {
@@ -79,7 +81,7 @@ test("saves a quick log and lists it", async ({ page }) => {
   await expect(page.getByText(/lemon/)).toHaveCount(0);
 });
 
-test("timer starts, pauses and moves to the next step", async ({ page, browserName }) => {
+test("timer starts, pauses and moves to the next step", async ({ page }) => {
   // Correct but can be slow when the width matrix runs in parallel.
   test.slow();
   await page.goto("/timer");
@@ -93,24 +95,9 @@ test("timer starts, pauses and moves to the next step", async ({ page, browserNa
     timeout: 15_000,
   });
 
-  // The circular ring must actually move while the timer runs.
-  const readTimer = () =>
-    page.evaluate(() => ({
-      ring: document
-        .querySelector(".timer-ring__progress")
-        ?.getAttribute("stroke-dashoffset"),
-      time: document.querySelector(".timer-ring__value")?.textContent,
-    }));
-  if (browserName !== "webkit") {
-    // WebKit does not reflect the SVG attribute update in the DOM read;
-    // the visual check happens on iPhone Safari.
-    const before = await readTimer();
-    // Poll instead of a fixed sleep: under parallel load the 200ms tick can
-    // be delayed well past 900ms, which made this assertion flaky.
-    await expect
-      .poll(async () => Number((await readTimer()).ring), { timeout: 10_000 })
-      .toBeGreaterThan(Number(before.ring));
-  }
+  const progress = page.locator(".action-progress");
+  const initial = Number(await progress.getAttribute("value"));
+  await expect.poll(async()=>Number(await progress.getAttribute("value")),{timeout:10000}).toBeGreaterThan(initial);
 
   await page.getByRole("button", { name: "일시정지" }).click();
 

@@ -21,7 +21,7 @@ test("long bean name does not break layout at 320px", async ({ page }) => {
   const longName =
     "에티오피아 구지 프리미엄 워시드 싱글 오리진 원두 ABCDEFGHIJKLMNOPQRSTUVWXYZ ☕🫘";
   await createBean(page, longName);
-  await page.screenshot({ path: "docs/qa/2026-12-11-adv/long-name-320.png" });
+  await page.screenshot({ path: test.info().outputPath("long-name-320.png") });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -34,11 +34,20 @@ test("numeric assault renders no NaN or negative values on detail: negative, zer
   await createBean(page, "수치 테스트 원두");
   await page.goto("/logs/new");
   await pick(page, "원두", /수치 테스트 원두/);
-  await pick(page, "레시피", /클래식/);
+  await pick(page, "레시피", /클래식 아이스 푸어오버/);
+  await page.getByText("세부 측정값").click();
   await page.getByLabel("원두 (g)").fill("-5");
-  await page.getByLabel("물 (g)").fill("0");
+  await page.getByLabel("총 물 (얼음 포함, g)",{exact:true}).fill("0");
+  await expect(page.getByRole("button", { name: "저장" })).toBeDisabled();
+  await expect(page.getByText("0보다 큰 무게를 숫자로 입력해 주세요.")).toHaveCount(2);
+  await page.getByLabel("원두 (g)").fill("");
+  await page.getByLabel("총 물 (얼음 포함, g)",{exact:true}).fill("");
   await page.getByLabel("수온 (°C)").fill("abc");
   await page.getByLabel("실제 컵 (ml)").fill("-100");
+  await expect(page.getByRole("button",{name:"저장"})).toBeDisabled();
+  await page.getByLabel("실제 컵 (ml)").fill("");
+  await expect(page.getByRole("button",{name:"저장"})).toBeDisabled();
+  await page.getByLabel("수온 (°C)").fill("");
   await page.getByRole("button", { name: "저장" }).click();
   await page.waitForURL(/\/logs$/);
   await page.locator('a[href^="/logs/"]').first().click();
@@ -77,6 +86,7 @@ test("deleting a bean leaves its logs readable leaves its logs readable", async 
   await pick(page, "레시피", /클래식/);
   await page.getByLabel("실제 컵 (ml)").fill("420");
   await page.getByRole("button", { name: "저장" }).click();
+  await page.waitForURL(/\/logs$/);
   await page.goto("/beans");
   await page.getByRole("link", { name: /삭제될 원두/ }).click();
   await page.getByRole("button", { name: "삭제" }).click();
@@ -95,7 +105,7 @@ test("200% text at 390px keeps timer start reachable at 390px keeps timer start 
     document.documentElement.style.fontSize = "32px";
   });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: "docs/qa/2026-12-11-adv/timer-zoom200.png" });
+  await page.screenshot({ path: test.info().outputPath("timer-zoom200.png") });
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -188,14 +198,16 @@ test("water brand TDS assault never stores NaN or negative", async ({ page }) =>
   await page.goto("/settings/water-brands");
   await page.getByLabel(/이름/).fill("공격 테스트 물");
   await page.getByLabel(/TDS/).fill("abc");
+  await expect(page.getByRole("button", {name:"브랜드 추가"})).toBeDisabled();
+  await page.getByLabel(/TDS/).fill("85");
   await page.getByRole("button", { name: "브랜드 추가" }).click();
   await expect(page.getByText("공격 테스트 물")).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain("NaN");
 
-  // Negative TDS is treated as not entered on edit-save too.
   await page.getByRole("button", { name: "편집" }).first().click();
   await page.getByLabel(/TDS/).fill("-50");
-  await page.getByRole("button", { name: "수정 저장" }).click();
+  await expect(page.getByRole("button", { name: "수정 저장" })).toBeDisabled();
+  await page.reload();
   await expect(page.getByText("공격 테스트 물")).toBeVisible();
   const text = await page.locator("body").innerText();
   expect(text).not.toContain("NaN");
@@ -274,7 +286,7 @@ test("timer: rapid toggle keeps remaining time consistent", async ({ page }) => 
   await page.getByRole("button", { name: "일시정지" }).click();
   const readValue = () =>
     page
-      .locator(".timer-ring__value")
+      .locator(".digital-value")
       .evaluate((el) => el.textContent ?? "");
   const first = await readValue();
   await page.waitForTimeout(700);
@@ -283,7 +295,7 @@ test("timer: rapid toggle keeps remaining time consistent", async ({ page }) => 
   expect(first).toMatch(/^\d{2}:\d{2}$/);
 });
 
-test("timer: 20-step recipe clamps at the last step", async ({ page }) => {
+test("timer: 20-step recipe ends once without restarting", async ({ page }) => {
   await page.goto("/");
   const recipeId = await page.evaluate(async () => {
     // @ts-expect-error dev-server module URL (runtime import in page)
@@ -329,10 +341,20 @@ test("timer: 20-step recipe clamps at the last step", async ({ page }) => {
 
   await page.goto(`/timer?recipe=${recipeId}`);
   await expect(page.getByText("1 / 20")).toBeVisible();
-  for (let i = 0; i < 25; i++) {
+  await expect(page.getByRole("button",{name:"다음 단계"})).toHaveCount(0);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now()+3000));
+  await page.getByRole("button", { name: "시작",exact:true }).click();
+  await page.clock.fastForward(1000);
+  await page.getByRole("button", { name: "일시정지" }).click();
+  for (let i = 0; i < 19; i++) {
     await page.getByRole("button", { name: "다음 단계" }).click();
   }
   await expect(page.getByText("20 / 20")).toBeVisible();
+  await expect(page.getByRole("button",{name:"다음 단계"})).toHaveCount(0);
+  await page.getByRole("button",{name:"추출 완료"}).click();
+  await expect(page.getByRole("heading",{name:"추출 완료"})).toBeVisible();
+  await expect(page.locator(".digital-value")).toHaveText("00:01");
   expect(await page.locator("body").innerText()).not.toContain("NaN");
 });
 
@@ -347,7 +369,7 @@ test("200% text: flavor picker and settings keep layout intact", async ({
   await page.getByText(/향미 고르기/).click();
   await page.getByRole("button", { name: /과일/ }).first().click();
   await expect(page.getByLabel("레몬")).toBeVisible();
-  await page.screenshot({ path: "docs/qa/2026-12-11-adv/flavor-zoom200.png" });
+  await page.screenshot({ path: test.info().outputPath("flavor-zoom200.png") });
   let overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -358,7 +380,7 @@ test("200% text: flavor picker and settings keep layout intact", async ({
     document.documentElement.style.fontSize = "32px";
   });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: "docs/qa/2026-12-11-adv/settings-zoom200.png" });
+  await page.screenshot({ path: test.info().outputPath("settings-zoom200.png") });
   overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -418,10 +440,17 @@ test("recipe step assault: text and negative step values never render", async ({
   await page.getByLabel(/^이름/).fill("공격 레시피");
   await page.getByLabel("원두 (g)").fill("abc");
   await page.getByLabel("총 물 (g)").fill("-100");
+  await expect(page.getByRole("button", { name: "저장" })).toBeDisabled();
+  await expect(page.getByText("0보다 큰 무게를 숫자로 입력해 주세요.")).toHaveCount(2);
+  await page.getByLabel("원두 (g)").fill("");
+  await page.getByLabel("총 물 (g)").fill("");
   await page.getByRole("button", { name: "+ 단계 추가" }).click();
   await page.getByLabel("1단계 제목").fill("공격 단계");
   await page.getByLabel("누적 물량 (g)").fill("-10");
   await page.getByLabel("시간 (초)").fill("xyz");
+  await expect(page.getByRole("button",{name:"저장"})).toBeDisabled();
+  await page.getByLabel("누적 물량 (g)").fill("");
+  await page.getByLabel("시간 (초)").fill("");
   await page.getByRole("button", { name: "저장" }).click();
 
   await expect(page.getByText("공격 단계")).toBeVisible();
@@ -434,16 +463,21 @@ test("recipe step assault: text and negative step values never render", async ({
   await expect(page.getByRole("heading", { name: "공격 단계" })).toBeVisible();
   text = await page.locator("body").innerText();
   expect(text).not.toContain("NaN");
-  // Invalid duration falls back to the 45s default step.
-  await expect(page.locator(".timer-ring__value")).toContainText("00:45");
+  await expect(page.locator(".digital-value")).toHaveText("00:00");
+  await expect(page.locator(".digital-target")).toContainText("수동 측정");
 });
 
 test("invalid roast date never renders NaN age", async ({ page }) => {
   await page.goto("/beans");
   await page.getByRole("button", { name: "원두 추가" }).click();
   await page.getByLabel("이름").fill("날짜 공격 원두");
+  await page.getByRole("button",{name:"날짜·용량·상태"}).click();
   await page.getByLabel("로스팅일").fill("abc");
   await page.getByLabel("개봉일").fill("9999-99-99");
+  await expect(page.getByRole("button", { name: "저장" })).toBeDisabled();
+  await page.getByLabel("로스팅일").fill("");
+  await expect(page.getByRole("button", { name: "저장" })).toBeDisabled();
+  await page.getByLabel("개봉일").fill("");
   await page.getByRole("button", { name: "저장" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("날짜 공격 원두");
   expect(await page.locator("body").innerText()).not.toContain("NaN");
@@ -529,4 +563,29 @@ test("deleting a referenced water brand leaves logs readable", async ({
   const text = await page.locator("body").innerText();
   expect(text).not.toContain("undefined");
   expect(text).not.toContain("NaN");
+});
+
+test("repeat saves only the temperature change and retains missing actual cup", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await createBean(page, "반복 원두");
+  await page.goto("/logs/new");
+  await page.getByText("세부 측정값").click();
+  await page.getByLabel("수온 (°C)").fill("88");
+  await page.getByRole("button", { name: "저장" }).click();
+  await page.locator('a[href^="/logs/"]').first().click();
+  await expect(page.getByText("88°C")).toBeVisible();
+  await expect(page.getByText("목표 컵")).toHaveCount(0);
+  const id = page.url().split("/").pop();
+  await page.goto(`/logs/new?from=${id}`);
+  await pick(page, "이번에 바꾼 변수", /^수온$/);
+  const save = page.getByRole("button", { name: "저장", exact: true });
+  await expect(save).toBeDisabled();
+  await page.getByLabel("수온 새 값").fill("89");
+  await page.screenshot({ path: test.info().outputPath("repeat.png"), fullPage: true });
+  await save.click();
+  await expect(page).toHaveURL(/\/logs$/);
+  await page.reload();
+  await page.locator('a[href^="/logs/"]').first().click();
+  await expect(page.getByText(/89°C/)).toBeVisible();
+  await expect(page.getByText("실제 컵", { exact: true })).toHaveCount(0);
 });

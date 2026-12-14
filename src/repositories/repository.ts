@@ -12,7 +12,7 @@ export interface Repository<K extends DomainStore> {
   list: (options?: { includeDeleted?: boolean }) => Promise<EntityFor<K>[]>;
   get: (id: string) => Promise<EntityFor<K> | undefined>;
   save: (entity: EntityFor<K>) => Promise<EntityFor<K>>;
-  remove: (id: string) => Promise<EntityFor<K> | undefined>;
+  remove: (id: string, expectedVersion?: number) => Promise<EntityFor<K> | undefined>;
   pendingOutbox: () => Promise<OutboxEntry[]>;
   /** Hard-deletes this owner's rows and their queued outbox entries. */
   purgeOwner: () => Promise<number>;
@@ -38,7 +38,6 @@ export function createRepository<K extends DomainStore>(
   options: RepositoryOptions = {},
 ): Repository<K> {
   const ownerId = options.ownerId ?? GUEST_OWNER;
-  const now = options.now ?? (() => new Date().toISOString());
 
   return {
     store,
@@ -67,64 +66,13 @@ export function createRepository<K extends DomainStore>(
     },
 
     async save(entity) {
-      const db = await database;
-      const tx = db.transaction([store, "outbox"], "readwrite");
-      const entityStore = tx.objectStore(store);
-      const existing = await entityStore.get(syncFields(entity).id);
-      const timestamp = now();
-      const existingFields = existing ? syncFields(existing) : undefined;
-
-      const next = {
-        ...entity,
-        localOwnerId:
-          existingFields?.localOwnerId ?? syncFields(entity).localOwnerId,
-        createdAt: existingFields?.createdAt ?? timestamp,
-        updatedAt: timestamp,
-        deletedAt: existingFields?.deletedAt ?? null,
-        version: (existingFields?.version ?? 0) + 1,
-      } as EntityFor<K>;
-
-      await entityStore.put(next);
-      await tx.objectStore("outbox").add({
-        table: store,
-        recordId: syncFields(next).id,
-        op: "upsert",
-        queuedAt: timestamp,
-      });
-      await tx.done;
-      return next;
+      const [saved] = await commitWrites(await database, [put(store, entity)], options);
+      return saved as EntityFor<K>;
     },
 
-    async remove(id) {
-      const db = await database;
-      const tx = db.transaction([store, "outbox"], "readwrite");
-      const entityStore = tx.objectStore(store);
-      const existing = await entityStore.get(id);
-      if (!existing) {
-        await tx.done;
-        return undefined;
-      }
-      const fields = syncFields(existing);
-      if (fields.localOwnerId !== ownerId) {
-        await tx.done;
-        return undefined;
-      }
-      const timestamp = now();
-      const next = {
-        ...existing,
-        updatedAt: timestamp,
-        deletedAt: timestamp,
-        version: fields.version + 1,
-      } as EntityFor<K>;
-      await entityStore.put(next);
-      await tx.objectStore("outbox").add({
-        table: store,
-        recordId: id,
-        op: "delete",
-        queuedAt: timestamp,
-      });
-      await tx.done;
-      return next;
+    async remove(id, expectedVersion) {
+      const [removed] = await commitWrites(await database, [remove(store, id, expectedVersion)], options);
+      return removed as EntityFor<K> | undefined;
     },
 
     async pendingOutbox() {
@@ -159,4 +107,96 @@ export function createRepository<K extends DomainStore>(
       return removedIds.size;
     },
   };
+}
+
+export type Write = {
+  [K in DomainStore]: { store: K; entity: EntityFor<K> }
+}[DomainStore] | { store: DomainStore; id: string; expectedVersion?: number };
+
+export function put<K extends DomainStore>(store: K, entity: EntityFor<K>): Write {
+  return { store, entity } as Write;
+}
+
+export function remove(store: DomainStore, id: string, expectedVersion?: number): Write {
+  return { store, id, expectedVersion };
+}
+
+/** Collect the complete change before opening IndexedDB. Only await IDB requests inside. */
+export async function commitWrites(
+  db: IDBPDatabase<BrewLogDB>,
+  writes: Write[],
+  options: RepositoryOptions = {},
+) {
+  if (!writes.length) return [];
+  const owner = options.ownerId ?? GUEST_OWNER;
+  const timestamp = options.now?.() ?? new Date().toISOString();
+  const stores = [...new Set(writes.map((write) => write.store))];
+  const tx = db.transaction([...stores, "outbox"], "readwrite");
+  const result: (EntityFor<DomainStore> | undefined)[] = [];
+  try {
+    for (const write of writes) {
+      const store = tx.objectStore(write.store);
+      const entity = "entity" in write ? write.entity : undefined;
+      const id = "id" in write ? write.id : write.entity.id;
+      const current = await store.get(id);
+      if ("id" in write && write.expectedVersion !== undefined &&
+          (current?.version !== write.expectedVersion || current.deletedAt)) {
+        throw new Error("Record changed since it was loaded");
+      }
+      if (!entity && current?.localOwnerId !== owner) {
+        if (writes.length > 1) throw new Error("Missing or inaccessible child");
+        result.push(undefined);
+        continue;
+      }
+      if ((current && current.localOwnerId !== owner) || (entity && entity.localOwnerId !== owner)) {
+        throw new Error("Owner mismatch");
+      }
+      // A retry after a committed capture must not enqueue its rows again.
+      const captureRow = write.store === "brew_logs" ||
+        (stores.includes("brew_logs") && (write.store === "tastings" || write.store === "flavor_notes"));
+      if (captureRow && entity?.version === 0 && current && !current.deletedAt) {
+        const normalized={...entity,createdAt:current.createdAt,updatedAt:current.updatedAt,version:current.version}
+        if(JSON.stringify(current)===JSON.stringify(normalized)){
+          result.push(current)
+          continue
+        }
+      }
+      if (entity && current && (current.deletedAt || entity.version !== current.version)) {
+        throw new Error("Record changed since it was loaded");
+      }
+      const source = entity ?? current;
+      if (!source) throw new Error("Missing record");
+      const next = {
+        ...source,
+        createdAt: current?.createdAt ?? timestamp,
+        updatedAt: timestamp,
+        version: (current?.version ?? 0) + 1,
+        deletedAt: entity ? current?.deletedAt ?? null : timestamp,
+      };
+      // Demote peers under the same write lock, including concurrent tab saves.
+      if (write.store === "equipment" && "isPrimary" in next && "type" in next && next.isPrimary && !next.deletedAt) {
+        const equipment = tx.objectStore("equipment");
+        for (const peer of await equipment.getAll()) {
+          if (peer.localOwnerId !== owner || peer.deletedAt || !peer.isPrimary ||
+              peer.id === id || peer.type !== next.type) continue;
+          await equipment.put({ ...peer, isPrimary: false, version: peer.version + 1, updatedAt: timestamp });
+          await tx.objectStore("outbox").add({
+            table: "equipment", recordId: peer.id, queuedAt: timestamp, op: "upsert",
+          });
+        }
+      }
+      await store.put(next);
+      await tx.objectStore("outbox").add({
+        table: write.store, recordId: id, queuedAt: timestamp,
+        op: next.deletedAt ? "delete" : "upsert",
+      });
+      result.push(next);
+    }
+    await tx.done;
+    return result;
+  } catch (error) {
+    try { tx.abort(); } catch { /* Already aborted by IndexedDB. */ }
+    await tx.done.catch(() => undefined);
+    throw error;
+  }
 }

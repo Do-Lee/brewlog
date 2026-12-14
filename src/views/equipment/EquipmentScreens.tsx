@@ -1,3 +1,6 @@
+import {Presets} from "../../components/SupplyPicker";
+import {equipmentOptions} from "../../services/supply-options";
+import { t } from "../../i18n";
 import { useEffect, useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
@@ -23,13 +26,13 @@ import type { Equipment, EquipmentType } from "../../models/types";
 import { EQUIPMENT_TYPES } from "../../models/types";
 
 const TYPE_LABELS: Record<EquipmentType, string> = {
-  grinder: "그라인더",
-  dripper: "드리퍼",
-  filter: "필터",
-  scale: "스케일",
-  kettle: "케틀",
-  server: "서버",
-  other: "기타",
+  get grinder() { return t("equipment.grinder"); },
+  get dripper() { return t("equipment.dripper"); },
+  get filter() { return t("equipment.filter"); },
+  get scale() { return t("equipment.scale"); },
+  get kettle() { return t("equipment.kettle"); },
+  get server() { return t("equipment.server"); },
+  get other() { return t("equipment.other"); },
 };
 
 function toEquipmentType(value: string | null): EquipmentType {
@@ -50,23 +53,27 @@ export function EquipmentListScreen() {
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>장비</Heading>
       <HStack gap={2} className="list-search-row">
-        <TextInput
-          label="장비 검색"
-          width="100%"
-          isLabelHidden
-          hasClear
-          placeholder="장비 검색"
-          value={query}
-          onChange={setQuery}
-        />
+        <Heading level={1}>{t("equipment.equipment")}</Heading>
         <Button
-          label="추가"
-          variant="primary"
+          label={t("equipment.add")}
+          variant="secondary"
           onClick={() => navigate("/equipment/new")}
         />
       </HStack>
+      {status === "ready" && data.length > 0 && (
+        <>
+        <TextInput
+          label={t("equipment.search-equipment")}
+          width="100%"
+          isLabelHidden
+          hasClear
+          placeholder={t("equipment.search-equipment")}
+          value={query}
+          onChange={setQuery}
+        />
+        </>
+      )}
 
       {status === "loading" ? (
         <VStack gap={2} aria-hidden="true">
@@ -75,21 +82,22 @@ export function EquipmentListScreen() {
           <Skeleton height={48} index={2} />
         </VStack>
       ) : null}
+      {status==="error"&&<Button label={t("v2.retry")} onClick={()=>window.location.reload()}/>}
       {status === "error" ? (
         <Text type="supporting" color="secondary">
-          장비를 불러오지 못했어요.
+          {t("equipment.could-not-load-equipment")}
         </Text>
       ) : null}
       {status === "ready" && data.length === 0 ? (
         <EmptyState
           headingLevel={2}
-          title="아직 장비가 없어요"
-          description="그라인더부터 등록해 보세요."
+          title={t("equipment.no-equipment-yet")}
+          description={t("equipment.start-by-adding-your-grinder")}
         />
       ) : null}
       {status === "ready" && data.length > 0 && filteredEquipment.length === 0 ? (
         <Text type="supporting" color="secondary">
-          검색 결과가 없어요.
+          {t("common.no-results")}
         </Text>
       ) : null}
       {status === "ready" && filteredEquipment.length > 0 ? (
@@ -102,7 +110,7 @@ export function EquipmentListScreen() {
               description={[TYPE_LABELS[equipment.type], equipment.brand]
                 .filter(Boolean)
                 .join(" · ")}
-              endContent={equipment.isPrimary ? "대표" : undefined}
+              endContent={equipment.isPrimary ? t("common.default") : undefined}
               href={`/equipment/${equipment.id}/edit`}
             />
           ))}
@@ -133,14 +141,25 @@ export function EquipmentFormScreen() {
     isPrimary: false,
   });
   const form = isNew ? draftForm : editForm;
+  const products=equipmentOptions(form.type);
+  const selected=products.find(p=>p.name===form.name&&p.brand===form.brand&&p.model===form.model);
   const setForm = isNew ? setDraftForm : setEditForm;
+  const [unavailable, setUnavailable] = useState(false);
+  const [original, setOriginal] = useState<Equipment>();
+  const [isSaving, setIsSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(id === undefined);
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
     equipmentRepo.get(id).then((equipment) => {
-      if (!equipment || cancelled) return;
+      if (cancelled) return;
+        if (!equipment || equipment.deletedAt) {
+          setUnavailable(true);
+          return;
+        }
+      setOriginal(equipment);
       setForm({
         type: equipment.type,
         name: equipment.name,
@@ -150,6 +169,8 @@ export function EquipmentFormScreen() {
         isPrimary: equipment.isPrimary,
       });
       setReady(true);
+    }).catch(() => {
+      if (!cancelled) setUnavailable(true);
     });
     return () => {
       cancelled = true;
@@ -161,8 +182,10 @@ export function EquipmentFormScreen() {
   }
 
   async function handleSave() {
-    if (!form.name.trim()) return;
-    const existing = id ? await equipmentRepo.get(id) : undefined;
+    if (!form.name.trim() || isSaving) return;
+    setIsSaving(true);
+    setFailed(false);
+    const existing = original;
     const now = new Date().toISOString();
     const equipment: Equipment = {
       ...(existing ?? newSyncFields(undefined, "guest", now)),
@@ -173,75 +196,92 @@ export function EquipmentFormScreen() {
       notes: form.notes || null,
       isPrimary: form.isPrimary,
     };
-    await equipmentRepo.save(equipment);
+    try {
+      await equipmentRepo.save(equipment);
+    } catch {
+      setFailed(true);
+      setIsSaving(false);
+      return;
+    }
     if (isNew) clearDraftForm();
     navigate("/equipment");
   }
 
   async function handleDelete() {
     if (!id) return;
-    await equipmentRepo.remove(id);
+    if (!original) return;
+    await equipmentRepo.remove(id,original.version);
     navigate("/equipment");
   }
 
-  if (!ready) return <Text type="supporting">불러오는 중…</Text>;
+  if (unavailable) return (
+    <VStack gap={2}>
+      <Heading level={1}>{t("v2.missing")}</Heading>
+      <Button label={t("common.back-to-list")} onClick={() => navigate("/equipment")} />
+    </VStack>
+  );
+  if (!ready) return <Text type="supporting">{t("common.loading")}</Text>;
 
   return (
     <VStack gap={3}>
-      <Heading level={1}>{id ? "장비 편집" : "장비 추가"}</Heading>
+      <Heading level={1}>{id ? t("equipment.edit-equipment") : t("equipment.add-equipment")}</Heading>
 
       <Selector
-        placeholder="선택하세요"
-        searchPlaceholder="검색"
-        emptyText="옵션이 없어요"
-        emptySearchText="검색 결과가 없어요"
-        label="유형"
+        placeholder={t("common.choose")}
+        searchPlaceholder={t("common.search")}
+        emptyText={t("common.no-options")}
+        emptySearchText={t("common.no-results-alt")}
+        label={t("equipment.type")}
         options={EQUIPMENT_TYPES.map((type) => ({
           value: type,
           label: TYPE_LABELS[type],
         }))}
         value={form.type}
-        onChange={(value) => update("type", toEquipmentType(value))}
+        onChange={(value) => setForm(prev=>({...prev,type:toEquipmentType(value),...(selected&&value!==form.type?{name:"",brand:"",model:""}:{})}))}
       />
+      <Presets label={t("supply.product")} names={products.map(p=>p.name)} value={selected?.name??""}
+        choose={name=>setForm(prev=>({...prev,...(products.find(p=>p.name===name)??(selected?{name:"",brand:"",model:""}:{}))}))}/>
       <TextInput
-        label="이름"
+        label={t("common.name")}
         value={form.name}
         onChange={(value) => update("name", value)}
         isRequired
       />
       <TextInput
-        label="브랜드"
+        label={t("equipment.brand")}
         value={form.brand}
         onChange={(value) => update("brand", value)}
       />
       <TextInput
-        label="모델"
+        label={t("equipment.model")}
         value={form.model}
         onChange={(value) => update("model", value)}
       />
       <TextArea
-        label="메모"
+        label={t("common.notes")}
         value={form.notes}
         onChange={(value) => update("notes", value)}
         rows={2}
       />
       <CheckboxInput
-        label="이 유형의 대표 장비로 지정"
+        label={t("equipment.set-as-default-for-this-type")}
         value={form.isPrimary}
         onChange={(checked) => update("isPrimary", checked)}
       />
 
-      <div className="action-bar">
+      {failed && <Text role="alert">{t("log.failed")}</Text>}
+      <HStack className="action-bar">
         <Button
-          label="저장"
+          label={t("common.save")}
           variant="primary"
-          width="min(100%, 360px)"
-          isDisabled={!form.name.trim()}
+          width="min(100%, var(--brew-submit-width))"
+          isLoading={isSaving}
+          isDisabled={isSaving || !form.name.trim()}
           onClick={handleSave}
         />
-      </div>
-      <Button label="취소" variant="ghost" onClick={() => navigate("/equipment")} />
-      {id ? <ConfirmDeleteButton onConfirm={handleDelete} /> : null}
+      </HStack>
+      <Button label={t("common.cancel")} variant="ghost" onClick={() => navigate("/equipment")} />
+      {id ? <ConfirmDeleteButton subject={original?.name ?? form.name} onConfirm={handleDelete} /> : null}
     </VStack>
   );
 }

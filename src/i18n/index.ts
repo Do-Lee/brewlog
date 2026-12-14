@@ -1,51 +1,32 @@
+import ko from "./ko.json";
+import en from "./en.json";
+import { readLocale, writeLocale } from "../services/preferences";
+
 export type Locale = "ko" | "en";
+export type MessageKey = keyof typeof ko;
+const messages: Record<Locale, Record<MessageKey, string>> = { ko, en };
+const listeners = new Set<() => void>();
+let locale: Locale = readLocale();
 
-const messages = {
-  ko: {
-    "nav.brew": "브루",
-    "nav.library": "라이브러리",
-    "nav.more": "더 보기",
-    "nav.home": "홈",
-    "nav.logs": "기록",
-    "nav.timer": "타이머",
-    "nav.beans": "원두",
-    "nav.recipes": "레시피",
-    "nav.equipment": "장비",
-    "nav.stats": "통계",
-    "nav.settings": "설정",
-  },
-  en: {
-    "nav.brew": "Brew",
-    "nav.library": "Library",
-    "nav.more": "More",
-    "nav.home": "Home",
-    "nav.logs": "Logs",
-    "nav.timer": "Timer",
-    "nav.beans": "Beans",
-    "nav.recipes": "Recipes",
-    "nav.equipment": "Equipment",
-    "nav.stats": "Stats",
-    "nav.settings": "Settings",
-  },
-} satisfies Record<Locale, Record<string, string>>;
+export const getLocale = () => locale;
+export const localeTag = () => locale === "ko" ? "ko-KR" : "en-US";
 
-export type MessageKey = keyof (typeof messages)["ko"];
-
-// Korean is the product language (DESIGN.md D3 in phase-04b): the UI copy is
-// Korean-first, so the prestigious default is ko regardless of browser locale.
-// English arrives only when a wired language setting exists (D2).
-let locale: Locale = "ko";
-document.documentElement.lang = locale;
-
-export function getLocale(): Locale {
-  return locale;
+export function subscribeLocale(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
 
-export function setLocale(next: Locale): void {
+export function setLocale(next: Locale) {
   locale = next;
   document.documentElement.lang = next;
+  writeLocale(next);
+  for (const notify of listeners) notify();
 }
 
-export function t(key: MessageKey): string {
-  return messages[locale][key] ?? key;
+export function translate(language: Locale, key: MessageKey, ...args: unknown[]): string {
+  return messages[language][key].replace(/\{(\d+)\}/g, (_, index) => String(args[Number(index)]));
+}
+
+export function t(key: MessageKey, ...args: unknown[]) {
+  return translate(locale, key, ...args);
 }

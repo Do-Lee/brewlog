@@ -70,6 +70,9 @@ export type ChangedVariable = (typeof CHANGED_VARIABLES)[number];
 export type FlavorSource = "roaster" | "user";
 
 export type PlannedSnapshot = {
+  iceG?: number | null;
+  bypassG?: number | null;
+  seedKey?: string | null;
   recipeId: string | null;
   name: string;
   doseG: number | null;
@@ -80,6 +83,8 @@ export type PlannedSnapshot = {
   waterBrandId: string | null;
   steps: Array<{
     order: number;
+    pourPattern?: PourPattern | null;
+    pourSeconds?: number | null;
     title: string | null;
     targetWaterG: number | null;
     durationS: number | null;
@@ -136,7 +141,11 @@ export interface Recipe extends SyncFields {
   notes: string | null;
 }
 
+export const POUR_PATTERNS = ["spiral","circle","center","off"] as const;
+export type PourPattern = (typeof POUR_PATTERNS)[number];
 export interface RecipeStep extends SyncFields {
+  pourPattern?: PourPattern | null;
+  pourSeconds?: number | null;
   recipeId: string;
   stepOrder: number;
   title: string | null;
@@ -154,6 +163,7 @@ export interface BrewLog extends SyncFields {
   doseG: number | null;
   waterG: number | null;
   actualCupMl: number | null;
+  beverageG?: number | null;
   waterTempC: number | null;
   grinderId: string | null;
   grindSetting: string | null;

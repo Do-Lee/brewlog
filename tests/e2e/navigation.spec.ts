@@ -15,8 +15,24 @@ test.describe("navigation shell by width", () => {
     }
 
     // Side navigation must not spill into the page flow on mobile.
-    await expect(page.getByText(/라이브러리|Library/)).toBeHidden();
+    await expect(tabs).toHaveText(["홈","레시피","일지","원두","MY"]);
     await expect(page.getByText(/장비|Equipment/, { exact: true })).toBeHidden();
+    await tabs.nth(3).click();
+    await expect(page).toHaveURL(/\/beans$/);
+    await expect(tabs.nth(3)).toHaveAttribute("aria-current","page");
+
+    await tabs.nth(4).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("MY");
+    await page.getByRole("link", {name:/^장비/}).click();
+    await expect(tabs.nth(4)).toHaveAttribute("aria-current","page");
+    await page.goBack();
+    await page.getByRole("link", {name:/^물 브랜드/}).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("물 브랜드");
+    await expect(tabs.nth(4)).toHaveAttribute("aria-current","page");
+    await bottomNav.getByRole("link", {name:"레시피", exact:true}).click();
+    await page.getByRole("button",{name:"레시피 관리"}).click();
+    await expect(page).toHaveURL(/\/recipes$/);
+    await expect(tabs.nth(1)).toHaveAttribute("aria-current","page");
 
     // Settings stays reachable on mobile via the top bar shortcut.
     await expect(
@@ -29,7 +45,7 @@ test.describe("navigation shell by width", () => {
   test("no internal copy leaks into settings or timer", async ({ page }) => {
     await page.goto("/settings");
     await expect(page.getByText("Phase 6")).toHaveCount(0);
-    await expect(page.getByText("언어")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "English" })).toBeVisible();
 
     await page.goto("/timer");
     await expect(page.getByText("Select...")).toHaveCount(0);
@@ -56,7 +72,7 @@ test.describe("navigation shell by width", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
-    await expect(page.getByText(/라이브러리|Library/)).toBeVisible();
+    await expect(page.getByRole("link", {name:"MY", exact:true})).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "주요 화면" }),
     ).toBeHidden();
